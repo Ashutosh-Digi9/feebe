@@ -90,6 +90,45 @@ class _CalenderClassWidgetState extends State<CalenderClassWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).tertiary,
+            floatingActionButton: Align(
+              alignment: AlignmentDirectional(1.0, 0.8),
+              child: FloatingActionButton(
+                onPressed: () async {
+                  context.pushNamed(
+                    AddCalenderDetailsWidget.routeName,
+                    queryParameters: {
+                      'selectedDate': serializeParam(
+                        getCurrentTimestamp,
+                        ParamType.DateTime,
+                      ),
+                      'tabindex': serializeParam(
+                        0,
+                        ParamType.int,
+                      ),
+                      'classname': serializeParam(
+                        calenderClassSchoolClassRecord.className,
+                        ParamType.String,
+                      ),
+                      'classpage': serializeParam(
+                        false,
+                        ParamType.bool,
+                      ),
+                      'schoolclassref': serializeParam(
+                        widget.schoolclassref,
+                        ParamType.DocumentReference,
+                      ),
+                    }.withoutNulls,
+                  );
+                },
+                backgroundColor: FlutterFlowTheme.of(context).primary,
+                elevation: 8.0,
+                child: Icon(
+                  Icons.add_rounded,
+                  color: FlutterFlowTheme.of(context).info,
+                  size: 24.0,
+                ),
+              ),
+            ),
             appBar: responsiveVisibility(
               context: context,
               tablet: false,

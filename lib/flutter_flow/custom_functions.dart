@@ -84,25 +84,42 @@ int calculateAttendancePercentageCopy(
 }
 
 bool isValidFileFormatCopy(List<String> filePaths) {
-  final List<String> allowedExtensions = [
-    'pdf', 'doc', 'docx', // Document formats
-    'jpg', 'jpeg', 'png', 'mp3', 'ppt', 'pptx', // Image formats
-  ];
+  // Use a Set for fast lookups
+  final Set<String> allowedExtensions = {
+    // Documents
+    'pdf', 'doc', 'docx',
+    // Images
+    'jpg', 'jpeg', 'png',
+    // Audio
+    'mp3',
+    // Presentations
+    'ppt', 'pptx',
+    // Videos
+    'mp4', 'mov', 'm4v', 'avi', 'mkv', 'webm', '3gp', 'wmv', 'mpeg', 'mpg'
+  };
 
   for (var filePath in filePaths) {
-    // Remove query parameters (everything after '?')
-    String cleanPath = filePath.split('?').first;
+    if (filePath.isEmpty) return false;
 
-    // Extract the file extension
-    String fileExtension = cleanPath.split('.').last.toLowerCase();
+    // Strip query params and fragments, trim whitespace
+    String cleanPath = filePath.split('?').first.split('#').first.trim();
 
-    // Check if the extracted extension is in the allowed list
+    // Ensure there is an extension
+    final int dotIndex = cleanPath.lastIndexOf('.');
+    if (dotIndex == -1 || dotIndex == cleanPath.length - 1) {
+      return false; // no extension or trailing dot
+    }
+
+    // Extract & normalize extension
+    String fileExtension = cleanPath.substring(dotIndex + 1).toLowerCase();
+
+    // Validate
     if (!allowedExtensions.contains(fileExtension)) {
-      return false; // If one file is invalid, return false
+      return false;
     }
   }
 
-  return true; // All files are valid if no inva
+  return true;
 }
 
 List<String> convertintoListString(String singleValue) {
@@ -1185,6 +1202,26 @@ List<TeacherListStruct> startfromfirst(List<TeacherListStruct> inputList) {
   return modifiedList;
 }
 
+List<StudentTimelineStruct> includeTimeline(
+  List<StudentTimelineStruct> inputList,
+  int? startfrom,
+) {
+  final int offset = (startfrom != null && startfrom > 0) ? startfrom : 1;
+
+  // Build the resulting list
+  final List<StudentTimelineStruct> modifiedList = [];
+
+  // Add `offset` dummy entries
+  for (var i = 0; i < offset; i++) {
+    modifiedList.add(StudentTimelineStruct());
+  }
+
+  // Then add the real entries
+  modifiedList.addAll(inputList);
+
+  return modifiedList;
+}
+
 DateTime getPreviousDay(
   DateTime date,
   bool prev,
@@ -1284,7 +1321,7 @@ List<ParentsDetailsStruct> updateParentDetailsCopy(
 }
 
 bool eventnumber(int number) {
-  if (number % 2 == 0)
+  if (number % 3 == 0)
     return true;
   else
     return false;
@@ -1322,14 +1359,31 @@ int getFileTypeFromUrl(String url) {
   // Check the file extension and return the corresponding value
   if (extension == 'pdf') {
     return 1; // PDF
-  } else if (extension == 'docx') {
-    return 2; // DOCX
-  } else if (extension == 'mp3') {
-    return 3; // Video (add more extensions as needed)
-  } else if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-    return 4; // Image (add more extensions as needed)
+  } else if (extension == 'doc' || extension == 'docx') {
+    return 2; // DOC/DOCX
+  } else if (extension == 'mp3' || extension == 'wav' || extension == 'aac') {
+    return 3; // Audio
+  } else if (extension == 'jpg' ||
+      extension == 'jpeg' ||
+      extension == 'png' ||
+      extension == 'gif') {
+    return 4; // Image
   } else if (extension == 'ppt' || extension == 'pptx') {
     return 5; // PPT
+  } else if ([
+    'mp4',
+    'mov',
+    'mkv',
+    'avi',
+    'webm',
+    'flv',
+    'wmv',
+    'm4v',
+    '3gp',
+    'mpeg',
+    'mpg'
+  ].contains(extension)) {
+    return 6; // Video
   } else {
     return 0; // Unknown type
   }
@@ -1441,4 +1495,89 @@ List<GalleryStruct> startFromGallery(List<GalleryStruct> inputList) {
 
 int? newCustomFunction(String number) {
   return int.tryParse(number);
+}
+
+List<EventsNoticeStruct> combineschoolandclasseevent(
+  DocumentReference schoolreference,
+  List<DocumentReference> classref,
+) {
+  // Fetch events from Firestore where:
+  // 1. The `school_reference` matches the given `schoolreference`
+  // 2. The `class_reference` is in the provided list of `classref`
+
+  // NOTE: This example assumes your collection name is `events`
+  // and that EventsNoticeStruct has a `fromMap` or `fromFirestore` constructor.
+
+  final List<EventsNoticeStruct> events = [];
+
+  // Get school-level events
+  FirebaseFirestore.instance
+      .collection('events')
+      .where('school_reference', isEqualTo: schoolreference)
+      .get()
+      .then((snapshot) {
+    for (var doc in snapshot.docs) {
+      events.add(EventsNoticeStruct.fromMap(doc.data()));
+    }
+  });
+
+  // Get class-level events for each class reference
+  for (var cref in classref) {
+    FirebaseFirestore.instance
+        .collection('events')
+        .where('class_reference', isEqualTo: cref)
+        .get()
+        .then((snapshot) {
+      for (var doc in snapshot.docs) {
+        events.add(EventsNoticeStruct.fromMap(doc.data()));
+      }
+    });
+  }
+
+  return events;
+}
+
+List<EventsNoticeStruct> newEventlIst(
+  List<EventsNoticeStruct> allEvents,
+  List<DocumentReference> classref,
+) {
+  if (allEvents.isEmpty) return <EventsNoticeStruct>[];
+
+  final classSet = (classref ?? const <DocumentReference>[]).toSet();
+
+  final filtered = allEvents.where((event) {
+    final eventClasses = (event.classref ?? const <DocumentReference>[]);
+    // Include if school-wide (no classes assigned)
+    if (eventClasses.isEmpty) return true;
+    // Include if any class matches
+    return eventClasses.any(classSet.contains);
+  }).toList();
+
+  // Sort by date descending (optional)
+  filtered.sort((a, b) =>
+      (b.eventDate ?? DateTime.fromMillisecondsSinceEpoch(0))
+          .compareTo(a.eventDate ?? DateTime.fromMillisecondsSinceEpoch(0)));
+
+  return filtered;
+}
+
+bool isSunday(DateTime checkSunday) {
+  return checkSunday.weekday == DateTime.sunday;
+}
+
+String isValidDOB(DateTime selecteddate) {
+  final today = DateTime.now();
+  final todayDateOnly = DateTime(today.year, today.month, today.day);
+  final minAllowedDate =
+      DateTime(todayDateOnly.year - 20, todayDateOnly.month, todayDateOnly.day);
+
+  if (selecteddate.isAfter(todayDateOnly)) {
+    return 'Future date not allowed.';
+  }
+
+  if (selecteddate.isBefore(minAllowedDate)) {
+    return 'Date must be within the last 20 years.';
+  }
+
+  return 'Valid';
 }

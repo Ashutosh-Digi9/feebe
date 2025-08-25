@@ -3,6 +3,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'add_class_admin_widget.dart' show AddClassAdminWidget;
 import 'package:flutter/material.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 class AddClassAdminModel extends FlutterFlowModel<AddClassAdminWidget> {
   ///  Local state fields for this page.
@@ -39,6 +40,12 @@ class AddClassAdminModel extends FlutterFlowModel<AddClassAdminWidget> {
 
     return null;
   }
+  // State field(s) for GridView widget.
+
+  PagingController<DocumentSnapshot?, StudentsRecord>?
+      gridViewPagingController2;
+  Query? gridViewPagingQuery2;
+  List<StreamSubscription?> gridViewStreamSubscriptions2 = [];
 
   // Stores action output result for [Backend Call - Create Document] action in createclass widget.
   SchoolClassRecord? classcreated;
@@ -54,5 +61,41 @@ class AddClassAdminModel extends FlutterFlowModel<AddClassAdminWidget> {
   void dispose() {
     classNameFocusNode?.dispose();
     classNameTextController?.dispose();
+
+    gridViewStreamSubscriptions2.forEach((s) => s?.cancel());
+    gridViewPagingController2?.dispose();
+  }
+
+  /// Additional helper methods.
+  PagingController<DocumentSnapshot?, StudentsRecord> setGridViewController2(
+    Query query, {
+    DocumentReference<Object?>? parent,
+  }) {
+    gridViewPagingController2 ??= _createGridViewController2(query, parent);
+    if (gridViewPagingQuery2 != query) {
+      gridViewPagingQuery2 = query;
+      gridViewPagingController2?.refresh();
+    }
+    return gridViewPagingController2!;
+  }
+
+  PagingController<DocumentSnapshot?, StudentsRecord>
+      _createGridViewController2(
+    Query query,
+    DocumentReference<Object?>? parent,
+  ) {
+    final controller =
+        PagingController<DocumentSnapshot?, StudentsRecord>(firstPageKey: null);
+    return controller
+      ..addPageRequestListener(
+        (nextPageMarker) => queryStudentsRecordPage(
+          queryBuilder: (_) => gridViewPagingQuery2 ??= query,
+          nextPageMarker: nextPageMarker,
+          streamSubscriptions: gridViewStreamSubscriptions2,
+          controller: controller,
+          pageSize: 9,
+          isStream: true,
+        ),
+      );
   }
 }

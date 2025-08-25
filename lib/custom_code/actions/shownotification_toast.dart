@@ -44,43 +44,52 @@ Future shownotificationToast() async {
       int currentDocCount = querySnapshot.docs.length;
       print("Current document count: $currentDocCount");
 
-      // For the first snapshot, store the count and don't show notifications.
+      // First snapshot: baseline only
       if (_previousDocCount == null) {
         _previousDocCount = currentDocCount;
         print("Initial document count stored: $_previousDocCount");
         return;
       }
 
-      // Check if new documents have been added.
+      // Only consider if count increased
       if (currentDocCount > _previousDocCount!) {
-        print(
-            "Document count increased from $_previousDocCount to $currentDocCount");
+        bool shouldShowToast = false; // ✅ show at most once per snapshot
+
         for (var change in querySnapshot.docChanges) {
-          if (change.type == DocumentChangeType.added) {
-            final docData = change.doc.data();
-            if (docData != null) {
-              final userRefs = docData['userref'];
-              print("New document added with useref: $userRefs");
-              if (userRefs != null) {
-                // Loop through the list and compare DocumentReference objects directly.
-                for (final ref in userRefs) {
-                  if (ref is DocumentReference) {
-                    if (ref == userDocRef) {
-                      print(
-                          "User reference found in new document. Showing toast.");
-                      Fluttertoast.showToast(
-                        msg: "You Have A New Notification.",
-                        toastLength: Toast.LENGTH_SHORT,
-                        gravity: ToastGravity.TOP,
-                      );
-                      // Stop checking after showing the toast.
-                      break;
-                    }
-                  }
-                }
-              }
+          if (change.type != DocumentChangeType.added) continue;
+
+          final docData = change.doc.data();
+          if (docData == null) continue;
+
+          final userRefs = docData['userref'];
+          print("New document added with userref: $userRefs");
+
+          if (userRefs is List) {
+            final hasCurrentUser = userRefs.any(
+              (ref) => ref is DocumentReference && ref == userDocRef,
+            );
+            if (hasCurrentUser) {
+              shouldShowToast = true;
+              break; // ✅ stop after first match
             }
           }
+        }
+
+        if (shouldShowToast) {
+          // Only show a toast if app is in foreground
+          final appState = WidgetsBinding.instance.lifecycleState;
+          final inForeground = appState == AppLifecycleState.resumed;
+          if (inForeground) {
+            Fluttertoast.showToast(
+              msg: "You Have A New Notification.",
+              toastLength: Toast.LENGTH_SHORT,
+              gravity: ToastGravity.TOP,
+            );
+          } else {
+            print("App not in foreground; skipping toast.");
+          }
+        } else {
+          print("No added docs for current user in this snapshot.");
         }
       } else {
         print("No increase in document count detected.");

@@ -22,6 +22,7 @@ class _RequestLocationWidgetState extends State<RequestLocationWidget> {
   late RequestLocationModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+  LatLng? currentUserLocationValue;
 
   @override
   void initState() {
@@ -103,9 +104,15 @@ class _RequestLocationWidgetState extends State<RequestLocationWidget> {
                   alignment: AlignmentDirectional(0.0, 0.0),
                   child: FFButtonWidget(
                     onPressed: () async {
+                      currentUserLocationValue = await getCurrentUserLocation(
+                          defaultLocation: LatLng(0.0, 0.0));
                       await requestPermission(locationPermission);
                       await requestPermission(notificationsPermission);
                       if (await getPermissionStatus(locationPermission)) {
+                        FFAppState().currentdeviceLocation =
+                            currentUserLocationValue;
+                        safeSetState(() {});
+
                         context.pushNamed(LoginWidget.routeName);
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(

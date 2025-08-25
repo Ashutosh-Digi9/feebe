@@ -324,6 +324,9 @@ class _AttendanceHistoryStudentsCardWidgetState
                               final students =
                                   attendanceHistoryStudentsCardSchoolClassRecord
                                       .studentData
+                                      .sortedList(
+                                          keyOf: (e) => e.studentName,
+                                          desc: false)
                                       .toList();
 
                               return GridView.builder(

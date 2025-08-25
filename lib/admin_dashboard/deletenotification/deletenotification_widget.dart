@@ -191,13 +191,25 @@ class _DeletenotificationWidgetState extends State<DeletenotificationWidget> {
                             height: MediaQuery.sizeOf(context).height * 0.08,
                             width: MediaQuery.sizeOf(context).width * 0.6,
                             child:
-                                ThenotificationhasbeensuccessfullyremovedWidget(),
+                                ThenotificationhasbeensuccessfullyremovedWidget(
+                              schoolref: widget.schoolref,
+                            ),
                           ),
                         );
                       },
                     );
 
-                    context.safePop();
+                    context.goNamed(
+                      NotificationTeacherWidget.routeName,
+                      queryParameters: {
+                        'schoolref': serializeParam(
+                          widget.schoolref,
+                          ParamType.DocumentReference,
+                        ),
+                      }.withoutNulls,
+                    );
+
+                    Navigator.pop(context);
                   }
                 }
               },

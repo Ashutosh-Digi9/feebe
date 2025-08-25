@@ -175,6 +175,8 @@ class _EditTeacherWidgetState extends State<EditTeacherWidget> {
                     }.withoutNulls,
                   );
 
+                  Navigator.pop(context);
+
                   safeSetState(() {});
                 },
                 child: Row(

@@ -145,7 +145,7 @@ class _SelectClassQAWidgetState extends State<SelectClassQAWidget>
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       0.0, 10.0, 0.0, 10.0),
                                   child: Text(
-                                    'Select class',
+                                    'Send To',
                                     style: FlutterFlowTheme.of(context)
                                         .bodyMedium
                                         .override(

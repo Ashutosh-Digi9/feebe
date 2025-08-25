@@ -92,7 +92,7 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
 
                   return Container(
                     width: MediaQuery.sizeOf(context).width * 1.0,
-                    height: MediaQuery.sizeOf(context).height * 0.75,
+                    height: MediaQuery.sizeOf(context).height * 1.0,
                     decoration: BoxDecoration(
                       color: FlutterFlowTheme.of(context).tertiary,
                       borderRadius: BorderRadius.circular(24.0),
@@ -126,7 +126,7 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                     mainAxisSize: MainAxisSize.max,
                                     children: [
                                       Text(
-                                        'Select class',
+                                        'Send To',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -294,7 +294,7 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                         Padding(
                                           padding:
                                               EdgeInsetsDirectional.fromSTEB(
-                                                  20.0, 0.0, 20.0, 0.0),
+                                                  20.0, 0.0, 20.0, 10.0),
                                           child: Builder(
                                             builder: (context) {
                                               final schoolClassref =
@@ -754,6 +754,44 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                           ),
                                           ...mapToFirestore(
                                             {
+                                              'userref': containerSchoolRecord
+                                                  .listOfAdmin,
+                                              'towhome': _model.toWhome,
+                                            },
+                                          ),
+                                        });
+
+                                        await NotificationsRecord.collection
+                                            .doc()
+                                            .set({
+                                          ...createNotificationsRecordData(
+                                            content: widget.eventtitle,
+                                            descri: widget.description,
+                                            datetimeofevent: widget.datetime,
+                                            notification:
+                                                updateNotificationStruct(
+                                              NotificationStruct(
+                                                notificationTitle:
+                                                    widget.eventtitle,
+                                                descriptions:
+                                                    widget.description,
+                                                isRead: false,
+                                                timeStamp: getCurrentTimestamp,
+                                                eventDate: widget.datetime,
+                                                notificationFiles:
+                                                    widget.files,
+                                              ),
+                                              clearUnsetFields: false,
+                                              create: true,
+                                            ),
+                                            isread: false,
+                                            createDate: getCurrentTimestamp,
+                                            tag: widget.eventname,
+                                            addedby: currentUserReference,
+                                            heading: 'Posted an event',
+                                          ),
+                                          ...mapToFirestore(
+                                            {
                                               'userref': functions
                                                   .filterClassesByReferences(
                                                       _model.classes!
@@ -775,23 +813,6 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                                       .elementAtOrNull(
                                                           FFAppState()
                                                               .loopmin)!);
-                                          triggerPushNotification(
-                                            notificationTitle:
-                                                widget.eventname!,
-                                            notificationText:
-                                                widget.eventtitle!,
-                                            userRefs: functions
-                                                .extractParentUserRefs(_model
-                                                    .students!
-                                                    .where((e) => _model
-                                                        .classselect!
-                                                        .studentsList
-                                                        .contains(e.reference))
-                                                    .toList())
-                                                .toList(),
-                                            initialPageName: 'Dashboard',
-                                            parameterData: {},
-                                          );
                                           if (functions.isWithin30Days(
                                               getCurrentTimestamp,
                                               widget.datetime!)!) {
@@ -841,6 +862,24 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                                 },
                                               ),
                                             });
+                                            triggerPushNotification(
+                                              notificationTitle:
+                                                  widget.eventname!,
+                                              notificationText:
+                                                  widget.eventtitle!,
+                                              userRefs: functions
+                                                  .extractParentUserRefs(_model
+                                                      .students!
+                                                      .where((e) => _model
+                                                          .classselect!
+                                                          .studentsList
+                                                          .contains(
+                                                              e.reference))
+                                                      .toList())
+                                                  .toList(),
+                                              initialPageName: 'Dashboard',
+                                              parameterData: {},
+                                            );
                                           }
                                         }
                                         FFAppState().eventDetails =
@@ -964,6 +1003,44 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                         }
                                         FFAppState().loopmin = 0;
                                         safeSetState(() {});
+
+                                        await NotificationsRecord.collection
+                                            .doc()
+                                            .set({
+                                          ...createNotificationsRecordData(
+                                            content: widget.eventtitle,
+                                            descri: widget.description,
+                                            datetimeofevent: widget.datetime,
+                                            notification:
+                                                updateNotificationStruct(
+                                              NotificationStruct(
+                                                notificationTitle:
+                                                    widget.eventtitle,
+                                                descriptions:
+                                                    widget.description,
+                                                isRead: false,
+                                                timeStamp: getCurrentTimestamp,
+                                                eventDate: widget.datetime,
+                                                notificationFiles:
+                                                    widget.files,
+                                              ),
+                                              clearUnsetFields: false,
+                                              create: true,
+                                            ),
+                                            isread: false,
+                                            createDate: getCurrentTimestamp,
+                                            tag: widget.eventname,
+                                            addedby: currentUserReference,
+                                            heading: 'Posted an event',
+                                          ),
+                                          ...mapToFirestore(
+                                            {
+                                              'userref': containerSchoolRecord
+                                                  .listOfAdmin,
+                                              'towhome': _model.toWhome,
+                                            },
+                                          ),
+                                        });
                                         triggerPushNotification(
                                           notificationTitle: widget.eventname!,
                                           notificationText: widget.eventtitle!,
@@ -976,22 +1053,6 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                         );
                                         _model.studentsOfSchool =
                                             await queryStudentsRecordOnce();
-                                        triggerPushNotification(
-                                          notificationTitle: widget.eventname!,
-                                          notificationText: widget.eventtitle!,
-                                          userRefs: functions
-                                              .extractParentUserRefs(_model
-                                                  .studentsOfSchool!
-                                                  .where((e) =>
-                                                      containerSchoolRecord
-                                                          .listOfStudents
-                                                          .contains(
-                                                              e.reference))
-                                                  .toList())
-                                              .toList(),
-                                          initialPageName: 'Dashboard',
-                                          parameterData: {},
-                                        );
                                         if (functions.isWithin30Days(
                                             getCurrentTimestamp,
                                             widget.datetime!)!) {
@@ -1040,6 +1101,24 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                               },
                                             ),
                                           });
+                                          triggerPushNotification(
+                                            notificationTitle:
+                                                widget.eventname!,
+                                            notificationText:
+                                                widget.eventtitle!,
+                                            userRefs: functions
+                                                .extractParentUserRefs(_model
+                                                    .studentsOfSchool!
+                                                    .where((e) =>
+                                                        containerSchoolRecord
+                                                            .listOfStudents
+                                                            .contains(
+                                                                e.reference))
+                                                    .toList())
+                                                .toList(),
+                                            initialPageName: 'Dashboard',
+                                            parameterData: {},
+                                          );
                                         }
 
                                         await NotificationsRecord.collection
@@ -1216,6 +1295,42 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                       safeSetState(() {});
                                       _model.classses123 =
                                           await querySchoolClassRecordOnce();
+
+                                      await NotificationsRecord.collection
+                                          .doc()
+                                          .set({
+                                        ...createNotificationsRecordData(
+                                          content: widget.eventtitle,
+                                          descri: widget.description,
+                                          datetimeofevent: widget.datetime,
+                                          notification:
+                                              updateNotificationStruct(
+                                            NotificationStruct(
+                                              notificationTitle:
+                                                  widget.eventtitle,
+                                              descriptions: widget.description,
+                                              isRead: false,
+                                              timeStamp: getCurrentTimestamp,
+                                              eventDate: widget.datetime,
+                                              notificationFiles: widget.files,
+                                            ),
+                                            clearUnsetFields: false,
+                                            create: true,
+                                          ),
+                                          isread: false,
+                                          createDate: getCurrentTimestamp,
+                                          tag: widget.eventname,
+                                          addedby: currentUserReference,
+                                          heading: 'Posted an event',
+                                        ),
+                                        ...mapToFirestore(
+                                          {
+                                            'userref': containerSchoolRecord
+                                                .listOfAdmin,
+                                            'towhome': _model.toWhome,
+                                          },
+                                        ),
+                                      });
                                       triggerPushNotification(
                                         notificationTitle: widget.eventname!,
                                         notificationText: widget.eventtitle!,
@@ -1285,23 +1400,73 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                                     .schoolclassref
                                                     .elementAtOrNull(
                                                         FFAppState().loopmin)!);
-                                        triggerPushNotification(
-                                          notificationTitle: widget.eventname!,
-                                          notificationText: widget.eventtitle!,
-                                          scheduledTime: functions
-                                              .noticedate(widget.datetime)!,
-                                          userRefs: functions
-                                              .extractParentUserRefs(_model
-                                                  .students3!
-                                                  .where((e) => _model
-                                                      .classselect3!
-                                                      .studentsList
-                                                      .contains(e.reference))
-                                                  .toList())
-                                              .toList(),
-                                          initialPageName: 'Dashboard',
-                                          parameterData: {},
-                                        );
+                                        if (functions.isWithin30Days(
+                                            getCurrentTimestamp,
+                                            widget.datetime!)!) {
+                                          triggerPushNotification(
+                                            notificationTitle:
+                                                widget.eventname!,
+                                            notificationText:
+                                                widget.eventtitle!,
+                                            scheduledTime: functions
+                                                .noticedate(widget.datetime)!,
+                                            userRefs: functions
+                                                .extractParentUserRefs(_model
+                                                    .students3!
+                                                    .where((e) => _model
+                                                        .classselect3!
+                                                        .studentsList
+                                                        .contains(e.reference))
+                                                    .toList())
+                                                .toList(),
+                                            initialPageName: 'Dashboard',
+                                            parameterData: {},
+                                          );
+
+                                          await NotificationsRecord.collection
+                                              .doc()
+                                              .set({
+                                            ...createNotificationsRecordData(
+                                              content:
+                                                  '${widget.eventname} : ${widget.eventtitle} on ${dateTimeFormat("yMMMd", widget.datetime)}',
+                                              descri: widget.description,
+                                              datetimeofevent: widget.datetime,
+                                              createDate: getCurrentTimestamp,
+                                              notification:
+                                                  updateNotificationStruct(
+                                                NotificationStruct(
+                                                  notificationTitle:
+                                                      widget.eventtitle,
+                                                  descriptions:
+                                                      widget.description,
+                                                  timeStamp:
+                                                      getCurrentTimestamp,
+                                                  isRead: false,
+                                                  eventDate: widget.datetime,
+                                                  notificationFiles:
+                                                      widget.files,
+                                                ),
+                                                clearUnsetFields: false,
+                                                create: true,
+                                              ),
+                                              isread: false,
+                                              tag: widget.eventname,
+                                            ),
+                                            ...mapToFirestore(
+                                              {
+                                                'userref': functions
+                                                    .extractParentUserRefs(
+                                                        _model.students3!
+                                                            .where((e) => _model
+                                                                .classselect3!
+                                                                .studentsList
+                                                                .contains(e
+                                                                    .reference))
+                                                            .toList()),
+                                              },
+                                            ),
+                                          });
+                                        }
                                       }
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -1954,6 +2119,55 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                             },
                                           ),
                                         });
+                                        triggerPushNotification(
+                                          notificationTitle: widget.eventname!,
+                                          notificationText: widget.eventtitle!,
+                                          userRefs: _model.school!.listOfAdmin
+                                              .toList(),
+                                          initialPageName: 'Notification_admin',
+                                          parameterData: {
+                                            'schoolref': widget.schoolref,
+                                          },
+                                        );
+
+                                        await NotificationsRecord.collection
+                                            .doc()
+                                            .set({
+                                          ...createNotificationsRecordData(
+                                            content: widget.eventtitle,
+                                            descri: widget.description,
+                                            datetimeofevent: widget.datetime,
+                                            notification:
+                                                updateNotificationStruct(
+                                              NotificationStruct(
+                                                notificationTitle:
+                                                    widget.eventtitle,
+                                                descriptions:
+                                                    widget.description,
+                                                timeStamp: getCurrentTimestamp,
+                                                isRead: false,
+                                                eventDate: widget.datetime,
+                                                notificationFiles:
+                                                    widget.files,
+                                              ),
+                                              clearUnsetFields: false,
+                                              create: true,
+                                            ),
+                                            createDate: getCurrentTimestamp,
+                                            isread: false,
+                                            tag: widget.eventname,
+                                            addedby: currentUserReference,
+                                            heading: 'Posted an event',
+                                          ),
+                                          ...mapToFirestore(
+                                            {
+                                              'userref':
+                                                  _model.school?.listOfAdmin,
+                                              'schoolref': [widget.schoolref],
+                                              'towhome': _model.toWhome,
+                                            },
+                                          ),
+                                        });
                                         _model.students33 =
                                             await queryStudentsRecordOnce();
                                         while (FFAppState().loopmin ==
@@ -1965,23 +2179,6 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                                       .elementAtOrNull(
                                                           FFAppState()
                                                               .loopmin)!);
-                                          triggerPushNotification(
-                                            notificationTitle:
-                                                widget.eventname!,
-                                            notificationText:
-                                                widget.eventtitle!,
-                                            userRefs: functions
-                                                .extractParentUserRefs(_model
-                                                    .students33!
-                                                    .where((e) => _model
-                                                        .classselect33!
-                                                        .studentsList
-                                                        .contains(e.reference))
-                                                    .toList())
-                                                .toList(),
-                                            initialPageName: 'Dashboard',
-                                            parameterData: {},
-                                          );
                                           if (functions.isWithin30Days(
                                               getCurrentTimestamp,
                                               widget.datetime!)!) {
@@ -2031,6 +2228,24 @@ class _SelectClassCalenderWidgetState extends State<SelectClassCalenderWidget> {
                                                 },
                                               ),
                                             });
+                                            triggerPushNotification(
+                                              notificationTitle:
+                                                  widget.eventname!,
+                                              notificationText:
+                                                  widget.eventtitle!,
+                                              userRefs: functions
+                                                  .extractParentUserRefs(_model
+                                                      .students33!
+                                                      .where((e) => _model
+                                                          .classselect33!
+                                                          .studentsList
+                                                          .contains(
+                                                              e.reference))
+                                                      .toList())
+                                                  .toList(),
+                                              initialPageName: 'Dashboard',
+                                              parameterData: {},
+                                            );
                                           }
 
                                           await NotificationsRecord.collection

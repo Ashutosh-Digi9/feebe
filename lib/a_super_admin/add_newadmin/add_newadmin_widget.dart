@@ -677,6 +677,7 @@ class _AddNewadminWidgetState extends State<AddNewadminWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
+                              keyboardType: TextInputType.emailAddress,
                               cursorColor:
                                   FlutterFlowTheme.of(context).primaryText,
                               validator: _model
@@ -692,8 +693,6 @@ class _AddNewadminWidgetState extends State<AddNewadminWidget> {
                                           TextCapitalization.none),
                                     );
                                   }),
-                                FilteringTextInputFormatter.allow(
-                                    RegExp('[a-z0-9@.]'))
                               ],
                             ),
                           ),

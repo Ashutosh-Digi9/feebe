@@ -96,6 +96,8 @@ class StudentsTimelineActivitiesModel
   StudentsRecord? student;
   // Stores action output result for [Firestore Query - Query a collection] action in sendupdate widget.
   TeachersRecord? teachereref;
+  // Stores action output result for [Backend Call - Read Document] action in sendupdate widget.
+  SchoolRecord? schooldetails;
 
   @override
   void initState(BuildContext context) {

@@ -10,6 +10,7 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:provider/provider.dart';
 import 'total_student_listss_model.dart';
 export 'total_student_listss_model.dart';
@@ -158,144 +159,161 @@ class _TotalStudentListssWidgetState extends State<TotalStudentListssWidget> {
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                               10.0, 10.0, 10.0, 20.0),
-                          child: Builder(
-                            builder: (context) {
-                              final students = _model
-                                      .schoolclassDocument?.studentData
-                                      .sortedList(
-                                          keyOf: (e) => e.studentName,
-                                          desc: false)
-                                      .toList() ??
-                                  [];
-
-                              return GridView.builder(
-                                padding: EdgeInsets.zero,
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  crossAxisSpacing: 15.0,
-                                  mainAxisSpacing: 10.0,
-                                  childAspectRatio: 0.9,
+                          child: PagedGridView<DocumentSnapshot<Object?>?,
+                              StudentsRecord>(
+                            pagingController: _model.setGridViewController(
+                              StudentsRecord.collection
+                                  .where(
+                                    'classref',
+                                    arrayContains: widget.classref,
+                                  )
+                                  .orderBy('student_name'),
+                            ),
+                            padding: EdgeInsets.zero,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 15.0,
+                              mainAxisSpacing: 10.0,
+                              childAspectRatio: 0.9,
+                            ),
+                            primary: false,
+                            shrinkWrap: true,
+                            scrollDirection: Axis.vertical,
+                            builderDelegate:
+                                PagedChildBuilderDelegate<StudentsRecord>(
+                              // Customize what your widget looks like when it's loading the first page.
+                              firstPageProgressIndicatorBuilder: (_) => Center(
+                                child: SizedBox(
+                                  width: 50.0,
+                                  height: 50.0,
+                                  child: CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      FlutterFlowTheme.of(context).primary,
+                                    ),
+                                  ),
                                 ),
-                                primary: false,
-                                shrinkWrap: true,
-                                scrollDirection: Axis.vertical,
-                                itemCount: students.length,
-                                itemBuilder: (context, studentsIndex) {
-                                  final studentsItem = students[studentsIndex];
-                                  return InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onTap: () async {
-                                      context.pushNamed(
-                                        IndistudentmainpagesWidget.routeName,
-                                        queryParameters: {
-                                          'studentsref': serializeParam(
-                                            studentsItem.studentId,
-                                            ParamType.DocumentReference,
-                                          ),
-                                          'schoolref': serializeParam(
-                                            widget.schoolref,
-                                            ParamType.DocumentReference,
-                                          ),
-                                          'mainpage': serializeParam(
-                                            false,
-                                            ParamType.bool,
-                                          ),
-                                        }.withoutNulls,
-                                      );
-                                    },
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      elevation: 0.0,
-                                      shape: RoundedRectangleBorder(
+                              ),
+                              // Customize what your widget looks like when it's loading another page.
+                              newPageProgressIndicatorBuilder: (_) => Center(
+                                child: SizedBox(
+                                  width: 50.0,
+                                  height: 50.0,
+                                  child: CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      FlutterFlowTheme.of(context).primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              itemBuilder: (context, _, gridViewIndex) {
+                                final gridViewStudentsRecord = _model
+                                    .gridViewPagingController!
+                                    .itemList![gridViewIndex];
+                                return InkWell(
+                                  splashColor: Colors.transparent,
+                                  focusColor: Colors.transparent,
+                                  hoverColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
+                                  onTap: () async {
+                                    context.pushNamed(
+                                      IndistudentmainpagesWidget.routeName,
+                                      queryParameters: {
+                                        'studentsref': serializeParam(
+                                          gridViewStudentsRecord.reference,
+                                          ParamType.DocumentReference,
+                                        ),
+                                        'schoolref': serializeParam(
+                                          widget.schoolref,
+                                          ParamType.DocumentReference,
+                                        ),
+                                        'mainpage': serializeParam(
+                                          false,
+                                          ParamType.bool,
+                                        ),
+                                      }.withoutNulls,
+                                    );
+                                  },
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    elevation: 0.0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.0),
+                                    ),
+                                    child: Container(
+                                      width: MediaQuery.sizeOf(context).width *
+                                          0.3,
+                                      decoration: BoxDecoration(
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryBackground,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            blurRadius: 2.0,
+                                            color: Color(0x03E4E5E7),
+                                            offset: Offset(
+                                              0.0,
+                                              1.0,
+                                            ),
+                                            spreadRadius: 0.0,
+                                          )
+                                        ],
                                         borderRadius:
                                             BorderRadius.circular(10.0),
-                                      ),
-                                      child: Container(
-                                        width:
-                                            MediaQuery.sizeOf(context).width *
-                                                0.3,
-                                        decoration: BoxDecoration(
+                                        border: Border.all(
                                           color: FlutterFlowTheme.of(context)
-                                              .secondaryBackground,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              blurRadius: 2.0,
-                                              color: Color(0x03E4E5E7),
-                                              offset: Offset(
-                                                0.0,
-                                                1.0,
-                                              ),
-                                              spreadRadius: 0.0,
-                                            )
-                                          ],
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                          border: Border.all(
-                                            color: FlutterFlowTheme.of(context)
-                                                .stroke,
-                                            width: 1.0,
-                                          ),
+                                              .stroke,
+                                          width: 1.0,
                                         ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            Container(
-                                              width: MediaQuery.sizeOf(context)
-                                                      .width *
-                                                  0.15,
-                                              height: MediaQuery.sizeOf(context)
-                                                      .width *
-                                                  0.15,
-                                              clipBehavior: Clip.antiAlias,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Image.network(
-                                                studentsItem.studentImage,
-                                                fit: BoxFit.cover,
-                                              ),
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.max,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceAround,
+                                        children: [
+                                          Container(
+                                            width: MediaQuery.sizeOf(context)
+                                                    .width *
+                                                0.15,
+                                            height: MediaQuery.sizeOf(context)
+                                                    .width *
+                                                0.15,
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
                                             ),
-                                            Container(
-                                              width: MediaQuery.sizeOf(context)
-                                                      .width *
-                                                  0.15,
-                                              height: MediaQuery.sizeOf(context)
-                                                      .height *
-                                                  0.02,
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              child: Align(
-                                                alignment: AlignmentDirectional(
-                                                    0.0, 0.0),
-                                                child: Text(
-                                                  studentsItem.studentName,
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font:
-                                                            GoogleFonts.nunito(
-                                                          fontWeight:
-                                                              FontWeight.normal,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        fontSize: 14.0,
-                                                        letterSpacing: 0.0,
+                                            child: Image.network(
+                                              gridViewStudentsRecord
+                                                  .studentImage,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                          Container(
+                                            width: MediaQuery.sizeOf(context)
+                                                    .width *
+                                                0.15,
+                                            height: MediaQuery.sizeOf(context)
+                                                    .height *
+                                                0.02,
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .secondaryBackground,
+                                              borderRadius:
+                                                  BorderRadius.circular(10.0),
+                                            ),
+                                            child: Align(
+                                              alignment: AlignmentDirectional(
+                                                  0.0, 0.0),
+                                              child: Text(
+                                                gridViewStudentsRecord
+                                                    .studentName,
+                                                textAlign: TextAlign.center,
+                                                style: FlutterFlowTheme.of(
+                                                        context)
+                                                    .bodyMedium
+                                                    .override(
+                                                      font: GoogleFonts.nunito(
                                                         fontWeight:
                                                             FontWeight.normal,
                                                         fontStyle:
@@ -304,17 +322,26 @@ class _TotalStudentListssWidgetState extends State<TotalStudentListssWidget> {
                                                                 .bodyMedium
                                                                 .fontStyle,
                                                       ),
-                                                ),
+                                                      fontSize: 14.0,
+                                                      letterSpacing: 0.0,
+                                                      fontWeight:
+                                                          FontWeight.normal,
+                                                      fontStyle:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .bodyMedium
+                                                              .fontStyle,
+                                                    ),
                                               ),
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                  );
-                                },
-                              );
-                            },
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),

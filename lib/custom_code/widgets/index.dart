@@ -8,3 +8,5 @@ export 'timelinewidgetdatatype_class_parent.dart'
 export 'square_video_player.dart' show SquareVideoPlayer;
 export 'calendar_with_pen.dart' show CalendarWithPen;
 export 'back_button_overrider.dart' show BackButtonOverrider;
+export 'calendar_edit_field.dart' show CalendarEditField;
+export 'calendar_edit_parent.dart' show CalendarEditParent;

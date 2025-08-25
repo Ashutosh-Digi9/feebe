@@ -804,6 +804,7 @@ class _AddTeacherManuallyAdminWidgetState
                                             .bodyMedium
                                             .fontStyle,
                                       ),
+                                  keyboardType: TextInputType.emailAddress,
                                   cursorColor:
                                       FlutterFlowTheme.of(context).primaryText,
                                   validator: _model
@@ -819,8 +820,6 @@ class _AddTeacherManuallyAdminWidgetState
                                               TextCapitalization.none),
                                         );
                                       }),
-                                    FilteringTextInputFormatter.allow(
-                                        RegExp('[a-z0-9@.]'))
                                   ],
                                 ),
                               ),
@@ -898,6 +897,9 @@ class _AddTeacherManuallyAdminWidgetState
                                         ? null
                                         : () async {
                                             var _shouldSetState = false;
+                                            await actions.hideKeyboard(
+                                              context,
+                                            );
                                             if (_model.formKey.currentState ==
                                                     null ||
                                                 !_model.formKey.currentState!
@@ -1159,223 +1161,195 @@ class _AddTeacherManuallyAdminWidgetState
                                                   );
 
                                                   _shouldSetState = true;
-                                                  if ((_model.teacheremail
-                                                          ?.succeeded ??
-                                                      true)) {
-                                                    await addTeacherManuallyAdminSchoolRecord
-                                                        .reference
-                                                        .update({
-                                                      ...mapToFirestore(
-                                                        {
-                                                          'List_of_teachers':
-                                                              FieldValue
-                                                                  .arrayUnion([
-                                                            _model.teacher
-                                                                ?.reference
-                                                          ]),
-                                                          'teachers_data_list':
-                                                              FieldValue
-                                                                  .arrayUnion([
-                                                            getTeacherListFirestoreData(
-                                                              updateTeacherListStruct(
-                                                                TeacherListStruct(
-                                                                  teacherName:
-                                                                      _model
-                                                                          .contactNameTextController
-                                                                          .text,
-                                                                  phoneNumber:
-                                                                      _model
-                                                                          .contactPhonenumberTextController
-                                                                          .text,
-                                                                  emailId: functions.isValidEmail(_model
-                                                                          .contactemailTextController
-                                                                          .text)
-                                                                      ? _model
-                                                                          .contactemailTextController
-                                                                          .text
-                                                                      : '${_model.contactemailTextController.text}@feebe.in',
-                                                                  teacherImage: _model
-                                                                      .teacher
-                                                                      ?.teacherImage,
-                                                                  teachersId: _model
-                                                                      .teacher
-                                                                      ?.reference,
-                                                                  userRef: _model
-                                                                      .teacherref,
-                                                                  isemail: functions.isValidEmail(_model
-                                                                          .contactemailTextController
-                                                                          .text)
-                                                                      ? true
-                                                                      : false,
-                                                                ),
-                                                                clearUnsetFields:
-                                                                    false,
+
+                                                  await addTeacherManuallyAdminSchoolRecord
+                                                      .reference
+                                                      .update({
+                                                    ...mapToFirestore(
+                                                      {
+                                                        'List_of_teachers':
+                                                            FieldValue
+                                                                .arrayUnion([
+                                                          _model.teacher
+                                                              ?.reference
+                                                        ]),
+                                                        'teachers_data_list':
+                                                            FieldValue
+                                                                .arrayUnion([
+                                                          getTeacherListFirestoreData(
+                                                            updateTeacherListStruct(
+                                                              TeacherListStruct(
+                                                                teacherName: _model
+                                                                    .contactNameTextController
+                                                                    .text,
+                                                                phoneNumber: _model
+                                                                    .contactPhonenumberTextController
+                                                                    .text,
+                                                                emailId: functions
+                                                                        .isValidEmail(_model
+                                                                            .contactemailTextController
+                                                                            .text)
+                                                                    ? _model
+                                                                        .contactemailTextController
+                                                                        .text
+                                                                    : '${_model.contactemailTextController.text}@feebe.in',
+                                                                teacherImage: _model
+                                                                    .teacher
+                                                                    ?.teacherImage,
+                                                                teachersId: _model
+                                                                    .teacher
+                                                                    ?.reference,
+                                                                userRef: _model
+                                                                    .teacherref,
+                                                                isemail: functions
+                                                                        .isValidEmail(_model
+                                                                            .contactemailTextController
+                                                                            .text)
+                                                                    ? true
+                                                                    : false,
                                                               ),
-                                                              true,
-                                                            )
-                                                          ]),
-                                                          'listOfteachersuser':
-                                                              FieldValue
-                                                                  .arrayUnion([
-                                                            _model.teacherref
-                                                          ]),
-                                                        },
-                                                      ),
-                                                    });
-                                                    if (valueOrDefault(
-                                                            currentUserDocument
-                                                                ?.userRole,
-                                                            0) ==
-                                                        1) {
-                                                      await showDialog(
-                                                        context: context,
-                                                        builder:
-                                                            (dialogContext) {
-                                                          return Dialog(
-                                                            elevation: 0,
-                                                            insetPadding:
-                                                                EdgeInsets.zero,
-                                                            backgroundColor:
-                                                                Colors
-                                                                    .transparent,
-                                                            alignment: AlignmentDirectional(
-                                                                    0.0, -0.8)
-                                                                .resolve(
-                                                                    Directionality.of(
-                                                                        context)),
-                                                            child:
-                                                                GestureDetector(
-                                                              onTap: () {
-                                                                FocusScope.of(
-                                                                        dialogContext)
-                                                                    .unfocus();
-                                                                FocusManager
-                                                                    .instance
-                                                                    .primaryFocus
-                                                                    ?.unfocus();
-                                                              },
-                                                              child: Container(
-                                                                height: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .height *
-                                                                    0.08,
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.8,
-                                                                child:
-                                                                    MessagesenttotheteacherWidget(),
-                                                              ),
+                                                              clearUnsetFields:
+                                                                  false,
                                                             ),
-                                                          );
-                                                        },
-                                                      );
-
-                                                      if (Navigator.of(context)
-                                                          .canPop()) {
-                                                        context.pop();
-                                                      }
-                                                      context.pushNamed(
-                                                        ExistingSchoolDetailsSAWidget
-                                                            .routeName,
-                                                        queryParameters: {
-                                                          'schoolrefMain':
-                                                              serializeParam(
-                                                            widget.schoolRef,
-                                                            ParamType
-                                                                .DocumentReference,
-                                                          ),
-                                                        }.withoutNulls,
-                                                      );
-                                                    } else if (valueOrDefault(
-                                                            currentUserDocument
-                                                                ?.userRole,
-                                                            0) ==
-                                                        2) {
-                                                      await showDialog(
-                                                        context: context,
-                                                        builder:
-                                                            (dialogContext) {
-                                                          return Dialog(
-                                                            elevation: 0,
-                                                            insetPadding:
-                                                                EdgeInsets.zero,
-                                                            backgroundColor:
-                                                                Colors
-                                                                    .transparent,
-                                                            alignment: AlignmentDirectional(
-                                                                    0.0, -0.8)
-                                                                .resolve(
-                                                                    Directionality.of(
-                                                                        context)),
-                                                            child:
-                                                                GestureDetector(
-                                                              onTap: () {
-                                                                FocusScope.of(
-                                                                        dialogContext)
-                                                                    .unfocus();
-                                                                FocusManager
-                                                                    .instance
-                                                                    .primaryFocus
-                                                                    ?.unfocus();
-                                                              },
-                                                              child: Container(
-                                                                height: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .height *
-                                                                    0.08,
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.8,
-                                                                child:
-                                                                    MessagesenttotheteacherWidget(),
-                                                              ),
+                                                            true,
+                                                          )
+                                                        ]),
+                                                        'listOfteachersuser':
+                                                            FieldValue
+                                                                .arrayUnion([
+                                                          _model.teacherref
+                                                        ]),
+                                                      },
+                                                    ),
+                                                  });
+                                                  if (valueOrDefault(
+                                                          currentUserDocument
+                                                              ?.userRole,
+                                                          0) ==
+                                                      1) {
+                                                    await showDialog(
+                                                      context: context,
+                                                      builder: (dialogContext) {
+                                                        return Dialog(
+                                                          elevation: 0,
+                                                          insetPadding:
+                                                              EdgeInsets.zero,
+                                                          backgroundColor:
+                                                              Colors
+                                                                  .transparent,
+                                                          alignment: AlignmentDirectional(
+                                                                  0.0, -0.8)
+                                                              .resolve(
+                                                                  Directionality.of(
+                                                                      context)),
+                                                          child:
+                                                              GestureDetector(
+                                                            onTap: () {
+                                                              FocusScope.of(
+                                                                      dialogContext)
+                                                                  .unfocus();
+                                                              FocusManager
+                                                                  .instance
+                                                                  .primaryFocus
+                                                                  ?.unfocus();
+                                                            },
+                                                            child: Container(
+                                                              height: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .height *
+                                                                  0.08,
+                                                              width: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .width *
+                                                                  0.8,
+                                                              child:
+                                                                  MessagesenttotheteacherWidget(),
                                                             ),
-                                                          );
-                                                        },
-                                                      );
-
-                                                      context.safePop();
-                                                    }
-
-                                                    FFAppState().imageurl = '';
-                                                    FFAppState()
-                                                            .profileimagechanged =
-                                                        false;
-                                                    FFAppState().schoolimage =
-                                                        '';
-                                                    FFAppState()
-                                                            .schoolimagechanged =
-                                                        false;
-                                                    safeSetState(() {});
-                                                  } else {
-                                                    ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          getJsonField(
-                                                            (_model.teacheremail
-                                                                    ?.jsonBody ??
-                                                                ''),
-                                                            r'''$.message''',
-                                                          ).toString(),
-                                                          style: TextStyle(
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .secondary,
                                                           ),
-                                                        ),
-                                                        duration: Duration(
-                                                            milliseconds: 1250),
-                                                        backgroundColor:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .primaryText,
-                                                      ),
+                                                        );
+                                                      },
                                                     );
+
+                                                    if (Navigator.of(context)
+                                                        .canPop()) {
+                                                      context.pop();
+                                                    }
+                                                    context.pushNamed(
+                                                      ExistingSchoolDetailsSAWidget
+                                                          .routeName,
+                                                      queryParameters: {
+                                                        'schoolrefMain':
+                                                            serializeParam(
+                                                          widget.schoolRef,
+                                                          ParamType
+                                                              .DocumentReference,
+                                                        ),
+                                                      }.withoutNulls,
+                                                    );
+                                                  } else if (valueOrDefault(
+                                                          currentUserDocument
+                                                              ?.userRole,
+                                                          0) ==
+                                                      2) {
+                                                    await showDialog(
+                                                      context: context,
+                                                      builder: (dialogContext) {
+                                                        return Dialog(
+                                                          elevation: 0,
+                                                          insetPadding:
+                                                              EdgeInsets.zero,
+                                                          backgroundColor:
+                                                              Colors
+                                                                  .transparent,
+                                                          alignment: AlignmentDirectional(
+                                                                  0.0, -0.8)
+                                                              .resolve(
+                                                                  Directionality.of(
+                                                                      context)),
+                                                          child:
+                                                              GestureDetector(
+                                                            onTap: () {
+                                                              FocusScope.of(
+                                                                      dialogContext)
+                                                                  .unfocus();
+                                                              FocusManager
+                                                                  .instance
+                                                                  .primaryFocus
+                                                                  ?.unfocus();
+                                                            },
+                                                            child: Container(
+                                                              height: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .height *
+                                                                  0.08,
+                                                              width: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .width *
+                                                                  0.8,
+                                                              child:
+                                                                  MessagesenttotheteacherWidget(),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+
+                                                    context.safePop();
                                                   }
+
+                                                  FFAppState().imageurl = '';
+                                                  FFAppState()
+                                                          .profileimagechanged =
+                                                      false;
+                                                  FFAppState().schoolimage = '';
+                                                  FFAppState()
+                                                          .schoolimagechanged =
+                                                      false;
+                                                  safeSetState(() {});
                                                 } else {
                                                   ScaffoldMessenger.of(context)
                                                       .showSnackBar(

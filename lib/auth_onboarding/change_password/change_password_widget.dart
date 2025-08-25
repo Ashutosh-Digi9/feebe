@@ -1,4 +1,3 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/auth_onboarding/password_changed_succesfully/password_changed_succesfully_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -560,7 +559,6 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                                 await actions.changePassword(
                               _model.oldPasswordTextController.text,
                               _model.newPasswordTextController.text,
-                              currentUserEmail,
                             );
                             if (_model.changedpassword!) {
                               await showDialog(

@@ -85,7 +85,7 @@ class _EditIndiStudentWidgetState extends State<EditIndiStudentWidget> {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FFButtonWidget(
@@ -276,9 +276,7 @@ class _EditIndiStudentWidgetState extends State<EditIndiStudentWidget> {
               FFButtonWidget(
                 onPressed: () async {
                   Navigator.pop(context);
-                  if (Navigator.of(context).canPop()) {
-                    context.pop();
-                  }
+
                   context.pushNamed(
                     EditClassStudentWidget.routeName,
                     queryParameters: {
@@ -320,7 +318,7 @@ class _EditIndiStudentWidgetState extends State<EditIndiStudentWidget> {
                   borderRadius: BorderRadius.circular(0.0),
                 ),
               ),
-            ],
+            ].divide(SizedBox(height: 10.0)).around(SizedBox(height: 10.0)),
           ),
         );
       },

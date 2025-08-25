@@ -71,6 +71,7 @@ class ClassNoticeAdminTeacherModel
   List<StudentsRecord>? students;
   // Stores action output result for [Backend Call - Read Document] action in Button widget.
   SchoolRecord? school;
+  DateTime? datePicked;
 
   @override
   void initState(BuildContext context) {

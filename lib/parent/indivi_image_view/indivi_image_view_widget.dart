@@ -282,12 +282,18 @@ class _IndiviImageViewWidgetState extends State<IndiviImageViewWidget> {
                                   ),
                                 ),
                               ),
-                              InkWell(
-                                splashColor: Colors.transparent,
-                                focusColor: Colors.transparent,
-                                hoverColor: Colors.transparent,
-                                highlightColor: Colors.transparent,
-                                onTap: () async {
+                              FlutterFlowIconButton(
+                                borderRadius: 8.0,
+                                buttonSize: 40.0,
+                                fillColor:
+                                    FlutterFlowTheme.of(context).tertiaryText,
+                                icon: FaIcon(
+                                  FontAwesomeIcons.download,
+                                  color: FlutterFlowTheme.of(context).info,
+                                  size: 24.0,
+                                ),
+                                showLoadingIndicator: true,
+                                onPressed: () async {
                                   await downloadFile(
                                     filename: functions
                                         .extractFileNameFromFirebaseLink(
@@ -295,13 +301,22 @@ class _IndiviImageViewWidgetState extends State<IndiviImageViewWidget> {
                                     url: functions.convertImagePathToString(
                                         widget.imagepath!),
                                   );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Image downloaded Successfully',
+                                        style: TextStyle(
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                        ),
+                                      ),
+                                      duration: Duration(milliseconds: 4000),
+                                      backgroundColor:
+                                          FlutterFlowTheme.of(context)
+                                              .secondary,
+                                    ),
+                                  );
                                 },
-                                child: FaIcon(
-                                  FontAwesomeIcons.download,
-                                  color:
-                                      FlutterFlowTheme.of(context).tertiaryText,
-                                  size: 26.0,
-                                ),
                               ),
                             ].divide(SizedBox(width: 15.0)),
                           ),

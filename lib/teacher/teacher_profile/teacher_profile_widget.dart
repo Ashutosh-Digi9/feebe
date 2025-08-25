@@ -399,8 +399,6 @@ class _TeacherProfileWidgetState extends State<TeacherProfileWidget> {
                                                     );
                                                   },
                                                 );
-
-                                                Navigator.pop(context);
                                               },
                                             ),
                                           ),

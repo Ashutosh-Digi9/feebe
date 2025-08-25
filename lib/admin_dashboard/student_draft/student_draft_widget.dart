@@ -1,5 +1,4 @@
 import '/a_super_admin/draftsaved/draftsaved_widget.dart';
-import '/admin_dashboard/calender/calender_widget.dart';
 import '/admin_dashboard/editphoto/editphoto_widget.dart';
 import '/admin_dashboard/guardian_copy/guardian_copy_widget.dart';
 import '/admin_dashboard/parentdocument/parentdocument_widget.dart';
@@ -1276,17 +1275,17 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                 builder: (alertDialogContext) {
                                   return AlertDialog(
                                     title: Text(
-                                        'Would you like to save your progress '),
+                                        'Would you like to save your progress as draft ?'),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(
                                             alertDialogContext, false),
-                                        child: Text('Cancel'),
+                                        child: Text('No, Exit without saving'),
                                       ),
                                       TextButton(
                                         onPressed: () => Navigator.pop(
                                             alertDialogContext, true),
-                                        child: Text('Confirm'),
+                                        child: Text('Yes, Save as draft'),
                                       ),
                                     ],
                                   );
@@ -2801,7 +2800,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                         autofocus: false,
                                                         textCapitalization:
                                                             TextCapitalization
-                                                                .sentences,
+                                                                .words,
                                                         obscureText: false,
                                                         decoration:
                                                             InputDecoration(
@@ -2974,8 +2973,6 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                       .bodyMedium
                                                                       .fontStyle,
                                                                 ),
-                                                        keyboardType:
-                                                            TextInputType.name,
                                                         cursorColor:
                                                             FlutterFlowTheme.of(
                                                                     context)
@@ -2998,7 +2995,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                     .text
                                                                     .toCapitalization(
                                                                         TextCapitalization
-                                                                            .sentences),
+                                                                            .words),
                                                               );
                                                             }),
                                                         ],
@@ -3017,157 +3014,82 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                           MainAxisAlignment
                                                               .spaceBetween,
                                                       children: [
-                                                        Builder(
-                                                          builder: (context) =>
-                                                              InkWell(
-                                                            splashColor: Colors
-                                                                .transparent,
-                                                            focusColor: Colors
-                                                                .transparent,
-                                                            hoverColor: Colors
-                                                                .transparent,
-                                                            highlightColor:
-                                                                Colors
-                                                                    .transparent,
-                                                            onTap: () async {
-                                                              await showDialog(
-                                                                context:
-                                                                    context,
-                                                                builder:
-                                                                    (dialogContext) {
-                                                                  return Dialog(
-                                                                    elevation:
-                                                                        0,
-                                                                    insetPadding:
-                                                                        EdgeInsets
-                                                                            .zero,
-                                                                    backgroundColor:
-                                                                        Colors
-                                                                            .transparent,
-                                                                    alignment: AlignmentDirectional(
-                                                                            0.0,
-                                                                            0.0)
-                                                                        .resolve(
-                                                                            Directionality.of(context)),
-                                                                    child:
-                                                                        GestureDetector(
-                                                                      onTap:
-                                                                          () {
-                                                                        FocusScope.of(dialogContext)
-                                                                            .unfocus();
-                                                                        FocusManager
-                                                                            .instance
-                                                                            .primaryFocus
-                                                                            ?.unfocus();
-                                                                      },
-                                                                      child:
-                                                                          Container(
-                                                                        height: MediaQuery.sizeOf(context).height *
-                                                                            0.5,
-                                                                        width: MediaQuery.sizeOf(context).width *
-                                                                            0.4,
-                                                                        child:
-                                                                            CalenderWidget(
-                                                                          allowpast:
-                                                                              true,
-                                                                          allowfuture:
-                                                                              false,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              );
-                                                            },
-                                                            child: Container(
-                                                              width: MediaQuery
-                                                                          .sizeOf(
-                                                                              context)
+                                                        Container(
+                                                          width:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
                                                                       .width *
                                                                   0.4,
-                                                              height: MediaQuery
-                                                                          .sizeOf(
-                                                                              context)
+                                                          height:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
                                                                       .height *
                                                                   0.055,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondaryBackground,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            8.0),
-                                                                border:
-                                                                    Border.all(
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .textfieldDisable,
-                                                                  width: 1.0,
-                                                                ),
-                                                              ),
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceAround,
-                                                                children: [
-                                                                  Align(
-                                                                    alignment:
-                                                                        AlignmentDirectional(
-                                                                            0.0,
-                                                                            0.0),
-                                                                    child: Text(
-                                                                      valueOrDefault<
-                                                                          String>(
-                                                                        FFAppState().selectedDate !=
-                                                                                null
-                                                                            ? dateTimeFormat("dd MMM y",
-                                                                                FFAppState().selectedDate)
-                                                                            : dateTimeFormat("dd MMM y", studentDraftStudentsRecord.dateOfBirth),
-                                                                        'DOB *',
-                                                                      ),
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.nunito(
-                                                                              fontWeight: FontWeight.normal,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).text2,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.normal,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  ),
-                                                                  if ((studentDraftStudentsRecord
-                                                                              .dateOfBirth ==
-                                                                          null) &&
-                                                                      (FFAppState()
-                                                                              .selectedDate ==
-                                                                          null))
-                                                                    Icon(
-                                                                      Icons
-                                                                          .arrow_drop_down,
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .tertiaryText,
-                                                                      size:
-                                                                          24.0,
-                                                                    ),
-                                                                ],
-                                                              ),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .secondaryBackground,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        8.0),
+                                                            border: Border.all(
+                                                              color: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .textfieldDisable,
+                                                              width: 1.0,
                                                             ),
+                                                          ),
+                                                          child: Builder(
+                                                            builder: (context) {
+                                                              if (studentDraftStudentsRecord
+                                                                      .dateOfBirth !=
+                                                                  null) {
+                                                                return Container(
+                                                                  width: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .width *
+                                                                      1.0,
+                                                                  height: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .height *
+                                                                      1.0,
+                                                                  child: custom_widgets
+                                                                      .CalendarEditField(
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        1.0,
+                                                                    height:
+                                                                        MediaQuery.sizeOf(context).height *
+                                                                            1.0,
+                                                                    initialDate:
+                                                                        studentDraftStudentsRecord
+                                                                            .dateOfBirth,
+                                                                  ),
+                                                                );
+                                                              } else {
+                                                                return Container(
+                                                                  width: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .width *
+                                                                      1.0,
+                                                                  height: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .height *
+                                                                      1.0,
+                                                                  child: custom_widgets
+                                                                      .CalendarWithPen(
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        1.0,
+                                                                    height:
+                                                                        MediaQuery.sizeOf(context).height *
+                                                                            1.0,
+                                                                  ),
+                                                                );
+                                                              }
+                                                            },
                                                           ),
                                                         ),
                                                         FlutterFlowDropDown<
@@ -3378,7 +3300,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                         autofocus: false,
                                                         textCapitalization:
                                                             TextCapitalization
-                                                                .sentences,
+                                                                .words,
                                                         obscureText: false,
                                                         decoration:
                                                             InputDecoration(
@@ -3573,7 +3495,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                     .text
                                                                     .toCapitalization(
                                                                         TextCapitalization
-                                                                            .sentences),
+                                                                            .words),
                                                               );
                                                             }),
                                                         ],
@@ -3602,7 +3524,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                         autofocus: false,
                                                         textCapitalization:
                                                             TextCapitalization
-                                                                .sentences,
+                                                                .words,
                                                         obscureText: false,
                                                         decoration:
                                                             InputDecoration(
@@ -3797,7 +3719,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                     .text
                                                                     .toCapitalization(
                                                                         TextCapitalization
-                                                                            .sentences),
+                                                                            .words),
                                                               );
                                                             }),
                                                         ],
@@ -4716,7 +4638,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                               autofocus: false,
                                                               textCapitalization:
                                                                   TextCapitalization
-                                                                      .sentences,
+                                                                      .words,
                                                               obscureText:
                                                                   false,
                                                               decoration:
@@ -4884,9 +4806,6 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                         .bodyMedium
                                                                         .fontStyle,
                                                                   ),
-                                                              keyboardType:
-                                                                  TextInputType
-                                                                      .name,
                                                               cursorColor:
                                                                   FlutterFlowTheme.of(
                                                                           context)
@@ -4909,7 +4828,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                       text: newValue
                                                                           .text
                                                                           .toCapitalization(
-                                                                              TextCapitalization.sentences),
+                                                                              TextCapitalization.words),
                                                                     );
                                                                   }),
                                                               ],
@@ -5781,7 +5700,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                         false,
                                                                     textCapitalization:
                                                                         TextCapitalization
-                                                                            .sentences,
+                                                                            .words,
                                                                     obscureText:
                                                                         false,
                                                                     decoration:
@@ -5914,9 +5833,6 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                               .bodyMedium
                                                                               .fontStyle,
                                                                         ),
-                                                                    keyboardType:
-                                                                        TextInputType
-                                                                            .name,
                                                                     cursorColor:
                                                                         FlutterFlowTheme.of(context)
                                                                             .primaryText,
@@ -5933,7 +5849,7 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                                             selection:
                                                                                 newValue.selection,
                                                                             text:
-                                                                                newValue.text.toCapitalization(TextCapitalization.sentences),
+                                                                                newValue.text.toCapitalization(TextCapitalization.words),
                                                                           );
                                                                         }),
                                                                     ],
@@ -9173,39 +9089,41 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                 Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       0.0, 10.0, 0.0, 0.0),
-                                  child: InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onDoubleTap: () async {
-                                      if ((_model.childnameTextController
-                                                      .text ==
-                                                  '') ||
-                                          (_model.genderValue == null ||
-                                              _model.genderValue == '') ||
-                                          (_model.bloodtypeValue == null ||
-                                              _model.bloodtypeValue == '') ||
-                                          (_model.addressTextController
-                                                      .text ==
-                                                  '') ||
-                                          (FFAppState().studentimage ==
-                                                  '')) {
-                                        _model.addToEmptypage(0);
+                                  child: FFButtonWidget(
+                                    onPressed: () async {
+                                      if (FFAppState().selectedDate == null) {
+                                        _model.pageno = 1;
                                         safeSetState(() {});
+                                        await actions.hideKeyboard(
+                                          context,
+                                        );
+                                        await _model.pageViewController
+                                            ?.nextPage(
+                                          duration: Duration(milliseconds: 300),
+                                          curve: Curves.ease,
+                                        );
                                       } else {
-                                        if (_model.formKey3.currentState ==
-                                                null ||
-                                            !_model.formKey3.currentState!
-                                                .validate()) {
-                                          return;
-                                        }
-                                        if (_model.genderValue == null) {
+                                        if (functions.isValidDOB(
+                                                FFAppState().selectedDate!) ==
+                                            'Valid') {
+                                          _model.pageno = 1;
+                                          safeSetState(() {});
+                                          await actions.hideKeyboard(
+                                            context,
+                                          );
+                                          await _model.pageViewController
+                                              ?.nextPage(
+                                            duration:
+                                                Duration(milliseconds: 300),
+                                            curve: Curves.ease,
+                                          );
+                                        } else {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                'Please select the gender',
+                                                functions.isValidDOB(
+                                                    FFAppState().selectedDate!),
                                                 style: TextStyle(
                                                   color: FlutterFlowTheme.of(
                                                           context)
@@ -9219,64 +9137,27 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                       .secondary,
                                             ),
                                           );
-                                          return;
                                         }
-                                        _model.removeFromEmptypage(0);
-                                        safeSetState(() {});
                                       }
-
-                                      _model.pageno = 1;
-                                      safeSetState(() {});
-                                      await _model.pageViewController
-                                          ?.animateToPage(
-                                        1,
-                                        duration: Duration(milliseconds: 500),
-                                        curve: Curves.ease,
-                                      );
                                     },
-                                    child: FFButtonWidget(
-                                      onPressed: () async {
-                                        _model.pageno = 1;
-                                        safeSetState(() {});
-                                        await actions.hideKeyboard(
-                                          context,
-                                        );
-                                        await _model.pageViewController
-                                            ?.nextPage(
-                                          duration: Duration(milliseconds: 300),
-                                          curve: Curves.ease,
-                                        );
-                                      },
-                                      text: 'Next',
-                                      options: FFButtonOptions(
-                                        width:
-                                            MediaQuery.sizeOf(context).width *
-                                                0.7,
-                                        height:
-                                            MediaQuery.sizeOf(context).height *
-                                                0.06,
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            16.0, 0.0, 16.0, 0.0),
-                                        iconPadding:
-                                            EdgeInsetsDirectional.fromSTEB(
-                                                0.0, 0.0, 0.0, 0.0),
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryBackground,
-                                        textStyle: FlutterFlowTheme.of(context)
-                                            .titleSmall
-                                            .override(
-                                              font: GoogleFonts.nunito(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontStyle,
-                                              ),
-                                              color: Colors.white,
-                                              letterSpacing: 0.0,
+                                    text: 'Next',
+                                    options: FFButtonOptions(
+                                      width: MediaQuery.sizeOf(context).width *
+                                          0.7,
+                                      height:
+                                          MediaQuery.sizeOf(context).height *
+                                              0.06,
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          16.0, 0.0, 16.0, 0.0),
+                                      iconPadding:
+                                          EdgeInsetsDirectional.fromSTEB(
+                                              0.0, 0.0, 0.0, 0.0),
+                                      color: FlutterFlowTheme.of(context)
+                                          .primaryBackground,
+                                      textStyle: FlutterFlowTheme.of(context)
+                                          .titleSmall
+                                          .override(
+                                            font: GoogleFonts.nunito(
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
                                                       .titleSmall
@@ -9286,10 +9167,19 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                       .titleSmall
                                                       .fontStyle,
                                             ),
-                                        elevation: 0.0,
-                                        borderRadius:
-                                            BorderRadius.circular(8.0),
-                                      ),
+                                            color: Colors.white,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleSmall
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleSmall
+                                                    .fontStyle,
+                                          ),
+                                      elevation: 0.0,
+                                      borderRadius: BorderRadius.circular(8.0),
                                     ),
                                   ),
                                 ),
@@ -9668,173 +9558,151 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                     borderRadius: BorderRadius.circular(8.0),
                                   ),
                                 ),
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onDoubleTap: () async {},
-                                  child: FFButtonWidget(
-                                    onPressed: () async {
-                                      await actions.hideKeyboard(
-                                        context,
+                                FFButtonWidget(
+                                  onPressed: () async {
+                                    await actions.hideKeyboard(
+                                      context,
+                                    );
+                                    if ((_model.childnameTextController.text ==
+                                                '') ||
+                                        (_model.genderValue == null ||
+                                            _model.genderValue == '') ||
+                                        (_model.addressTextController.text ==
+                                                '') ||
+                                        (FFAppState().selectedDate == null)) {
+                                      await _model.pageViewController
+                                          ?.animateToPage(
+                                        0,
+                                        duration: Duration(milliseconds: 500),
+                                        curve: Curves.ease,
                                       );
-                                      if ((FFAppState().studentimage ==
-                                                  '') ||
-                                          (_model.childnameTextController.text ==
-                                                  '') ||
-                                          (_model.genderValue == null ||
-                                              _model.genderValue == '') ||
-                                          (_model.addressTextController.text ==
-                                                  '') ||
-                                          (FFAppState().selectedDate == null)) {
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          0,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.pageno = 0;
-                                        safeSetState(() {});
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              () {
-                                                if (FFAppState().studentimage ==
-                                                        '') {
-                                                  return 'Please upload student image';
-                                                } else if (_model.childnameTextController
-                                                            .text ==
-                                                        '') {
-                                                  return 'Please enter child\'s Name';
-                                                } else if (FFAppState()
-                                                        .selectedDate ==
-                                                    null) {
-                                                  return 'Please select DOB';
-                                                } else if (_model.genderValue ==
-                                                        null ||
-                                                    _model.genderValue == '') {
-                                                  return 'Please select gender';
-                                                } else if (_model.addressTextController
-                                                            .text ==
-                                                        '') {
-                                                  return 'Please enter Address';
-                                                } else {
-                                                  return 'Something went wrong';
-                                                }
-                                              }(),
-                                              style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
-                                              ),
-                                            ),
-                                            duration:
-                                                Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
-                                          ),
-                                        );
-                                      } else if ((_model.parentnameTextController.text ==
-                                                  '') ||
-                                          (_model.numberfatherTextController.text ==
-                                                  '') ||
-                                          (_model.emailfatherTextController.text ==
-                                                  '')) {
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          1,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.pageno = 1;
-                                        safeSetState(() {});
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              () {
-                                                if (_model.parentnameTextController
-                                                            .text ==
-                                                        '') {
-                                                  return 'Please enter Parent\'s Name';
-                                                } else if (_model.numberfatherTextController
-                                                            .text ==
-                                                        '') {
-                                                  return 'Please enter Parent\'s Number';
-                                                } else if (_model.emailfatherTextController
-                                                            .text ==
-                                                        '') {
-                                                  return 'Please enter Parent\'s Username/Email';
-                                                } else {
-                                                  return 'Something went wrong';
-                                                }
-                                              }(),
-                                              style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
-                                              ),
-                                            ),
-                                            duration:
-                                                Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
-                                          ),
-                                        );
-                                      } else if (_model.gemailTextController.text == '') {
-                                        await _model.pageViewController
-                                            ?.nextPage(
-                                          duration: Duration(milliseconds: 300),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.pageno = 3;
-                                        safeSetState(() {});
-                                      } else {
-                                        await _model.pageViewController
-                                            ?.nextPage(
-                                          duration: Duration(milliseconds: 300),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.pageno = 3;
-                                        safeSetState(() {});
-                                      }
-
-                                      _model.everyone = 0;
+                                      _model.pageno = 0;
                                       safeSetState(() {});
-                                    },
-                                    text: 'Next',
-                                    options: FFButtonOptions(
-                                      width: MediaQuery.sizeOf(context).width *
-                                          0.4,
-                                      height:
-                                          MediaQuery.sizeOf(context).height *
-                                              0.06,
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          16.0, 0.0, 16.0, 0.0),
-                                      iconPadding:
-                                          EdgeInsetsDirectional.fromSTEB(
-                                              0.0, 0.0, 0.0, 0.0),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryBackground,
-                                      textStyle: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .override(
-                                            font: GoogleFonts.nunito(
-                                              fontWeight:
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            () {
+                                              if (FFAppState().studentimage ==
+                                                      '') {
+                                                return 'Please upload student image';
+                                              } else if (_model.childnameTextController
+                                                          .text ==
+                                                      '') {
+                                                return 'Please enter child\'s Name';
+                                              } else if (FFAppState()
+                                                      .selectedDate ==
+                                                  null) {
+                                                return 'Please select DOB';
+                                              } else if (_model.genderValue ==
+                                                      null ||
+                                                  _model.genderValue == '') {
+                                                return 'Please select gender';
+                                              } else if (_model.addressTextController
+                                                          .text ==
+                                                      '') {
+                                                return 'Please enter Address';
+                                              } else {
+                                                return 'Something went wrong';
+                                              }
+                                            }(),
+                                            style: TextStyle(
+                                              color:
                                                   FlutterFlowTheme.of(context)
-                                                      .titleSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .titleSmall
-                                                      .fontStyle,
+                                                      .primaryText,
                                             ),
-                                            color: Colors.white,
-                                            letterSpacing: 0.0,
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .secondary,
+                                        ),
+                                      );
+                                    } else if ((_model.parentnameTextController.text ==
+                                                '') ||
+                                        (_model.numberfatherTextController
+                                                    .text ==
+                                                '') ||
+                                        (_model.emailfatherTextController.text ==
+                                                '')) {
+                                      await _model.pageViewController
+                                          ?.animateToPage(
+                                        1,
+                                        duration: Duration(milliseconds: 500),
+                                        curve: Curves.ease,
+                                      );
+                                      _model.pageno = 1;
+                                      safeSetState(() {});
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            () {
+                                              if (_model.parentnameTextController
+                                                          .text ==
+                                                      '') {
+                                                return 'Please enter Parent\'s Name';
+                                              } else if (_model.numberfatherTextController
+                                                          .text ==
+                                                      '') {
+                                                return 'Please enter Parent\'s Number';
+                                              } else if (_model.emailfatherTextController
+                                                          .text ==
+                                                      '') {
+                                                return 'Please enter Parent\'s Username/Email';
+                                              } else {
+                                                return 'Something went wrong';
+                                              }
+                                            }(),
+                                            style: TextStyle(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                            ),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .secondary,
+                                        ),
+                                      );
+                                    } else if (_model.gemailTextController.text == '') {
+                                      await _model.pageViewController?.nextPage(
+                                        duration: Duration(milliseconds: 300),
+                                        curve: Curves.ease,
+                                      );
+                                      _model.pageno = 3;
+                                      safeSetState(() {});
+                                    } else {
+                                      await _model.pageViewController?.nextPage(
+                                        duration: Duration(milliseconds: 300),
+                                        curve: Curves.ease,
+                                      );
+                                      _model.pageno = 3;
+                                      safeSetState(() {});
+                                    }
+
+                                    _model.everyone = 0;
+                                    safeSetState(() {});
+                                  },
+                                  text: 'Next',
+                                  options: FFButtonOptions(
+                                    width:
+                                        MediaQuery.sizeOf(context).width * 0.4,
+                                    height: MediaQuery.sizeOf(context).height *
+                                        0.06,
+                                    padding: EdgeInsetsDirectional.fromSTEB(
+                                        16.0, 0.0, 16.0, 0.0),
+                                    iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                        0.0, 0.0, 0.0, 0.0),
+                                    color: FlutterFlowTheme.of(context)
+                                        .primaryBackground,
+                                    textStyle: FlutterFlowTheme.of(context)
+                                        .titleSmall
+                                        .override(
+                                          font: GoogleFonts.nunito(
                                             fontWeight:
                                                 FlutterFlowTheme.of(context)
                                                     .titleSmall
@@ -9844,9 +9712,19 @@ class _StudentDraftWidgetState extends State<StudentDraftWidget> {
                                                     .titleSmall
                                                     .fontStyle,
                                           ),
-                                      elevation: 0.0,
-                                      borderRadius: BorderRadius.circular(8.0),
-                                    ),
+                                          color: Colors.white,
+                                          letterSpacing: 0.0,
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleSmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleSmall
+                                                  .fontStyle,
+                                        ),
+                                    elevation: 0.0,
+                                    borderRadius: BorderRadius.circular(8.0),
                                   ),
                                 ),
                               ],

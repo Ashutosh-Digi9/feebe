@@ -22,4 +22,8 @@ abstract class FFAppConstants {
       'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/08ulzcf8ggxf/Frame_731_(1).png';
   static const String bellIcon =
       'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/pflk6xlctcnk/468327a4975a393d58c5ac8c6ccadf49_(1).png';
+  static const String calendar =
+      'https://firebasestorage.googleapis.com/v0/b/feebee-8578d.firebasestorage.app/o/defaultImages%2FSaly-42.png?alt=media&token=7a8cf14e-1a84-428a-9dd7-f45e248f3f9f';
+  static const String videopng =
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/32h41ugy71yl/video.png';
 }

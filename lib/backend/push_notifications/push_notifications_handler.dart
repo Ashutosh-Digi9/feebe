@@ -587,6 +587,7 @@ final parametersBuilderMap =
   'edit_parentCopy': (data) async => ParameterData(
         allParams: {
           'address': getParameter<String>(data, 'address'),
+          'schoolref': getParameter<DocumentReference>(data, 'schoolref'),
         },
       ),
   'otpScreen': (data) async => ParameterData(
@@ -615,6 +616,12 @@ final parametersBuilderMap =
   'eventdetailsparent': (data) async => ParameterData(
         allParams: <String, dynamic>{},
       ),
+  'cpmpressiontesting': (data) async => ParameterData(
+        allParams: {
+          'schoolRef': getParameter<DocumentReference>(data, 'schoolRef'),
+        },
+      ),
+  'nointernetscreen': ParameterData.none(),
 };
 
 Map<String, dynamic> getInitialParameterData(Map<String, dynamic> data) {

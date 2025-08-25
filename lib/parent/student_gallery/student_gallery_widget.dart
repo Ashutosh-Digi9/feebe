@@ -300,7 +300,7 @@ class _StudentGalleryWidgetState extends State<StudentGalleryWidget> {
                           builder: (context) {
                             final gallleryItems = studentGalleryStudentsRecord
                                 .gallery
-                                .sortedList(keyOf: (e) => e.date!, desc: false)
+                                .sortedList(keyOf: (e) => e.date!, desc: true)
                                 .toList();
 
                             return GridView.builder(
@@ -312,6 +312,8 @@ class _StudentGalleryWidgetState extends State<StudentGalleryWidget> {
                                 mainAxisSpacing: 10.0,
                                 childAspectRatio: 1.0,
                               ),
+                              primary: false,
+                              shrinkWrap: true,
                               scrollDirection: Axis.vertical,
                               itemCount: gallleryItems.length,
                               itemBuilder: (context, gallleryItemsIndex) {
@@ -444,12 +446,24 @@ class _StudentGalleryWidgetState extends State<StudentGalleryWidget> {
                                                   );
                                                 },
                                                 child: Container(
-                                                  width: 65.0,
-                                                  height: 71.0,
+                                                  width:
+                                                      MediaQuery.sizeOf(context)
+                                                              .width *
+                                                          1.0,
+                                                  height:
+                                                      MediaQuery.sizeOf(context)
+                                                              .height *
+                                                          1.0,
                                                   child: custom_widgets
                                                       .SquareVideoPlayer(
-                                                    width: 65.0,
-                                                    height: 71.0,
+                                                    width: MediaQuery.sizeOf(
+                                                                context)
+                                                            .width *
+                                                        1.0,
+                                                    height: MediaQuery.sizeOf(
+                                                                context)
+                                                            .height *
+                                                        1.0,
                                                     videoUrl:
                                                         gallleryItemsItem.video,
                                                   ),

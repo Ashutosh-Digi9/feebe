@@ -611,7 +611,7 @@ class _AddnoticeAllSchoolsWidgetState extends State<AddnoticeAllSchoolsWidget> {
                                                             .labelMedium
                                                             .fontStyle,
                                                   ),
-                                              hintText: 'Title',
+                                              hintText: 'Title *',
                                               hintStyle: FlutterFlowTheme.of(
                                                       context)
                                                   .titleSmall

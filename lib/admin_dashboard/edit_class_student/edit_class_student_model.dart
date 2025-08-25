@@ -1,5 +1,6 @@
-import '/admin_dashboard/editguardian/editguardian_widget.dart';
+import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
+import '/components/parentscomponent_widget.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/index.dart';
@@ -68,9 +69,8 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
   ///  State fields for stateful widgets in this page.
 
   final formKey2 = GlobalKey<FormState>();
-  final formKey3 = GlobalKey<FormState>();
   final formKey1 = GlobalKey<FormState>();
-  final formKey4 = GlobalKey<FormState>();
+  final formKey3 = GlobalKey<FormState>();
   // Stores action output result for [Backend Call - Read Document] action in edit_class_student widget.
   StudentsRecord? studentDetails;
   // State field(s) for PageView widget.
@@ -115,11 +115,14 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
     return null;
   }
 
-  // State field(s) for Parentname widget.
-  FocusNode? parentnameFocusNode;
-  TextEditingController? parentnameTextController;
-  String? Function(BuildContext, String?)? parentnameTextControllerValidator;
-  String? _parentnameTextControllerValidator(
+  // Models for parentscomponent dynamic component.
+  late FlutterFlowDynamicModels<ParentscomponentModel> parentscomponentModels;
+  // State field(s) for secondparentname widget.
+  FocusNode? secondparentnameFocusNode;
+  TextEditingController? secondparentnameTextController;
+  String? Function(BuildContext, String?)?
+      secondparentnameTextControllerValidator;
+  String? _secondparentnameTextControllerValidator(
       BuildContext context, String? val) {
     if (val == null || val.isEmpty) {
       return 'Please enter the parent\'s name.';
@@ -128,11 +131,12 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
     return null;
   }
 
-  // State field(s) for numberfather widget.
-  FocusNode? numberfatherFocusNode;
-  TextEditingController? numberfatherTextController;
-  String? Function(BuildContext, String?)? numberfatherTextControllerValidator;
-  String? _numberfatherTextControllerValidator(
+  // State field(s) for secondparentnumber widget.
+  FocusNode? secondparentnumberFocusNode;
+  TextEditingController? secondparentnumberTextController;
+  String? Function(BuildContext, String?)?
+      secondparentnumberTextControllerValidator;
+  String? _secondparentnumberTextControllerValidator(
       BuildContext context, String? val) {
     if (val == null || val.isEmpty) {
       return 'Please enter the parent\'s phone number.';
@@ -147,47 +151,11 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
     return null;
   }
 
-  // State field(s) for emailfather widget.
-  FocusNode? emailfatherFocusNode;
-  TextEditingController? emailfatherTextController;
-  String? Function(BuildContext, String?)? emailfatherTextControllerValidator;
-  // State field(s) for Parent2 widget.
-  FocusNode? parent2FocusNode;
-  TextEditingController? parent2TextController;
-  String? Function(BuildContext, String?)? parent2TextControllerValidator;
-  String? _parent2TextControllerValidator(BuildContext context, String? val) {
-    if (val == null || val.isEmpty) {
-      return 'Please enter the parent\'s name.';
-    }
-
-    return null;
-  }
-
-  // State field(s) for numbermother widget.
-  FocusNode? numbermotherFocusNode;
-  TextEditingController? numbermotherTextController;
-  String? Function(BuildContext, String?)? numbermotherTextControllerValidator;
-  String? _numbermotherTextControllerValidator(
-      BuildContext context, String? val) {
-    if (val == null || val.isEmpty) {
-      return 'Please enter the parent\'s phone number.';
-    }
-
-    if (val.length > 10) {
-      return 'Please enter a valid 10-digit number.';
-    }
-    if (!RegExp('^[6-9]\\d{9}\$').hasMatch(val)) {
-      return 'please enter valid phone number';
-    }
-    return null;
-  }
-
-  // State field(s) for emailmother widget.
-  FocusNode? emailmotherFocusNode;
-  TextEditingController? emailmotherTextController;
-  String? Function(BuildContext, String?)? emailmotherTextControllerValidator;
-  // Models for editguardian dynamic component.
-  late FlutterFlowDynamicModels<EditguardianModel> editguardianModels;
+  // State field(s) for secondparentemail widget.
+  FocusNode? secondparentemailFocusNode;
+  TextEditingController? secondparentemailTextController;
+  String? Function(BuildContext, String?)?
+      secondparentemailTextControllerValidator;
   // State field(s) for Gname widget.
   FocusNode? gnameFocusNode;
   TextEditingController? gnameTextController;
@@ -235,24 +203,35 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
     return null;
   }
 
-  // Stores action output result for [Backend Call - Read Document] action in Update widget.
-  SchoolRecord? school;
-  // Stores action output result for [Backend Call - Read Document] action in Update widget.
-  UsersRecord? parent1;
-  // Stores action output result for [Backend Call - Read Document] action in Update widget.
-  SchoolClassRecord? classes;
-  // Stores action output result for [Backend Call - Read Document] action in Update widget.
+  // Stores action output result for [Backend Call - API (Create Account)] action in Uupsave widget.
+  ApiCallResponse? parentapi12;
+  // Stores action output result for [Custom Action - stringToUser] action in Uupsave widget.
+  DocumentReference? parentuserref;
+  // Stores action output result for [Backend Call - API (Send Mail )] action in Uupsave widget.
+  ApiCallResponse? parent1email;
+  // Stores action output result for [Backend Call - API (sendsms)] action in Uupsave widget.
+  ApiCallResponse? sms;
+  // Stores action output result for [Backend Call - API (Create Account)] action in Uupsave widget.
+  ApiCallResponse? guardianapi12;
+  // Stores action output result for [Custom Action - stringToUser] action in Uupsave widget.
+  DocumentReference? guardianserref;
+  // Stores action output result for [Backend Call - API (Send Mail )] action in Uupsave widget.
+  ApiCallResponse? guardianemail;
+  // Stores action output result for [Backend Call - API (sendsms)] action in Uupsave widget.
+  ApiCallResponse? guardiansms;
+  // Stores action output result for [Backend Call - Read Document] action in Uupsave widget.
   SchoolRecord? princui;
 
   @override
   void initState(BuildContext context) {
     childnameTextControllerValidator = _childnameTextControllerValidator;
     addressTextControllerValidator = _addressTextControllerValidator;
-    parentnameTextControllerValidator = _parentnameTextControllerValidator;
-    numberfatherTextControllerValidator = _numberfatherTextControllerValidator;
-    parent2TextControllerValidator = _parent2TextControllerValidator;
-    numbermotherTextControllerValidator = _numbermotherTextControllerValidator;
-    editguardianModels = FlutterFlowDynamicModels(() => EditguardianModel());
+    parentscomponentModels =
+        FlutterFlowDynamicModels(() => ParentscomponentModel());
+    secondparentnameTextControllerValidator =
+        _secondparentnameTextControllerValidator;
+    secondparentnumberTextControllerValidator =
+        _secondparentnumberTextControllerValidator;
     gnameTextControllerValidator = _gnameTextControllerValidator;
     gnumberTextControllerValidator = _gnumberTextControllerValidator;
     gemailTextControllerValidator = _gemailTextControllerValidator;
@@ -269,25 +248,16 @@ class EditClassStudentModel extends FlutterFlowModel<EditClassStudentWidget> {
     addressFocusNode?.dispose();
     addressTextController?.dispose();
 
-    parentnameFocusNode?.dispose();
-    parentnameTextController?.dispose();
+    parentscomponentModels.dispose();
+    secondparentnameFocusNode?.dispose();
+    secondparentnameTextController?.dispose();
 
-    numberfatherFocusNode?.dispose();
-    numberfatherTextController?.dispose();
+    secondparentnumberFocusNode?.dispose();
+    secondparentnumberTextController?.dispose();
 
-    emailfatherFocusNode?.dispose();
-    emailfatherTextController?.dispose();
+    secondparentemailFocusNode?.dispose();
+    secondparentemailTextController?.dispose();
 
-    parent2FocusNode?.dispose();
-    parent2TextController?.dispose();
-
-    numbermotherFocusNode?.dispose();
-    numbermotherTextController?.dispose();
-
-    emailmotherFocusNode?.dispose();
-    emailmotherTextController?.dispose();
-
-    editguardianModels.dispose();
     gnameFocusNode?.dispose();
     gnameTextController?.dispose();
 

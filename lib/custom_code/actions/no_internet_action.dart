@@ -17,9 +17,12 @@ Future noInternetAction() async {
   bool isToastVisible = false;
 
   Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
+    // Only show a toast if the app is in the resumed (foreground) state
+    final appState = WidgetsBinding.instance.lifecycleState;
+    final inForeground = appState == AppLifecycleState.resumed;
+
     if (result == ConnectivityResult.none) {
-      // Show the toast only once when there's no internet
-      if (!isToastVisible) {
+      if (inForeground && !isToastVisible) {
         isToastVisible = true;
         Fluttertoast.showToast(
           msg: "No internet connection",
@@ -28,7 +31,7 @@ Future noInternetAction() async {
         );
       }
     } else {
-      // Reset visibility state when internet is restored
+      // Reset so that next disconnect in foreground will show again
       isToastVisible = false;
     }
   });

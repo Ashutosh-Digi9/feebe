@@ -194,3 +194,7 @@ export '/admin_dashboard/add_student_manually_copy2/add_student_manually_copy2_w
     show AddStudentManuallyCopy2Widget;
 export '/parent/eventdetailsparent/eventdetailsparent_widget.dart'
     show EventdetailsparentWidget;
+export '/cpmpressiontesting/cpmpressiontesting_widget.dart'
+    show CpmpressiontestingWidget;
+export '/nointernetscreen/nointernetscreen_widget.dart'
+    show NointernetscreenWidget;

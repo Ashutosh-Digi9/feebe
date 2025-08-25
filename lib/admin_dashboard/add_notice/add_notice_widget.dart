@@ -457,7 +457,7 @@ class _AddNoticeWidgetState extends State<AddNoticeWidget>
                               obscureText: false,
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: 'Title',
+                                labelText: 'Title *',
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -493,7 +493,7 @@ class _AddNoticeWidgetState extends State<AddNoticeWidget>
                                           .labelMedium
                                           .fontStyle,
                                     ),
-                                hintText: 'Title',
+                                hintText: 'Title *',
                                 hintStyle: FlutterFlowTheme.of(context)
                                     .titleSmall
                                     .override(

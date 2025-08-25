@@ -10,7 +10,6 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/upload_data.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
-import '/index.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -2011,28 +2010,7 @@ class _ClassCalendarEditWidgetState extends State<ClassCalendarEditWidget>
                                             },
                                           );
 
-                                          context.pushNamed(
-                                            CalenderClassWidget.routeName,
-                                            queryParameters: {
-                                              'schoolclassref': serializeParam(
-                                                containerSchoolClassRecord
-                                                    .reference,
-                                                ParamType.DocumentReference,
-                                              ),
-                                              'schoolref': serializeParam(
-                                                widget.school,
-                                                ParamType.DocumentReference,
-                                              ),
-                                              'mainpage': serializeParam(
-                                                false,
-                                                ParamType.bool,
-                                              ),
-                                              'studentpage': serializeParam(
-                                                false,
-                                                ParamType.bool,
-                                              ),
-                                            }.withoutNulls,
-                                          );
+                                          Navigator.pop(context);
                                         } else {
                                           Navigator.pop(context);
                                         }

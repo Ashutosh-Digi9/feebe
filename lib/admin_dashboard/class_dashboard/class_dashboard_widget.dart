@@ -67,7 +67,6 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
   late ClassDashboardModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
-  LatLng? currentUserLocationValue;
 
   @override
   void initState() {
@@ -115,8 +114,6 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
       }
     });
 
-    getCurrentUserLocation(defaultLocation: LatLng(0.0, 0.0), cached: true)
-        .then((loc) => safeSetState(() => currentUserLocationValue = loc));
     _model.tabBarController = TabController(
       vsync: this,
       length: 4,
@@ -147,10 +144,9 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
 
     _model.titleTextController ??= TextEditingController();
     _model.titleFocusNode ??= FocusNode();
-    _model.titleFocusNode!.addListener(() => safeSetState(() {}));
+
     _model.descriptionTextController ??= TextEditingController();
     _model.descriptionFocusNode ??= FocusNode();
-    _model.descriptionFocusNode!.addListener(() => safeSetState(() {}));
   }
 
   @override
@@ -163,22 +159,6 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
   @override
   Widget build(BuildContext context) {
     context.watch<FFAppState>();
-    if (currentUserLocationValue == null) {
-      return Container(
-        color: FlutterFlowTheme.of(context).primaryBackground,
-        child: Center(
-          child: SizedBox(
-            width: 50.0,
-            height: 50.0,
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(
-                FlutterFlowTheme.of(context).primary,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
 
     return StreamBuilder<SchoolRecord>(
       stream: SchoolRecord.getDocument(widget.schoolref!),
@@ -253,7 +233,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                       children: [
                         Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 20.0, 0.0, 0.0),
+                              0.0, 25.0, 0.0, 0.0),
                           child: Row(
                             mainAxisSize: MainAxisSize.max,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1131,7 +1111,8 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                         if (functions.isWithin300kMeters(
                                                                 classDashboardSchoolRecord
                                                                     .latlng!,
-                                                                currentUserLocationValue!) ==
+                                                                FFAppState()
+                                                                    .currentdeviceLocation!) ==
                                                             false)
                                                           Align(
                                                             alignment:
@@ -1196,7 +1177,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                   FFButtonWidget(
                                                                 onPressed: (functions.isWithin300kMeters(
                                                                             classDashboardSchoolRecord.latlng!,
-                                                                            currentUserLocationValue!) ==
+                                                                            FFAppState().currentdeviceLocation!) ==
                                                                         false)
                                                                     ? null
                                                                     : () async {
@@ -1607,7 +1588,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                                   ClipRRect(
                                                                                                     borderRadius: BorderRadius.circular(30.0),
                                                                                                     child: Image.network(
-                                                                                                      teachersItem.teacherImage,
+                                                                                                      containerUsersRecord.photoUrl,
                                                                                                       width: 200.0,
                                                                                                       height: 200.0,
                                                                                                       fit: BoxFit.cover,
@@ -2047,7 +2028,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                                   ClipRRect(
                                                                                                     borderRadius: BorderRadius.circular(8.0),
                                                                                                     child: Image.asset(
-                                                                                                      'assets/images/Saly-42_(1).png',
+                                                                                                      'assets/images/e0d81ba5cdfffb36b1833b8a6828c5ce85910382_(1).png',
                                                                                                       width: MediaQuery.sizeOf(context).width * 0.2,
                                                                                                       height: MediaQuery.sizeOf(context).height * 0.045,
                                                                                                       fit: BoxFit.contain,
@@ -2250,51 +2231,25 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                                   },
                                                                                                 );
                                                                                               } else {
-                                                                                                if (containerSchoolClassRecord.attendance.where((e) => dateTimeFormat("yMMMd", e.date) == dateTimeFormat("yMMMd", getCurrentTimestamp)).toList().length != 0) {
-                                                                                                  context.pushNamed(
-                                                                                                    ClassAttendenceWidget.routeName,
-                                                                                                    queryParameters: {
-                                                                                                      'classRef': serializeParam(
-                                                                                                        containerSchoolClassRecord.reference,
-                                                                                                        ParamType.DocumentReference,
-                                                                                                      ),
-                                                                                                      'schoolref': serializeParam(
-                                                                                                        classDashboardSchoolRecord.reference,
-                                                                                                        ParamType.DocumentReference,
-                                                                                                      ),
-                                                                                                      'classattendence': serializeParam(
-                                                                                                        true,
-                                                                                                        ParamType.bool,
-                                                                                                      ),
-                                                                                                    }.withoutNulls,
-                                                                                                    extra: <String, dynamic>{
-                                                                                                      kTransitionInfoKey: TransitionInfo(
-                                                                                                        hasTransition: true,
-                                                                                                        transitionType: PageTransitionType.fade,
-                                                                                                      ),
-                                                                                                    },
-                                                                                                  );
-                                                                                                } else {
-                                                                                                  context.pushNamed(
-                                                                                                    MarkAttendenceWidget.routeName,
-                                                                                                    queryParameters: {
-                                                                                                      'classRef': serializeParam(
-                                                                                                        containerSchoolClassRecord.reference,
-                                                                                                        ParamType.DocumentReference,
-                                                                                                      ),
-                                                                                                      'schoolref': serializeParam(
-                                                                                                        classDashboardSchoolRecord.reference,
-                                                                                                        ParamType.DocumentReference,
-                                                                                                      ),
-                                                                                                    }.withoutNulls,
-                                                                                                    extra: <String, dynamic>{
-                                                                                                      kTransitionInfoKey: TransitionInfo(
-                                                                                                        hasTransition: true,
-                                                                                                        transitionType: PageTransitionType.fade,
-                                                                                                      ),
-                                                                                                    },
-                                                                                                  );
-                                                                                                }
+                                                                                                context.pushNamed(
+                                                                                                  MarkAttendenceWidget.routeName,
+                                                                                                  queryParameters: {
+                                                                                                    'classRef': serializeParam(
+                                                                                                      containerSchoolClassRecord.reference,
+                                                                                                      ParamType.DocumentReference,
+                                                                                                    ),
+                                                                                                    'schoolref': serializeParam(
+                                                                                                      classDashboardSchoolRecord.reference,
+                                                                                                      ParamType.DocumentReference,
+                                                                                                    ),
+                                                                                                  }.withoutNulls,
+                                                                                                  extra: <String, dynamic>{
+                                                                                                    kTransitionInfoKey: TransitionInfo(
+                                                                                                      hasTransition: true,
+                                                                                                      transitionType: PageTransitionType.fade,
+                                                                                                    ),
+                                                                                                  },
+                                                                                                );
                                                                                               }
                                                                                             },
                                                                                             child: Column(
@@ -2816,6 +2771,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                 },
                                                                                 autofocus: false,
                                                                                 textCapitalization: TextCapitalization.sentences,
+                                                                                textInputAction: TextInputAction.done,
                                                                                 obscureText: false,
                                                                                 decoration: InputDecoration(
                                                                                   isDense: true,
@@ -2831,7 +2787,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                         fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
                                                                                         fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                                       ),
-                                                                                  hintText: 'Title',
+                                                                                  hintText: 'Title *',
                                                                                   hintStyle: FlutterFlowTheme.of(context).titleSmall.override(
                                                                                         font: GoogleFonts.nunito(
                                                                                           fontWeight: FontWeight.w500,
@@ -3123,6 +3079,25 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                             ),
                                                                                           ),
                                                                                         ),
+                                                                                      if (functions.getFileTypeFromUrl(imagesviewItem) == 6)
+                                                                                        InkWell(
+                                                                                          splashColor: Colors.transparent,
+                                                                                          focusColor: Colors.transparent,
+                                                                                          hoverColor: Colors.transparent,
+                                                                                          highlightColor: Colors.transparent,
+                                                                                          onTap: () async {
+                                                                                            await launchURL(imagesviewItem);
+                                                                                          },
+                                                                                          child: ClipRRect(
+                                                                                            borderRadius: BorderRadius.circular(8.0),
+                                                                                            child: Image.asset(
+                                                                                              'assets/images/video.png',
+                                                                                              width: 46.0,
+                                                                                              height: 41.0,
+                                                                                              fit: BoxFit.contain,
+                                                                                            ),
+                                                                                          ),
+                                                                                        ),
                                                                                     ].divide(SizedBox(width: 5.0)).around(SizedBox(width: 5.0)),
                                                                                   );
                                                                                 }),
@@ -3266,9 +3241,11 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                 _model.uploadedFileUrl_uploadDataK0455 = '';
                                                                               });
 
-                                                                              final selectedMedia = await selectMedia(
+                                                                              final selectedMedia = await selectMediaWithSourceBottomSheet(
+                                                                                context: context,
                                                                                 imageQuality: 10,
-                                                                                multiImage: false,
+                                                                                allowPhoto: true,
+                                                                                allowVideo: true,
                                                                               );
                                                                               if (selectedMedia != null && selectedMedia.every((m) => validateFileFormat(m.storagePath, context))) {
                                                                                 safeSetState(() => _model.isDataUploading_uploadDataK0455 = true);
@@ -3315,9 +3292,12 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                             },
                                                                           ),
                                                                           FFButtonWidget(
-                                                                            onPressed: (classDashboardSchoolRecord.listOfStudents.length == 0)
+                                                                            onPressed: ((_model.titleTextController.text == '') || (classDashboardSchoolRecord.listOfStudents.length == 0))
                                                                                 ? null
                                                                                 : () async {
+                                                                                    await actions.hideKeyboard(
+                                                                                      context,
+                                                                                    );
                                                                                     if (_model.formKey.currentState == null || !_model.formKey.currentState!.validate()) {
                                                                                       return;
                                                                                     }
@@ -3715,7 +3695,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                         .listOfNotice
                                                                         .sortedList(
                                                                             keyOf: (e) =>
-                                                                                dateTimeFormat("relative", e.eventDate!),
+                                                                                e.eventDate!,
                                                                             desc: true)
                                                                         .toList()
                                                                         .take(5)
@@ -4221,6 +4201,40 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                                   borderRadius: BorderRadius.circular(8.0),
                                                                                                   child: Image.asset(
                                                                                                     'assets/images/download-removebg-preview.png',
+                                                                                                    width: 46.0,
+                                                                                                    height: 41.0,
+                                                                                                    fit: BoxFit.contain,
+                                                                                                  ),
+                                                                                                ),
+                                                                                              ),
+                                                                                            if (noticesItem.eventfiles.where((e) => functions.getFileTypeFromUrl(e) == 6).toList().length != 0)
+                                                                                              badges.Badge(
+                                                                                                badgeContent: Text(
+                                                                                                  noticesItem.eventfiles.where((e) => functions.getFileTypeFromUrl(e) == 6).toList().length.toString(),
+                                                                                                  style: FlutterFlowTheme.of(context).titleSmall.override(
+                                                                                                        font: GoogleFonts.nunito(
+                                                                                                          fontWeight: FontWeight.normal,
+                                                                                                          fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                                        ),
+                                                                                                        color: FlutterFlowTheme.of(context).secondary,
+                                                                                                        fontSize: 12.0,
+                                                                                                        letterSpacing: 0.0,
+                                                                                                        fontWeight: FontWeight.normal,
+                                                                                                        fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                                      ),
+                                                                                                ),
+                                                                                                showBadge: true,
+                                                                                                shape: badges.BadgeShape.circle,
+                                                                                                badgeColor: FlutterFlowTheme.of(context).primary,
+                                                                                                elevation: 0.0,
+                                                                                                padding: EdgeInsets.all(5.0),
+                                                                                                position: badges.BadgePosition.topEnd(),
+                                                                                                animationType: badges.BadgeAnimationType.scale,
+                                                                                                toAnimate: true,
+                                                                                                child: ClipRRect(
+                                                                                                  borderRadius: BorderRadius.circular(8.0),
+                                                                                                  child: Image.asset(
+                                                                                                    'assets/images/video.png',
                                                                                                     width: 46.0,
                                                                                                     height: 41.0,
                                                                                                     fit: BoxFit.contain,
@@ -4922,12 +4936,17 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                           widget
                                                                               .classname,
                                                                     ),
-                                                                    options: functions.getClassNames(
-                                                                        dropDownSchoolClassRecordList
-                                                                            .toList(),
-                                                                        classDashboardSchoolRecord
-                                                                            .listOfClass
-                                                                            .toList()),
+                                                                    options: functions
+                                                                        .getClassNames(
+                                                                            dropDownSchoolClassRecordList
+                                                                                .toList(),
+                                                                            classDashboardSchoolRecord.listOfClass
+                                                                                .toList())
+                                                                        .sortedList(
+                                                                            keyOf: (e) =>
+                                                                                e,
+                                                                            desc:
+                                                                                false),
                                                                     onChanged:
                                                                         (val) async {
                                                                       safeSetState(() =>
@@ -5546,26 +5565,52 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                             0.0,
                                                                             0.0,
                                                                             5.0),
-                                                                    child: Text(
-                                                                      'Total Student - ${classDashboardSchoolRecord.studentDataList.where((e) => e.isDraft == false).toList().length.toString()}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.nunito(
+                                                                    child:
+                                                                        InkWell(
+                                                                      splashColor:
+                                                                          Colors
+                                                                              .transparent,
+                                                                      focusColor:
+                                                                          Colors
+                                                                              .transparent,
+                                                                      hoverColor:
+                                                                          Colors
+                                                                              .transparent,
+                                                                      highlightColor:
+                                                                          Colors
+                                                                              .transparent,
+                                                                      onTap:
+                                                                          () async {
+                                                                        context
+                                                                            .pushNamed(
+                                                                          CpmpressiontestingWidget
+                                                                              .routeName,
+                                                                          queryParameters:
+                                                                              {
+                                                                            'schoolRef':
+                                                                                serializeParam(
+                                                                              widget.schoolref,
+                                                                              ParamType.DocumentReference,
+                                                                            ),
+                                                                          }.withoutNulls,
+                                                                        );
+                                                                      },
+                                                                      child:
+                                                                          Text(
+                                                                        'Total Student - ${classDashboardSchoolRecord.studentDataList.where((e) => e.isDraft == false).toList().length.toString()}',
+                                                                        style: FlutterFlowTheme.of(context)
+                                                                            .bodyMedium
+                                                                            .override(
+                                                                              font: GoogleFonts.nunito(
+                                                                                fontWeight: FontWeight.w500,
+                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                              ),
+                                                                              color: Color(0xFF5E6165),
+                                                                              letterSpacing: 0.0,
                                                                               fontWeight: FontWeight.w500,
                                                                               fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                             ),
-                                                                            color:
-                                                                                Color(0xFF5E6165),
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.w500,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                   Padding(
@@ -5970,7 +6015,7 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                               5.0),
                                                                           child:
                                                                               Text(
-                                                                            'Total Teachers  - ${classDashboardSchoolRecord.listOfTeachers.length.toString()}',
+                                                                            'Total Teachers  - ${classDashboardSchoolRecord.teachersDataList.length.toString()}',
                                                                             style: FlutterFlowTheme.of(context).bodyMedium.override(
                                                                                   font: GoogleFonts.nunito(
                                                                                     fontWeight: FontWeight.w500,
@@ -6188,80 +6233,102 @@ class _ClassDashboardWidgetState extends State<ClassDashboardWidget>
                                                                                   } else {
                                                                                     return Padding(
                                                                                       padding: EdgeInsetsDirectional.fromSTEB(5.0, 0.0, 0.0, 0.0),
-                                                                                      child: InkWell(
-                                                                                        splashColor: Colors.transparent,
-                                                                                        focusColor: Colors.transparent,
-                                                                                        hoverColor: Colors.transparent,
-                                                                                        highlightColor: Colors.transparent,
-                                                                                        onTap: () async {
-                                                                                          if (Navigator.of(context).canPop()) {
-                                                                                            context.pop();
+                                                                                      child: StreamBuilder<UsersRecord>(
+                                                                                        stream: UsersRecord.getDocument(teachersSchoolItem.userRef!),
+                                                                                        builder: (context, snapshot) {
+                                                                                          // Customize what your widget looks like when it's loading.
+                                                                                          if (!snapshot.hasData) {
+                                                                                            return Center(
+                                                                                              child: SizedBox(
+                                                                                                width: 50.0,
+                                                                                                height: 50.0,
+                                                                                                child: CircularProgressIndicator(
+                                                                                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                                                                                    FlutterFlowTheme.of(context).primary,
+                                                                                                  ),
+                                                                                                ),
+                                                                                              ),
+                                                                                            );
                                                                                           }
-                                                                                          context.pushNamed(
-                                                                                            TeacherProfileWidget.routeName,
-                                                                                            queryParameters: {
-                                                                                              'teacherRef': serializeParam(
-                                                                                                teachersSchoolItem.teachersId,
-                                                                                                ParamType.DocumentReference,
+
+                                                                                          final containerUsersRecord = snapshot.data!;
+
+                                                                                          return InkWell(
+                                                                                            splashColor: Colors.transparent,
+                                                                                            focusColor: Colors.transparent,
+                                                                                            hoverColor: Colors.transparent,
+                                                                                            highlightColor: Colors.transparent,
+                                                                                            onTap: () async {
+                                                                                              if (Navigator.of(context).canPop()) {
+                                                                                                context.pop();
+                                                                                              }
+                                                                                              context.pushNamed(
+                                                                                                TeacherProfileWidget.routeName,
+                                                                                                queryParameters: {
+                                                                                                  'teacherRef': serializeParam(
+                                                                                                    teachersSchoolItem.teachersId,
+                                                                                                    ParamType.DocumentReference,
+                                                                                                  ),
+                                                                                                  'schoolref': serializeParam(
+                                                                                                    widget.schoolref,
+                                                                                                    ParamType.DocumentReference,
+                                                                                                  ),
+                                                                                                }.withoutNulls,
+                                                                                              );
+                                                                                            },
+                                                                                            child: Container(
+                                                                                              width: MediaQuery.sizeOf(context).width * 1.0,
+                                                                                              height: MediaQuery.sizeOf(context).height * 1.0,
+                                                                                              decoration: BoxDecoration(),
+                                                                                              child: Padding(
+                                                                                                padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 0.0),
+                                                                                                child: Column(
+                                                                                                  mainAxisSize: MainAxisSize.max,
+                                                                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                                                                  children: [
+                                                                                                    Container(
+                                                                                                      width: 60.0,
+                                                                                                      height: 60.0,
+                                                                                                      decoration: BoxDecoration(
+                                                                                                        shape: BoxShape.circle,
+                                                                                                      ),
+                                                                                                      child: ClipRRect(
+                                                                                                        borderRadius: BorderRadius.circular(30.0),
+                                                                                                        child: Image.network(
+                                                                                                          valueOrDefault<String>(
+                                                                                                            teachersSchoolItem.teacherImage != '' ? containerUsersRecord.photoUrl : FFAppConstants.addImage,
+                                                                                                            'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                                                                          ),
+                                                                                                          width: 200.0,
+                                                                                                          height: 200.0,
+                                                                                                          fit: BoxFit.cover,
+                                                                                                        ),
+                                                                                                      ),
+                                                                                                    ),
+                                                                                                    Padding(
+                                                                                                      padding: EdgeInsetsDirectional.fromSTEB(0.0, 8.0, 0.0, 0.0),
+                                                                                                      child: Text(
+                                                                                                        teachersSchoolItem.teacherName,
+                                                                                                        textAlign: TextAlign.center,
+                                                                                                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                                              font: GoogleFonts.nunito(
+                                                                                                                fontWeight: FontWeight.normal,
+                                                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                              ),
+                                                                                                              color: FlutterFlowTheme.of(context).primaryText,
+                                                                                                              fontSize: 12.0,
+                                                                                                              letterSpacing: 0.0,
+                                                                                                              fontWeight: FontWeight.normal,
+                                                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                            ),
+                                                                                                      ),
+                                                                                                    ),
+                                                                                                  ],
+                                                                                                ),
                                                                                               ),
-                                                                                              'schoolref': serializeParam(
-                                                                                                widget.schoolref,
-                                                                                                ParamType.DocumentReference,
-                                                                                              ),
-                                                                                            }.withoutNulls,
+                                                                                            ),
                                                                                           );
                                                                                         },
-                                                                                        child: Container(
-                                                                                          width: MediaQuery.sizeOf(context).width * 1.0,
-                                                                                          height: MediaQuery.sizeOf(context).height * 1.0,
-                                                                                          decoration: BoxDecoration(),
-                                                                                          child: Padding(
-                                                                                            padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 0.0),
-                                                                                            child: Column(
-                                                                                              mainAxisSize: MainAxisSize.max,
-                                                                                              crossAxisAlignment: CrossAxisAlignment.center,
-                                                                                              children: [
-                                                                                                Container(
-                                                                                                  width: 60.0,
-                                                                                                  height: 60.0,
-                                                                                                  decoration: BoxDecoration(
-                                                                                                    shape: BoxShape.circle,
-                                                                                                  ),
-                                                                                                  child: ClipRRect(
-                                                                                                    borderRadius: BorderRadius.circular(30.0),
-                                                                                                    child: Image.network(
-                                                                                                      valueOrDefault<String>(
-                                                                                                        teachersSchoolItem.teacherImage != '' ? teachersSchoolItem.teacherImage : FFAppConstants.addImage,
-                                                                                                        'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                                                      ),
-                                                                                                      width: 200.0,
-                                                                                                      height: 200.0,
-                                                                                                      fit: BoxFit.cover,
-                                                                                                    ),
-                                                                                                  ),
-                                                                                                ),
-                                                                                                Padding(
-                                                                                                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 8.0, 0.0, 0.0),
-                                                                                                  child: Text(
-                                                                                                    teachersSchoolItem.teacherName,
-                                                                                                    textAlign: TextAlign.center,
-                                                                                                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                                          font: GoogleFonts.nunito(
-                                                                                                            fontWeight: FontWeight.normal,
-                                                                                                            fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                          ),
-                                                                                                          color: FlutterFlowTheme.of(context).primaryText,
-                                                                                                          fontSize: 12.0,
-                                                                                                          letterSpacing: 0.0,
-                                                                                                          fontWeight: FontWeight.normal,
-                                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                        ),
-                                                                                                  ),
-                                                                                                ),
-                                                                                              ],
-                                                                                            ),
-                                                                                          ),
-                                                                                        ),
                                                                                       ),
                                                                                     );
                                                                                   }

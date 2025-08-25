@@ -78,11 +78,11 @@ class _EditNewStudentWidgetState extends State<EditNewStudentWidget> {
         return Container(
           decoration: BoxDecoration(
             color: Color(0xFFE9F0FD),
-            borderRadius: BorderRadius.circular(10.0),
+            borderRadius: BorderRadius.circular(16.0),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FFButtonWidget(
@@ -222,9 +222,7 @@ class _EditNewStudentWidgetState extends State<EditNewStudentWidget> {
                 highlightColor: Colors.transparent,
                 onTap: () async {
                   Navigator.pop(context);
-                  if (Navigator.of(context).canPop()) {
-                    context.pop();
-                  }
+
                   context.pushNamed(
                     EditClassStudentWidget.routeName,
                     queryParameters: {

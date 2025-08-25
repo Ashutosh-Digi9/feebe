@@ -12,27 +12,33 @@ import 'package:flutter/material.dart';
 Future<List<ParentsDetailsStruct>> insertintoindex1(
   List<ParentsDetailsStruct>? parentListdetails,
   DocumentReference? useref,
+  String? phoneNumber,
 ) async {
-  if (parentListdetails == null || useref == null) {
-    return parentListdetails ?? [];
+  if (parentListdetails == null) {
+    return [];
   }
 
-  // Find the index of the item with the matching useref
-  final index =
-      parentListdetails.indexWhere((element) => element.userRef == useref);
+  int index = -1;
 
-  // If not found or already at index 1, return the original list
+  // Try finding by userRef if it's available
+  if (useref != null) {
+    index =
+        parentListdetails.indexWhere((element) => element.userRef == useref);
+  }
+
+  // If not found and phone number is available, search by phone
+  if (index == -1 && phoneNumber != null && phoneNumber.isNotEmpty) {
+    index = parentListdetails
+        .indexWhere((element) => element.parentsPhone == phoneNumber);
+  }
+
+  // If still not found or already at index 1, return original list
   if (index == -1 || index == 1) {
     return parentListdetails;
   }
 
-  // Make a mutable copy of the list
   final updatedList = List<ParentsDetailsStruct>.from(parentListdetails);
-
-  // Remove the item from its current position
   final matchedItem = updatedList.removeAt(index);
-
-  // Insert the item at index 1
   updatedList.insert(1, matchedItem);
 
   return updatedList;

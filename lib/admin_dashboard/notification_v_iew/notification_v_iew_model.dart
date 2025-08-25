@@ -18,6 +18,8 @@ class NotificationVIewModel extends FlutterFlowModel<NotificationVIewWidget> {
 
   bool viewppt = false;
 
+  bool viewvideo = false;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Backend Call - Read Document] action in NotificationVIew widget.

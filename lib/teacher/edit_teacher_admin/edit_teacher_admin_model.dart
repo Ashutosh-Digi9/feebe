@@ -9,10 +9,16 @@ class EditTeacherAdminModel extends FlutterFlowModel<EditTeacherAdminWidget> {
 
   int? pageno = 0;
 
-  TeacherListStruct? teacherdata;
-  void updateTeacherdataStruct(Function(TeacherListStruct) updateFn) {
-    updateFn(teacherdata ??= TeacherListStruct());
-  }
+  List<TeacherListStruct> teacherdata = [];
+  void addToTeacherdata(TeacherListStruct item) => teacherdata.add(item);
+  void removeFromTeacherdata(TeacherListStruct item) =>
+      teacherdata.remove(item);
+  void removeAtIndexFromTeacherdata(int index) => teacherdata.removeAt(index);
+  void insertAtIndexInTeacherdata(int index, TeacherListStruct item) =>
+      teacherdata.insert(index, item);
+  void updateTeacherdataAtIndex(
+          int index, Function(TeacherListStruct) updateFn) =>
+      teacherdata[index] = updateFn(teacherdata[index]);
 
   TeacherListStruct? classteacherdata;
   void updateClassteacherdataStruct(Function(TeacherListStruct) updateFn) {
@@ -67,8 +73,12 @@ class EditTeacherAdminModel extends FlutterFlowModel<EditTeacherAdminWidget> {
     return null;
   }
 
+  // Stores action output result for [Custom Action - updateParticularTeacher] action in Button widget.
+  List<TeacherListStruct>? updtatedlist;
   // Stores action output result for [Firestore Query - Query a collection] action in Button widget.
   List<SchoolClassRecord>? classes;
+  // Stores action output result for [Backend Call - Read Document] action in Button widget.
+  SchoolRecord? schoolnotify;
 
   @override
   void initState(BuildContext context) {

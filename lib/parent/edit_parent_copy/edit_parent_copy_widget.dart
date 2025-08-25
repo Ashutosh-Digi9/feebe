@@ -1,6 +1,7 @@
 import '/admin_dashboard/editphoto/editphoto_widget.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
 import '/components/studentdetails_widget.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -24,12 +25,14 @@ class EditParentCopyWidget extends StatefulWidget {
     required this.parent,
     required this.address,
     required this.parentdetails,
+    required this.schoolref,
   });
 
   final List<DocumentReference>? studentref;
   final ParentsDetailsStruct? parent;
   final String? address;
   final List<ParentsDetailsStruct>? parentdetails;
+  final DocumentReference? schoolref;
 
   static String routeName = 'edit_parentCopy';
   static String routePath = '/editParentCopy';
@@ -2710,11 +2713,90 @@ class _EditParentCopyWidgetState extends State<EditParentCopyWidget> {
                                       FFAppState().loopmin = 0;
                                       FFAppState().loopclass = 0;
                                       safeSetState(() {});
+                                      if (FFAppState()
+                                          .parentStudentEditDob
+                                          .isNotEmpty) {
+                                        while (FFAppState().loopmin <
+                                            FFAppState()
+                                                .parentStudentEditDob
+                                                .length) {
+                                          await FFAppState()
+                                              .parentStudentEditDob
+                                              .elementAtOrNull(
+                                                  FFAppState().loopmin)!
+                                              .studentId!
+                                              .update(createStudentsRecordData(
+                                                dateOfBirth: FFAppState()
+                                                    .parentStudentEditDob
+                                                    .elementAtOrNull(
+                                                        FFAppState().loopmin)
+                                                    ?.dob,
+                                              ));
+                                          FFAppState().loopmin =
+                                              FFAppState().loopmin + 1;
+                                          safeSetState(() {});
+                                        }
+                                        FFAppState().loopmin = 0;
+                                        FFAppState().parentStudentEditDob = [];
+                                        safeSetState(() {});
+                                      }
+                                      _model.schoolnotify =
+                                          await SchoolRecord.getDocumentOnce(
+                                              widget.schoolref!);
+                                      triggerPushNotification(
+                                        notificationTitle: 'Profile Updated',
+                                        notificationText:
+                                            'Child\'s profile has been edited',
+                                        userRefs: _model
+                                            .schoolnotify!.listOfAdmin
+                                            .toList(),
+                                        initialPageName: 'Dashboard',
+                                        parameterData: {
+                                          'fromlogin': false,
+                                        },
+                                      );
+
+                                      await NotificationsRecord.collection
+                                          .doc()
+                                          .set({
+                                        ...createNotificationsRecordData(
+                                          content:
+                                              'A student\'s profile has been updated',
+                                          isread: false,
+                                          notification:
+                                              updateNotificationStruct(
+                                            NotificationStruct(
+                                              notificationTitle:
+                                                  'Student profile has been edited',
+                                              descriptions:
+                                                  'your child\'s  profile has been edited',
+                                              timeStamp: getCurrentTimestamp,
+                                              isRead: false,
+                                            ),
+                                            clearUnsetFields: false,
+                                            create: true,
+                                          ),
+                                          createDate: getCurrentTimestamp,
+                                          descri:
+                                              'your child\'s profile  has been Updated',
+                                          addedby: currentUserReference,
+                                          heading: 'Student Profile Updated',
+                                        ),
+                                        ...mapToFirestore(
+                                          {
+                                            'userref': _model
+                                                .schoolnotify?.listOfAdmin,
+                                            'schoolref': [
+                                              _model.schoolnotify?.reference
+                                            ],
+                                          },
+                                        ),
+                                      });
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            'Updated',
+                                            'Profile Updated Succesfully',
                                             style: TextStyle(
                                               color:
                                                   FlutterFlowTheme.of(context)

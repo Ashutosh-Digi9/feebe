@@ -251,14 +251,31 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              timelinedetailsStudentsRecord
-                                                  .studentName,
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.nunito(
+                                            Container(
+                                              width: 200.0,
+                                              decoration: BoxDecoration(),
+                                              child: Text(
+                                                timelinedetailsStudentsRecord
+                                                    .studentName,
+                                                style: FlutterFlowTheme.of(
+                                                        context)
+                                                    .bodyMedium
+                                                    .override(
+                                                      font: GoogleFonts.nunito(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .fontStyle,
+                                                      ),
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .tertiaryText,
+                                                      fontSize: 20.0,
+                                                      letterSpacing: 0.0,
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       fontStyle:
@@ -267,18 +284,133 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                               .bodyMedium
                                                               .fontStyle,
                                                     ),
-                                                    color: FlutterFlowTheme.of(
+                                              ),
+                                            ),
+                                            Container(
+                                              width: 200.0,
+                                              decoration: BoxDecoration(),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.max,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    'Age : ${functions.calculateAge(timelinedetailsStudentsRecord.dateOfBirth!)}',
+                                                    style: FlutterFlowTheme.of(
                                                             context)
-                                                        .tertiaryText,
-                                                    fontSize: 20.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
+                                                        .bodyMedium
+                                                        .override(
+                                                          font: GoogleFonts
+                                                              .nunito(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .normal,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                          ),
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .tertiaryText,
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FontWeight.normal,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontStyle,
+                                                        ),
                                                   ),
+                                                  Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.max,
+                                                    children: [
+                                                      FlutterFlowIconButton(
+                                                        borderColor:
+                                                            Colors.transparent,
+                                                        borderRadius: 20.0,
+                                                        buttonSize:
+                                                            MediaQuery.sizeOf(
+                                                                        context)
+                                                                    .width *
+                                                                0.09,
+                                                        fillColor:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .primary,
+                                                        icon: Icon(
+                                                          Icons.call,
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .info,
+                                                          size: 20.0,
+                                                        ),
+                                                        onPressed: () async {
+                                                          _model.school =
+                                                              await SchoolRecord
+                                                                  .getDocumentOnce(
+                                                                      widget
+                                                                          .schoolref!);
+                                                          await launchUrl(Uri(
+                                                            scheme: 'tel',
+                                                            path: _model
+                                                                .school!
+                                                                .principalDetails
+                                                                .phoneNumber,
+                                                          ));
+
+                                                          safeSetState(() {});
+                                                        },
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    0.0,
+                                                                    5.0,
+                                                                    0.0,
+                                                                    0.0),
+                                                        child: Text(
+                                                          'Call School ',
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .bodyMedium
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .nunito(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .normal,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primaryBackground,
+                                                                fontSize: 10.0,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .normal,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                             Container(
                                               width: MediaQuery.sizeOf(context)
@@ -344,107 +476,8 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                 },
                                               ),
                                             ),
-                                            Text(
-                                              'Age : ${functions.calculateAge(timelinedetailsStudentsRecord.dateOfBirth!)}',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.nunito(
-                                                      fontWeight:
-                                                          FontWeight.normal,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .tertiaryText,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FontWeight.normal,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
-                                            ),
                                           ].divide(SizedBox(height: 8.0)),
                                         ),
-                                      ),
-                                      Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          FlutterFlowIconButton(
-                                            borderColor: Colors.transparent,
-                                            borderRadius: 20.0,
-                                            buttonSize:
-                                                MediaQuery.sizeOf(context)
-                                                        .width *
-                                                    0.09,
-                                            fillColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .primary,
-                                            icon: Icon(
-                                              Icons.call,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .info,
-                                              size: 20.0,
-                                            ),
-                                            onPressed: () async {
-                                              _model.school = await SchoolRecord
-                                                  .getDocumentOnce(
-                                                      widget.schoolref!);
-                                              await launchUrl(Uri(
-                                                scheme: 'tel',
-                                                path: _model
-                                                    .school!
-                                                    .principalDetails
-                                                    .phoneNumber,
-                                              ));
-
-                                              safeSetState(() {});
-                                            },
-                                          ),
-                                          Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    0.0, 5.0, 0.0, 0.0),
-                                            child: Text(
-                                              'Call School ',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.nunito(
-                                                      fontWeight:
-                                                          FontWeight.normal,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryBackground,
-                                                    fontSize: 10.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FontWeight.normal,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
                                       ),
                                     ].divide(SizedBox(width: 10.0)),
                                   ),
@@ -563,117 +596,83 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Align(
-                                    alignment: AlignmentDirectional(0.0, 0.0),
-                                    child: Container(
-                                      width: 48.0,
-                                      height: 48.0,
-                                      clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Image.asset(
-                                        'assets/images/tick.png',
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
                                   Container(
                                     width:
                                         MediaQuery.sizeOf(context).width * 0.7,
                                     decoration: BoxDecoration(),
-                                    child: Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          20.0, 0.0, 0.0, 0.0),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    0.0, 0.0, 0.0, 5.0),
-                                            child: Text(
-                                              'Checked In',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.nunito(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    fontSize: 14.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.max,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        StreamBuilder<List<SchoolClassRecord>>(
+                                          stream: querySchoolClassRecord(
+                                            queryBuilder: (schoolClassRecord) =>
+                                                schoolClassRecord.where(
+                                              'students_list',
+                                              arrayContains: widget.studentRef,
                                             ),
                                           ),
-                                          StreamBuilder<
-                                              List<SchoolClassRecord>>(
-                                            stream: querySchoolClassRecord(
-                                              queryBuilder:
-                                                  (schoolClassRecord) =>
-                                                      schoolClassRecord.where(
-                                                'students_list',
-                                                arrayContains:
-                                                    widget.studentRef,
-                                              ),
-                                            ),
-                                            builder: (context, snapshot) {
-                                              // Customize what your widget looks like when it's loading.
-                                              if (!snapshot.hasData) {
-                                                return Center(
-                                                  child: SizedBox(
-                                                    width: 50.0,
-                                                    height: 50.0,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                              Color>(
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .primary,
-                                                      ),
+                                          builder: (context, snapshot) {
+                                            // Customize what your widget looks like when it's loading.
+                                            if (!snapshot.hasData) {
+                                              return Center(
+                                                child: SizedBox(
+                                                  width: 50.0,
+                                                  height: 50.0,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                            Color>(
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .primary,
                                                     ),
                                                   ),
-                                                );
-                                              }
-                                              List<SchoolClassRecord>
-                                                  columnSchoolClassRecordList =
-                                                  snapshot.data!;
+                                                ),
+                                              );
+                                            }
+                                            List<SchoolClassRecord>
+                                                columnSchoolClassRecordList =
+                                                snapshot.data!;
 
-                                              return Column(
-                                                mainAxisSize: MainAxisSize.max,
-                                                children: List.generate(
-                                                    columnSchoolClassRecordList
-                                                        .length, (columnIndex) {
-                                                  final columnSchoolClassRecord =
-                                                      columnSchoolClassRecordList[
-                                                          columnIndex];
-                                                  return Padding(
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(0.0, 0.0,
-                                                                0.0, 5.0),
-                                                    child: Text(
-                                                      '${columnSchoolClassRecord.className}${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && e.checkIn).toList().length == 0 ? ' ' : ' at '}${() {
-                                                        if (columnSchoolClassRecord
+                                            return Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              children: List.generate(
+                                                  columnSchoolClassRecordList
+                                                      .length, (columnIndex) {
+                                                final columnSchoolClassRecord =
+                                                    columnSchoolClassRecordList[
+                                                        columnIndex];
+                                                return Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .fromSTEB(
+                                                          0.0, 0.0, 0.0, 5.0),
+                                                  child: Text(
+                                                    '${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && e.checkIn).toList().length == 0 ? ' ' : 'Checked in to '}${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && e.checkIn).toList().length == 0 ? ' ' : columnSchoolClassRecord.className}${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && e.checkIn).toList().length == 0 ? ' ' : ' at '}${() {
+                                                      if (columnSchoolClassRecord
+                                                              .attendance
+                                                              .where((e) =>
+                                                                  (e.studentPresentList.contains(
+                                                                          widget
+                                                                              .studentRef) ==
+                                                                      true) &&
+                                                                  (dateTimeFormat(
+                                                                          "yMd",
+                                                                          e
+                                                                              .date) ==
+                                                                      dateTimeFormat(
+                                                                          "yMd",
+                                                                          widget
+                                                                              .date)) &&
+                                                                  e.checkIn)
+                                                              .toList()
+                                                              .length !=
+                                                          0) {
+                                                        return dateTimeFormat(
+                                                            "jm",
+                                                            columnSchoolClassRecord
                                                                 .attendance
                                                                 .where((e) =>
                                                                     (e.studentPresentList.contains(widget
@@ -685,70 +684,37 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                                                 .date) ==
                                                                         dateTimeFormat(
                                                                             "yMd",
-                                                                            widget
-                                                                                .date)) &&
-                                                                    e.checkIn)
-                                                                .toList()
-                                                                .length !=
-                                                            0) {
-                                                          return dateTimeFormat(
-                                                              "jm",
-                                                              columnSchoolClassRecord
-                                                                  .attendance
-                                                                  .where((e) =>
-                                                                      (e.studentPresentList.contains(widget
-                                                                              .studentRef) ==
-                                                                          true) &&
-                                                                      (dateTimeFormat(
-                                                                              "yMd",
-                                                                              e
-                                                                                  .date) ==
-                                                                          dateTimeFormat(
-                                                                              "yMd",
-                                                                              widget.date)) &&
-                                                                      e.checkIn)
-                                                                  .toList()
-                                                                  .firstOrNull
-                                                                  ?.date);
-                                                        } else if (columnSchoolClassRecord
-                                                                .attendance
-                                                                .where((e) =>
-                                                                    (dateTimeFormat(
-                                                                            "yMd",
-                                                                            e
-                                                                                .date) ==
-                                                                        dateTimeFormat(
-                                                                            "yMd",
                                                                             widget.date)) &&
                                                                     e.checkIn)
                                                                 .toList()
-                                                                .length ==
-                                                            0) {
-                                                          return 'Attendance not marked yet';
-                                                        } else {
-                                                          return 'Absent';
-                                                        }
-                                                      }()}',
-                                                      style: FlutterFlowTheme
-                                                              .of(context)
-                                                          .bodyMedium
-                                                          .override(
-                                                            font: GoogleFonts
-                                                                .nunito(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontStyle:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                            ),
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .primaryText,
-                                                            fontSize: 14.0,
-                                                            letterSpacing: 0.0,
+                                                                .firstOrNull
+                                                                ?.date);
+                                                      } else if (columnSchoolClassRecord
+                                                              .attendance
+                                                              .where((e) =>
+                                                                  (dateTimeFormat(
+                                                                          "yMd",
+                                                                          e
+                                                                              .date) ==
+                                                                      dateTimeFormat(
+                                                                          "yMd",
+                                                                          widget
+                                                                              .date)) &&
+                                                                  e.checkIn)
+                                                              .toList()
+                                                              .length ==
+                                                          0) {
+                                                        return 'Student hasn\'t been checked in yet';
+                                                      } else {
+                                                        return 'Absent';
+                                                      }
+                                                    }()}',
+                                                    style: FlutterFlowTheme.of(
+                                                            context)
+                                                        .bodyMedium
+                                                        .override(
+                                                          font: GoogleFonts
+                                                              .nunito(
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontStyle:
@@ -757,14 +723,26 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                           ),
-                                                    ),
-                                                  );
-                                                }),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .primaryText,
+                                                          fontSize: 14.0,
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontStyle,
+                                                        ),
+                                                  ),
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -1249,117 +1227,83 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Align(
-                                    alignment: AlignmentDirectional(0.0, 0.0),
-                                    child: Container(
-                                      width: 48.0,
-                                      height: 48.0,
-                                      clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Image.asset(
-                                        'assets/images/tick.png',
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
                                   Container(
                                     width:
                                         MediaQuery.sizeOf(context).width * 0.7,
                                     decoration: BoxDecoration(),
-                                    child: Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          20.0, 0.0, 0.0, 0.0),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    0.0, 0.0, 0.0, 5.0),
-                                            child: Text(
-                                              'Checked Out',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.nunito(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    fontSize: 14.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.max,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        StreamBuilder<List<SchoolClassRecord>>(
+                                          stream: querySchoolClassRecord(
+                                            queryBuilder: (schoolClassRecord) =>
+                                                schoolClassRecord.where(
+                                              'students_list',
+                                              arrayContains: widget.studentRef,
                                             ),
                                           ),
-                                          StreamBuilder<
-                                              List<SchoolClassRecord>>(
-                                            stream: querySchoolClassRecord(
-                                              queryBuilder:
-                                                  (schoolClassRecord) =>
-                                                      schoolClassRecord.where(
-                                                'students_list',
-                                                arrayContains:
-                                                    widget.studentRef,
-                                              ),
-                                            ),
-                                            builder: (context, snapshot) {
-                                              // Customize what your widget looks like when it's loading.
-                                              if (!snapshot.hasData) {
-                                                return Center(
-                                                  child: SizedBox(
-                                                    width: 50.0,
-                                                    height: 50.0,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                              Color>(
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .primary,
-                                                      ),
+                                          builder: (context, snapshot) {
+                                            // Customize what your widget looks like when it's loading.
+                                            if (!snapshot.hasData) {
+                                              return Center(
+                                                child: SizedBox(
+                                                  width: 50.0,
+                                                  height: 50.0,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                            Color>(
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .primary,
                                                     ),
                                                   ),
-                                                );
-                                              }
-                                              List<SchoolClassRecord>
-                                                  columnSchoolClassRecordList =
-                                                  snapshot.data!;
+                                                ),
+                                              );
+                                            }
+                                            List<SchoolClassRecord>
+                                                columnSchoolClassRecordList =
+                                                snapshot.data!;
 
-                                              return Column(
-                                                mainAxisSize: MainAxisSize.max,
-                                                children: List.generate(
-                                                    columnSchoolClassRecordList
-                                                        .length, (columnIndex) {
-                                                  final columnSchoolClassRecord =
-                                                      columnSchoolClassRecordList[
-                                                          columnIndex];
-                                                  return Padding(
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(0.0, 0.0,
-                                                                0.0, 5.0),
-                                                    child: Text(
-                                                      '${columnSchoolClassRecord.className}${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && !e.checkIn).toList().length == 0 ? ' ' : ' at '}${() {
-                                                        if (columnSchoolClassRecord
+                                            return Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              children: List.generate(
+                                                  columnSchoolClassRecordList
+                                                      .length, (columnIndex) {
+                                                final columnSchoolClassRecord =
+                                                    columnSchoolClassRecordList[
+                                                        columnIndex];
+                                                return Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .fromSTEB(
+                                                          0.0, 0.0, 0.0, 5.0),
+                                                  child: Text(
+                                                    '${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && !e.checkIn).toList().length == 0 ? ' ' : columnSchoolClassRecord.className}${columnSchoolClassRecord.attendance.where((e) => (dateTimeFormat("yMd", e.date) == dateTimeFormat("yMd", widget.date)) && !e.checkIn).toList().length == 0 ? ' ' : ' at '}${() {
+                                                      if (columnSchoolClassRecord
+                                                              .attendance
+                                                              .where((e) =>
+                                                                  (e.studentPresentList.contains(
+                                                                          widget
+                                                                              .studentRef) ==
+                                                                      true) &&
+                                                                  (dateTimeFormat(
+                                                                          "yMd",
+                                                                          e
+                                                                              .date) ==
+                                                                      dateTimeFormat(
+                                                                          "yMd",
+                                                                          widget
+                                                                              .date)) &&
+                                                                  !e.checkIn)
+                                                              .toList()
+                                                              .length !=
+                                                          0) {
+                                                        return dateTimeFormat(
+                                                            "jm",
+                                                            columnSchoolClassRecord
                                                                 .attendance
                                                                 .where((e) =>
                                                                     (e.studentPresentList.contains(widget
@@ -1371,70 +1315,37 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                                                 .date) ==
                                                                         dateTimeFormat(
                                                                             "yMd",
-                                                                            widget
-                                                                                .date)) &&
-                                                                    !e.checkIn)
-                                                                .toList()
-                                                                .length !=
-                                                            0) {
-                                                          return dateTimeFormat(
-                                                              "jm",
-                                                              columnSchoolClassRecord
-                                                                  .attendance
-                                                                  .where((e) =>
-                                                                      (e.studentPresentList.contains(widget
-                                                                              .studentRef) ==
-                                                                          true) &&
-                                                                      (dateTimeFormat(
-                                                                              "yMd",
-                                                                              e
-                                                                                  .date) ==
-                                                                          dateTimeFormat(
-                                                                              "yMd",
-                                                                              widget.date)) &&
-                                                                      !e.checkIn)
-                                                                  .toList()
-                                                                  .firstOrNull
-                                                                  ?.date);
-                                                        } else if (columnSchoolClassRecord
-                                                                .attendance
-                                                                .where((e) =>
-                                                                    (dateTimeFormat(
-                                                                            "yMd",
-                                                                            e
-                                                                                .date) ==
-                                                                        dateTimeFormat(
-                                                                            "yMd",
                                                                             widget.date)) &&
                                                                     !e.checkIn)
                                                                 .toList()
-                                                                .length ==
-                                                            0) {
-                                                          return 'Attendance not marked yet';
-                                                        } else {
-                                                          return 'Absent';
-                                                        }
-                                                      }()}',
-                                                      style: FlutterFlowTheme
-                                                              .of(context)
-                                                          .bodyMedium
-                                                          .override(
-                                                            font: GoogleFonts
-                                                                .nunito(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontStyle:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                            ),
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .primaryText,
-                                                            fontSize: 14.0,
-                                                            letterSpacing: 0.0,
+                                                                .firstOrNull
+                                                                ?.date);
+                                                      } else if (columnSchoolClassRecord
+                                                              .attendance
+                                                              .where((e) =>
+                                                                  (dateTimeFormat(
+                                                                          "yMd",
+                                                                          e
+                                                                              .date) ==
+                                                                      dateTimeFormat(
+                                                                          "yMd",
+                                                                          widget
+                                                                              .date)) &&
+                                                                  !e.checkIn)
+                                                              .toList()
+                                                              .length ==
+                                                          0) {
+                                                        return 'Student hasn\'t been checked out yet';
+                                                      } else {
+                                                        return 'Absent';
+                                                      }
+                                                    }()}',
+                                                    style: FlutterFlowTheme.of(
+                                                            context)
+                                                        .bodyMedium
+                                                        .override(
+                                                          font: GoogleFonts
+                                                              .nunito(
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontStyle:
@@ -1443,14 +1354,26 @@ class _TimelinedetailsWidgetState extends State<TimelinedetailsWidget> {
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                           ),
-                                                    ),
-                                                  );
-                                                }),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .primaryText,
+                                                          fontSize: 14.0,
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontStyle,
+                                                        ),
+                                                  ),
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],

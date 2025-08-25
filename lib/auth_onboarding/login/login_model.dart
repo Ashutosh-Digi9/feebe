@@ -14,6 +14,8 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
   ///  State fields for stateful widgets in this page.
 
   final formKey = GlobalKey<FormState>();
+  // Stores action output result for [Custom Action - noInternetnavigation] action in Login widget.
+  bool? isinternet;
   // State field(s) for Email widget.
   FocusNode? emailFocusNode;
   TextEditingController? emailTextController;
@@ -39,6 +41,8 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
     return null;
   }
 
+  // Stores action output result for [Backend Call - API (CheckCrediantials)] action in LoginButton widget.
+  ApiCallResponse? checkUserCredential;
   // Stores action output result for [Backend Call - API (forgotpassword)] action in ForgotPassword widget.
   ApiCallResponse? apiResult7fm;
 

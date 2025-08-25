@@ -19,6 +19,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'add_class_admin_model.dart';
@@ -1871,9 +1872,6 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                               width: MediaQuery.sizeOf(context)
                                                       .width *
                                                   1.0,
-                                              height: MediaQuery.sizeOf(context)
-                                                      .height *
-                                                  0.13,
                                               decoration: BoxDecoration(
                                                 color:
                                                     FlutterFlowTheme.of(context)
@@ -1882,7 +1880,7 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                               child: Padding(
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(
-                                                        10.0, 0.0, 0.0, 0.0),
+                                                        10.0, 5.0, 0.0, 5.0),
                                                 child: Column(
                                                   mainAxisSize:
                                                       MainAxisSize.max,
@@ -2513,86 +2511,235 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                                           padding:
                                                               EdgeInsets.all(
                                                                   10.0),
-                                                          child: Builder(
-                                                            builder: (context) {
-                                                              final students = functions
-                                                                  .startfromfirststudents(addClassAdminSchoolRecord
-                                                                      .studentDataList
-                                                                      .sortedList(
-                                                                          keyOf: (e) => e
-                                                                              .studentName,
-                                                                          desc:
-                                                                              false)
-                                                                      .where((e) =>
-                                                                          e.isDraft ==
-                                                                          false)
-                                                                      .toList())
-                                                                  .toList();
-                                                              if (students
-                                                                  .isEmpty) {
-                                                                return Center(
+                                                          child: PagedGridView<
+                                                              DocumentSnapshot<
+                                                                  Object?>?,
+                                                              StudentsRecord>(
+                                                            pagingController: _model
+                                                                .setGridViewController2(
+                                                              StudentsRecord
+                                                                  .collection
+                                                                  .where(
+                                                                    'schoolref',
+                                                                    isEqualTo:
+                                                                        widget
+                                                                            .schoolref,
+                                                                  )
+                                                                  .orderBy(
+                                                                      'student_name'),
+                                                            ),
+                                                            padding: EdgeInsets
+                                                                .fromLTRB(
+                                                              0,
+                                                              0,
+                                                              0,
+                                                              30.0,
+                                                            ),
+                                                            gridDelegate:
+                                                                SliverGridDelegateWithFixedCrossAxisCount(
+                                                              crossAxisCount: 3,
+                                                              crossAxisSpacing:
+                                                                  5.0,
+                                                              mainAxisSpacing:
+                                                                  15.0,
+                                                              childAspectRatio:
+                                                                  0.9,
+                                                            ),
+                                                            primary: false,
+                                                            shrinkWrap: true,
+                                                            scrollDirection:
+                                                                Axis.vertical,
+                                                            builderDelegate:
+                                                                PagedChildBuilderDelegate<
+                                                                    StudentsRecord>(
+                                                              // Customize what your widget looks like when it's loading the first page.
+                                                              firstPageProgressIndicatorBuilder:
+                                                                  (_) => Center(
+                                                                child: SizedBox(
+                                                                  width: 50.0,
+                                                                  height: 50.0,
                                                                   child:
-                                                                      Container(
-                                                                    width: MediaQuery.sizeOf(context)
-                                                                            .width *
-                                                                        1.0,
-                                                                    height:
-                                                                        MediaQuery.sizeOf(context).height *
-                                                                            0.2,
-                                                                    child:
-                                                                        EmptystudentWidget(),
+                                                                      CircularProgressIndicator(
+                                                                    valueColor:
+                                                                        AlwaysStoppedAnimation<
+                                                                            Color>(
+                                                                      FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .primary,
+                                                                    ),
                                                                   ),
-                                                                );
-                                                              }
+                                                                ),
+                                                              ),
+                                                              // Customize what your widget looks like when it's loading another page.
+                                                              newPageProgressIndicatorBuilder:
+                                                                  (_) => Center(
+                                                                child: SizedBox(
+                                                                  width: 50.0,
+                                                                  height: 50.0,
+                                                                  child:
+                                                                      CircularProgressIndicator(
+                                                                    valueColor:
+                                                                        AlwaysStoppedAnimation<
+                                                                            Color>(
+                                                                      FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .primary,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              noItemsFoundIndicatorBuilder:
+                                                                  (_) => Center(
+                                                                child:
+                                                                    Container(
+                                                                  width: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .width *
+                                                                      1.0,
+                                                                  height: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .height *
+                                                                      0.2,
+                                                                  child:
+                                                                      EmptystudentWidget(),
+                                                                ),
+                                                              ),
+                                                              itemBuilder: (context,
+                                                                  _,
+                                                                  gridViewIndex) {
+                                                                final gridViewStudentsRecord = _model
+                                                                        .gridViewPagingController2!
+                                                                        .itemList![
+                                                                    gridViewIndex];
+                                                                return Builder(
+                                                                  builder:
+                                                                      (context) {
+                                                                    if (gridViewIndex ==
+                                                                        0) {
+                                                                      return Padding(
+                                                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                                                            10.0,
+                                                                            0.0,
+                                                                            0.0,
+                                                                            0.0),
+                                                                        child:
+                                                                            InkWell(
+                                                                          splashColor:
+                                                                              Colors.transparent,
+                                                                          focusColor:
+                                                                              Colors.transparent,
+                                                                          hoverColor:
+                                                                              Colors.transparent,
+                                                                          highlightColor:
+                                                                              Colors.transparent,
+                                                                          onTap:
+                                                                              () async {
+                                                                            await showModalBottomSheet(
+                                                                              isScrollControlled: true,
+                                                                              backgroundColor: Colors.transparent,
+                                                                              enableDrag: false,
+                                                                              context: context,
+                                                                              builder: (context) {
+                                                                                return GestureDetector(
+                                                                                  onTap: () {
+                                                                                    FocusScope.of(context).unfocus();
+                                                                                    FocusManager.instance.primaryFocus?.unfocus();
+                                                                                  },
+                                                                                  child: Padding(
+                                                                                    padding: MediaQuery.viewInsetsOf(context),
+                                                                                    child: Container(
+                                                                                      height: MediaQuery.sizeOf(context).height * 0.85,
+                                                                                      child: AddStudentBottomsheetWidget(
+                                                                                        schoolref: addClassAdminSchoolRecord.reference,
+                                                                                      ),
+                                                                                    ),
+                                                                                  ),
+                                                                                );
+                                                                              },
+                                                                            ).then((value) =>
+                                                                                safeSetState(() {}));
 
-                                                              return GridView
-                                                                  .builder(
-                                                                padding:
-                                                                    EdgeInsets
-                                                                        .fromLTRB(
-                                                                  0,
-                                                                  0,
-                                                                  0,
-                                                                  30.0,
-                                                                ),
-                                                                gridDelegate:
-                                                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                                                  crossAxisCount:
-                                                                      3,
-                                                                  crossAxisSpacing:
-                                                                      5.0,
-                                                                  mainAxisSpacing:
-                                                                      15.0,
-                                                                  childAspectRatio:
-                                                                      0.9,
-                                                                ),
-                                                                primary: false,
-                                                                shrinkWrap:
-                                                                    true,
-                                                                scrollDirection:
-                                                                    Axis.vertical,
-                                                                itemCount:
-                                                                    students
-                                                                        .length,
-                                                                itemBuilder:
-                                                                    (context,
-                                                                        studentsIndex) {
-                                                                  final studentsItem =
-                                                                      students[
-                                                                          studentsIndex];
-                                                                  return Builder(
-                                                                    builder:
-                                                                        (context) {
-                                                                      if (studentsIndex ==
-                                                                          0) {
-                                                                        return Padding(
-                                                                          padding: EdgeInsetsDirectional.fromSTEB(
-                                                                              10.0,
-                                                                              0.0,
-                                                                              0.0,
-                                                                              0.0),
+                                                                            FFAppState().imageurl =
+                                                                                '';
+                                                                            FFAppState().profileimagechanged =
+                                                                                false;
+                                                                            safeSetState(() {});
+                                                                          },
                                                                           child:
-                                                                              InkWell(
+                                                                              Material(
+                                                                            color:
+                                                                                Colors.transparent,
+                                                                            elevation:
+                                                                                0.0,
+                                                                            shape:
+                                                                                RoundedRectangleBorder(
+                                                                              borderRadius: BorderRadius.circular(10.0),
+                                                                            ),
+                                                                            child:
+                                                                                Container(
+                                                                              width: MediaQuery.sizeOf(context).width * 1.0,
+                                                                              height: MediaQuery.sizeOf(context).height * 1.0,
+                                                                              decoration: BoxDecoration(
+                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                borderRadius: BorderRadius.circular(10.0),
+                                                                                border: Border.all(
+                                                                                  color: FlutterFlowTheme.of(context).stroke,
+                                                                                  width: 1.0,
+                                                                                ),
+                                                                              ),
+                                                                              child: Padding(
+                                                                                padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 0.0),
+                                                                                child: Column(
+                                                                                  mainAxisSize: MainAxisSize.max,
+                                                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                                                  children: [
+                                                                                    Container(
+                                                                                      width: MediaQuery.sizeOf(context).width * 0.15,
+                                                                                      height: MediaQuery.sizeOf(context).width * 0.15,
+                                                                                      decoration: BoxDecoration(
+                                                                                        color: Color(0xFFE4EDFC),
+                                                                                        shape: BoxShape.circle,
+                                                                                      ),
+                                                                                      child: Container(
+                                                                                        width: MediaQuery.sizeOf(context).width * 0.12,
+                                                                                        height: MediaQuery.sizeOf(context).width * 0.12,
+                                                                                        clipBehavior: Clip.antiAlias,
+                                                                                        decoration: BoxDecoration(
+                                                                                          shape: BoxShape.circle,
+                                                                                        ),
+                                                                                        child: Image.network(
+                                                                                          FFAppConstants.addImage,
+                                                                                          fit: BoxFit.cover,
+                                                                                        ),
+                                                                                      ),
+                                                                                    ),
+                                                                                    Align(
+                                                                                      alignment: AlignmentDirectional(0.0, 1.0),
+                                                                                      child: Text(
+                                                                                        'Add Student',
+                                                                                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                              font: GoogleFonts.nunito(
+                                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                              ),
+                                                                                              color: FlutterFlowTheme.of(context).primaryBackground,
+                                                                                              letterSpacing: 0.0,
+                                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                            ),
+                                                                                      ),
+                                                                                    ),
+                                                                                  ].divide(SizedBox(height: 8.0)),
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      );
+                                                                    } else {
+                                                                      return Stack(
+                                                                        children: [
+                                                                          InkWell(
                                                                             splashColor:
                                                                                 Colors.transparent,
                                                                             focusColor:
@@ -2603,33 +2750,27 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                                                                 Colors.transparent,
                                                                             onTap:
                                                                                 () async {
-                                                                              await showModalBottomSheet(
-                                                                                isScrollControlled: true,
-                                                                                backgroundColor: Colors.transparent,
-                                                                                enableDrag: false,
-                                                                                context: context,
-                                                                                builder: (context) {
-                                                                                  return GestureDetector(
-                                                                                    onTap: () {
-                                                                                      FocusScope.of(context).unfocus();
-                                                                                      FocusManager.instance.primaryFocus?.unfocus();
-                                                                                    },
-                                                                                    child: Padding(
-                                                                                      padding: MediaQuery.viewInsetsOf(context),
-                                                                                      child: Container(
-                                                                                        height: MediaQuery.sizeOf(context).height * 0.85,
-                                                                                        child: AddStudentBottomsheetWidget(
-                                                                                          schoolref: addClassAdminSchoolRecord.reference,
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                  );
-                                                                                },
-                                                                              ).then((value) => safeSetState(() {}));
-
-                                                                              FFAppState().imageurl = '';
-                                                                              FFAppState().profileimagechanged = false;
-                                                                              safeSetState(() {});
+                                                                              if (!FFAppState().selectedstudents.contains(gridViewStudentsRecord.reference)) {
+                                                                                FFAppState().addToAddStudentClass(StudentListStruct(
+                                                                                  studentName: gridViewStudentsRecord.studentName,
+                                                                                  studentId: gridViewStudentsRecord.reference,
+                                                                                  studentImage: gridViewStudentsRecord.studentImage,
+                                                                                  parentList: gridViewStudentsRecord.parentsList,
+                                                                                  isAddedinClass: true,
+                                                                                ));
+                                                                                FFAppState().addToSelectedstudents(gridViewStudentsRecord.reference);
+                                                                                FFAppState().update(() {});
+                                                                              } else {
+                                                                                FFAppState().removeFromAddStudentClass(StudentListStruct(
+                                                                                  studentName: gridViewStudentsRecord.studentName,
+                                                                                  studentId: gridViewStudentsRecord.reference,
+                                                                                  studentImage: gridViewStudentsRecord.studentImage,
+                                                                                  parentList: gridViewStudentsRecord.parentsList,
+                                                                                  isAddedinClass: true,
+                                                                                ));
+                                                                                FFAppState().removeFromSelectedstudents(gridViewStudentsRecord.reference);
+                                                                                FFAppState().update(() {});
+                                                                              }
                                                                             },
                                                                             child:
                                                                                 Material(
@@ -2639,223 +2780,129 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                                                                 borderRadius: BorderRadius.circular(10.0),
                                                                               ),
                                                                               child: Container(
-                                                                                width: MediaQuery.sizeOf(context).width * 1.0,
-                                                                                height: MediaQuery.sizeOf(context).height * 1.0,
+                                                                                width: MediaQuery.sizeOf(context).width * 0.3,
                                                                                 decoration: BoxDecoration(
-                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                  color: FFAppState().selectedstudents.contains(gridViewStudentsRecord.reference) ? Color(0xFFA8C0F4) : FlutterFlowTheme.of(context).secondary,
+                                                                                  boxShadow: [
+                                                                                    BoxShadow(
+                                                                                      blurRadius: 2.0,
+                                                                                      color: Color(0x06E4E5E7),
+                                                                                      offset: Offset(
+                                                                                        0.0,
+                                                                                        1.0,
+                                                                                      ),
+                                                                                      spreadRadius: 0.0,
+                                                                                    )
+                                                                                  ],
                                                                                   borderRadius: BorderRadius.circular(10.0),
                                                                                   border: Border.all(
                                                                                     color: FlutterFlowTheme.of(context).stroke,
                                                                                     width: 1.0,
                                                                                   ),
                                                                                 ),
-                                                                                child: Padding(
-                                                                                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 0.0),
-                                                                                  child: Column(
-                                                                                    mainAxisSize: MainAxisSize.max,
-                                                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                                                    children: [
-                                                                                      Container(
-                                                                                        width: MediaQuery.sizeOf(context).width * 0.15,
-                                                                                        height: MediaQuery.sizeOf(context).width * 0.15,
-                                                                                        decoration: BoxDecoration(
-                                                                                          color: Color(0xFFE4EDFC),
-                                                                                          shape: BoxShape.circle,
-                                                                                        ),
-                                                                                        child: Container(
-                                                                                          width: MediaQuery.sizeOf(context).width * 0.12,
-                                                                                          height: MediaQuery.sizeOf(context).width * 0.12,
-                                                                                          clipBehavior: Clip.antiAlias,
-                                                                                          decoration: BoxDecoration(
-                                                                                            shape: BoxShape.circle,
-                                                                                          ),
-                                                                                          child: Image.network(
-                                                                                            FFAppConstants.addImage,
-                                                                                            fit: BoxFit.cover,
-                                                                                          ),
-                                                                                        ),
+                                                                                child: Column(
+                                                                                  mainAxisSize: MainAxisSize.max,
+                                                                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                                                                  children: [
+                                                                                    Container(
+                                                                                      width: MediaQuery.sizeOf(context).width * 0.17,
+                                                                                      height: MediaQuery.sizeOf(context).width * 0.17,
+                                                                                      clipBehavior: Clip.antiAlias,
+                                                                                      decoration: BoxDecoration(
+                                                                                        shape: BoxShape.circle,
                                                                                       ),
+                                                                                      child: Image.network(
+                                                                                        gridViewStudentsRecord.studentImage,
+                                                                                        fit: BoxFit.cover,
+                                                                                      ),
+                                                                                    ),
+                                                                                    if (FFAppState().selectedstudents.contains(gridViewStudentsRecord.reference))
                                                                                       Align(
-                                                                                        alignment: AlignmentDirectional(0.0, 1.0),
-                                                                                        child: Text(
-                                                                                          'Add Student',
-                                                                                          style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                                font: GoogleFonts.nunito(
-                                                                                                  fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                ),
-                                                                                                color: FlutterFlowTheme.of(context).primaryBackground,
-                                                                                                letterSpacing: 0.0,
-                                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                        alignment: AlignmentDirectional(0.0, 0.0),
+                                                                                        child: Padding(
+                                                                                          padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
+                                                                                          child: Container(
+                                                                                            width: MediaQuery.sizeOf(context).width * 0.15,
+                                                                                            height: MediaQuery.sizeOf(context).height * 0.02,
+                                                                                            decoration: BoxDecoration(
+                                                                                              borderRadius: BorderRadius.circular(10.0),
+                                                                                            ),
+                                                                                            child: Align(
+                                                                                              alignment: AlignmentDirectional(0.0, 0.0),
+                                                                                              child: Text(
+                                                                                                gridViewStudentsRecord.studentName,
+                                                                                                textAlign: TextAlign.center,
+                                                                                                style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                                      font: GoogleFonts.nunito(
+                                                                                                        fontWeight: FontWeight.w600,
+                                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                      ),
+                                                                                                      color: FlutterFlowTheme.of(context).primaryText,
+                                                                                                      fontSize: 14.0,
+                                                                                                      letterSpacing: 0.0,
+                                                                                                      fontWeight: FontWeight.w600,
+                                                                                                      fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                    ),
                                                                                               ),
+                                                                                            ),
+                                                                                          ),
                                                                                         ),
                                                                                       ),
-                                                                                    ].divide(SizedBox(height: 8.0)),
-                                                                                  ),
+                                                                                    if (!FFAppState().selectedstudents.contains(gridViewStudentsRecord.reference))
+                                                                                      Align(
+                                                                                        alignment: AlignmentDirectional(0.0, 0.0),
+                                                                                        child: Padding(
+                                                                                          padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
+                                                                                          child: Container(
+                                                                                            width: MediaQuery.sizeOf(context).width * 0.15,
+                                                                                            height: MediaQuery.sizeOf(context).height * 0.02,
+                                                                                            decoration: BoxDecoration(
+                                                                                              borderRadius: BorderRadius.circular(10.0),
+                                                                                            ),
+                                                                                            child: Align(
+                                                                                              alignment: AlignmentDirectional(0.0, 0.0),
+                                                                                              child: Text(
+                                                                                                gridViewStudentsRecord.studentName,
+                                                                                                textAlign: TextAlign.center,
+                                                                                                style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                                      font: GoogleFonts.nunito(
+                                                                                                        fontWeight: FontWeight.normal,
+                                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                      ),
+                                                                                                      color: FlutterFlowTheme.of(context).primaryText,
+                                                                                                      fontSize: 14.0,
+                                                                                                      letterSpacing: 0.0,
+                                                                                                      fontWeight: FontWeight.normal,
+                                                                                                      fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                                    ),
+                                                                                              ),
+                                                                                            ),
+                                                                                          ),
+                                                                                        ),
+                                                                                      ),
+                                                                                  ],
                                                                                 ),
                                                                               ),
                                                                             ),
                                                                           ),
-                                                                        );
-                                                                      } else {
-                                                                        return Stack(
-                                                                          children: [
-                                                                            InkWell(
-                                                                              splashColor: Colors.transparent,
-                                                                              focusColor: Colors.transparent,
-                                                                              hoverColor: Colors.transparent,
-                                                                              highlightColor: Colors.transparent,
-                                                                              onTap: () async {
-                                                                                if (!FFAppState().selectedstudents.contains(studentsItem.studentId)) {
-                                                                                  FFAppState().addToAddStudentClass(StudentListStruct(
-                                                                                    studentName: studentsItem.studentName,
-                                                                                    studentId: studentsItem.studentId,
-                                                                                    studentImage: studentsItem.studentImage,
-                                                                                    parentList: studentsItem.parentList,
-                                                                                    isAddedinClass: true,
-                                                                                  ));
-                                                                                  FFAppState().addToSelectedstudents(studentsItem.studentId!);
-                                                                                  FFAppState().update(() {});
-                                                                                } else {
-                                                                                  FFAppState().removeFromAddStudentClass(StudentListStruct(
-                                                                                    studentName: studentsItem.studentName,
-                                                                                    studentId: studentsItem.studentId,
-                                                                                    studentImage: studentsItem.studentImage,
-                                                                                    parentList: studentsItem.parentList,
-                                                                                    isAddedinClass: true,
-                                                                                  ));
-                                                                                  FFAppState().removeFromSelectedstudents(studentsItem.studentId!);
-                                                                                  FFAppState().update(() {});
-                                                                                }
-                                                                              },
-                                                                              child: Material(
-                                                                                color: Colors.transparent,
-                                                                                elevation: 0.0,
-                                                                                shape: RoundedRectangleBorder(
-                                                                                  borderRadius: BorderRadius.circular(10.0),
-                                                                                ),
-                                                                                child: Container(
-                                                                                  width: MediaQuery.sizeOf(context).width * 0.3,
-                                                                                  decoration: BoxDecoration(
-                                                                                    color: FFAppState().selectedstudents.contains(studentsItem.studentId) ? Color(0xFFA8C0F4) : FlutterFlowTheme.of(context).secondary,
-                                                                                    boxShadow: [
-                                                                                      BoxShadow(
-                                                                                        blurRadius: 2.0,
-                                                                                        color: Color(0x06E4E5E7),
-                                                                                        offset: Offset(
-                                                                                          0.0,
-                                                                                          1.0,
-                                                                                        ),
-                                                                                        spreadRadius: 0.0,
-                                                                                      )
-                                                                                    ],
-                                                                                    borderRadius: BorderRadius.circular(10.0),
-                                                                                    border: Border.all(
-                                                                                      color: FlutterFlowTheme.of(context).stroke,
-                                                                                      width: 1.0,
-                                                                                    ),
-                                                                                  ),
-                                                                                  child: Column(
-                                                                                    mainAxisSize: MainAxisSize.max,
-                                                                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                                                                    children: [
-                                                                                      Container(
-                                                                                        width: MediaQuery.sizeOf(context).width * 0.17,
-                                                                                        height: MediaQuery.sizeOf(context).width * 0.17,
-                                                                                        clipBehavior: Clip.antiAlias,
-                                                                                        decoration: BoxDecoration(
-                                                                                          shape: BoxShape.circle,
-                                                                                        ),
-                                                                                        child: Image.network(
-                                                                                          studentsItem.studentImage,
-                                                                                          fit: BoxFit.cover,
-                                                                                        ),
-                                                                                      ),
-                                                                                      if (FFAppState().selectedstudents.contains(studentsItem.studentId))
-                                                                                        Align(
-                                                                                          alignment: AlignmentDirectional(0.0, 0.0),
-                                                                                          child: Padding(
-                                                                                            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                            child: Container(
-                                                                                              width: MediaQuery.sizeOf(context).width * 0.15,
-                                                                                              height: MediaQuery.sizeOf(context).height * 0.02,
-                                                                                              decoration: BoxDecoration(
-                                                                                                borderRadius: BorderRadius.circular(10.0),
-                                                                                              ),
-                                                                                              child: Align(
-                                                                                                alignment: AlignmentDirectional(0.0, 0.0),
-                                                                                                child: Text(
-                                                                                                  studentsItem.studentName,
-                                                                                                  style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                                        font: GoogleFonts.nunito(
-                                                                                                          fontWeight: FontWeight.w600,
-                                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                        ),
-                                                                                                        color: FlutterFlowTheme.of(context).primaryText,
-                                                                                                        fontSize: 14.0,
-                                                                                                        letterSpacing: 0.0,
-                                                                                                        fontWeight: FontWeight.w600,
-                                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                      ),
-                                                                                                ),
-                                                                                              ),
-                                                                                            ),
-                                                                                          ),
-                                                                                        ),
-                                                                                      if (!FFAppState().selectedstudents.contains(studentsItem.studentId))
-                                                                                        Align(
-                                                                                          alignment: AlignmentDirectional(0.0, 0.0),
-                                                                                          child: Padding(
-                                                                                            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                            child: Container(
-                                                                                              width: MediaQuery.sizeOf(context).width * 0.15,
-                                                                                              height: MediaQuery.sizeOf(context).height * 0.02,
-                                                                                              decoration: BoxDecoration(
-                                                                                                borderRadius: BorderRadius.circular(10.0),
-                                                                                              ),
-                                                                                              child: Align(
-                                                                                                alignment: AlignmentDirectional(0.0, 0.0),
-                                                                                                child: Text(
-                                                                                                  studentsItem.studentName,
-                                                                                                  style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                                        font: GoogleFonts.nunito(
-                                                                                                          fontWeight: FontWeight.normal,
-                                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                        ),
-                                                                                                        color: FlutterFlowTheme.of(context).primaryText,
-                                                                                                        fontSize: 14.0,
-                                                                                                        letterSpacing: 0.0,
-                                                                                                        fontWeight: FontWeight.normal,
-                                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                      ),
-                                                                                                ),
-                                                                                              ),
-                                                                                            ),
-                                                                                          ),
-                                                                                        ),
-                                                                                    ],
-                                                                                  ),
-                                                                                ),
+                                                                          if (FFAppState()
+                                                                              .selectedstudents
+                                                                              .contains(gridViewStudentsRecord.reference))
+                                                                            Align(
+                                                                              alignment: AlignmentDirectional(1.0, -1.2),
+                                                                              child: Icon(
+                                                                                Icons.check_box_rounded,
+                                                                                color: FlutterFlowTheme.of(context).primary,
+                                                                                size: 23.0,
                                                                               ),
                                                                             ),
-                                                                            if (FFAppState().selectedstudents.contains(studentsItem.studentId))
-                                                                              Align(
-                                                                                alignment: AlignmentDirectional(1.0, -1.2),
-                                                                                child: Icon(
-                                                                                  Icons.check_box_rounded,
-                                                                                  color: FlutterFlowTheme.of(context).primary,
-                                                                                  size: 23.0,
-                                                                                ),
-                                                                              ),
-                                                                          ],
-                                                                        );
-                                                                      }
-                                                                    },
-                                                                  );
-                                                                },
-                                                              );
-                                                            },
+                                                                        ],
+                                                                      );
+                                                                    }
+                                                                  },
+                                                                );
+                                                              },
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -3424,7 +3471,7 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                                                               alignment: AlignmentDirectional(0.0, 0.0),
                                                                               child: Text(
                                                                                 teacherrefItem.teacherName.maybeHandleOverflow(
-                                                                                  maxChars: 10,
+                                                                                  maxChars: 6,
                                                                                   replacement: '…',
                                                                                 ),
                                                                                 textAlign: TextAlign.center,
@@ -3672,18 +3719,21 @@ class _AddClassAdminWidgetState extends State<AddClassAdminWidget> {
                                                                             decoration:
                                                                                 BoxDecoration(),
                                                                             child:
-                                                                                Text(
-                                                                              selectedStudentsItem.studentName,
-                                                                              textAlign: TextAlign.center,
-                                                                              style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                    font: GoogleFonts.nunito(
+                                                                                Align(
+                                                                              alignment: AlignmentDirectional(0.0, 0.0),
+                                                                              child: Text(
+                                                                                selectedStudentsItem.studentName,
+                                                                                textAlign: TextAlign.center,
+                                                                                style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                      font: GoogleFonts.nunito(
+                                                                                        fontWeight: FontWeight.w600,
+                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                      ),
+                                                                                      letterSpacing: 0.0,
                                                                                       fontWeight: FontWeight.w600,
                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                     ),
-                                                                                    letterSpacing: 0.0,
-                                                                                    fontWeight: FontWeight.w600,
-                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                  ),
+                                                                              ),
                                                                             ),
                                                                           ),
                                                                         ),

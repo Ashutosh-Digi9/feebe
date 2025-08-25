@@ -643,7 +643,8 @@ class _NotificationsSAWidgetState extends State<NotificationsSAWidget> {
                                                                             .timeStamp!)
                                                                     : dateTimeFormat(
                                                                         "dd MMM y",
-                                                                        getCurrentTimestamp),
+                                                                        functions
+                                                                            .prevDate(getCurrentTimestamp)),
                                                                 style: FlutterFlowTheme.of(
                                                                         context)
                                                                     .bodyMedium

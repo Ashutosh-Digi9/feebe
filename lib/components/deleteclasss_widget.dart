@@ -3,6 +3,7 @@ import '/confirmationpages/classdeleted/classdeleted_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -84,7 +85,7 @@ class _DeleteclasssWidgetState extends State<DeleteclasssWidget> {
             Align(
               alignment: AlignmentDirectional(0.0, 0.0),
               child: Text(
-                'on deleting all the deatils of this particular class will be deleted',
+                'on deleting all the details of this particular class will be deleted',
                 textAlign: TextAlign.start,
                 style: FlutterFlowTheme.of(context).bodyMedium.override(
                       font: GoogleFonts.nunito(
@@ -151,44 +152,62 @@ class _DeleteclasssWidgetState extends State<DeleteclasssWidget> {
                   Builder(
                     builder: (context) => FFButtonWidget(
                       onPressed: () async {
-                        await Future.wait([
-                          Future(() async {
-                            await widget.schoolref!.update({
-                              ...mapToFirestore(
-                                {
-                                  'List_of_class': FieldValue.arrayRemove(
-                                      [widget.classref]),
-                                },
-                              ),
-                            });
-                          }),
-                          Future(() async {
-                            _model.classes =
-                                await SchoolClassRecord.getDocumentOnce(
-                                    widget.classref!);
-                            FFAppState().loopmin = 0;
-                            safeSetState(() {});
-                            while (FFAppState().loopmin <
-                                _model.classes!.studentsList.length) {
-                              await _model.classes!.studentsList
-                                  .elementAtOrNull(FFAppState().loopmin)!
-                                  .update({
-                                ...mapToFirestore(
-                                  {
-                                    'classref': FieldValue.arrayRemove(
-                                        [widget.classref]),
-                                    'class_name': FieldValue.arrayRemove(
-                                        [_model.classes?.className]),
-                                  },
-                                ),
-                              });
-                              FFAppState().loopmin = FFAppState().loopmin + 1;
-                              safeSetState(() {});
-                            }
-                            FFAppState().loopmin = 0;
-                            safeSetState(() {});
-                          }),
-                        ]);
+                        _model.classes =
+                            await SchoolClassRecord.getDocumentOnce(
+                                widget.classref!);
+                        FFAppState().loopmin = 0;
+                        safeSetState(() {});
+                        while (FFAppState().loopmin <
+                            _model.classes!.studentsList.length) {
+                          await _model.classes!.studentsList
+                              .elementAtOrNull(FFAppState().loopmin)!
+                              .update({
+                            ...mapToFirestore(
+                              {
+                                'classref':
+                                    FieldValue.arrayRemove([widget.classref]),
+                                'class_name': FieldValue.arrayRemove(
+                                    [_model.classes?.className]),
+                              },
+                            ),
+                          });
+                          FFAppState().loopmin = FFAppState().loopmin + 1;
+                          safeSetState(() {});
+                        }
+                        FFAppState().loopmin = 0;
+                        safeSetState(() {});
+                        while (FFAppState().loopclass <
+                            _model.classes!.calendar.length) {
+                          await widget.schoolref!.update({
+                            ...mapToFirestore(
+                              {
+                                'Calendar_list': FieldValue.arrayRemove([
+                                  getEventsNoticeFirestoreData(
+                                    updateEventsNoticeStruct(
+                                      _model.classes?.calendar.elementAtOrNull(
+                                          FFAppState().loopclass),
+                                      clearUnsetFields: false,
+                                    ),
+                                    true,
+                                  )
+                                ]),
+                              },
+                            ),
+                          });
+                          FFAppState().loopclass = FFAppState().loopclass + 1;
+                          safeSetState(() {});
+                        }
+                        FFAppState().loopclass = 0;
+                        safeSetState(() {});
+
+                        await widget.schoolref!.update({
+                          ...mapToFirestore(
+                            {
+                              'List_of_class':
+                                  FieldValue.arrayRemove([widget.classref]),
+                            },
+                          ),
+                        });
                         await widget.classref!.delete();
                         await showDialog(
                           context: context,
@@ -209,6 +228,16 @@ class _DeleteclasssWidgetState extends State<DeleteclasssWidget> {
                               ),
                             );
                           },
+                        );
+
+                        context.pushNamed(
+                          ClassDashboardWidget.routeName,
+                          queryParameters: {
+                            'schoolref': serializeParam(
+                              widget.schoolref,
+                              ParamType.DocumentReference,
+                            ),
+                          }.withoutNulls,
                         );
 
                         safeSetState(() {});

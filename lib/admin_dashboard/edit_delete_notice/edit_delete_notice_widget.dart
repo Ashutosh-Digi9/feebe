@@ -105,7 +105,7 @@ class _EditDeleteNoticeWidgetState extends State<EditDeleteNoticeWidget> {
                             return AlertDialog(
                               title: Text('Alert!'),
                               content: Text(
-                                  'Are you sure you want to delete this event / notice.'),
+                                  'Are you sure you want to delete this event / notice?'),
                               actions: [
                                 TextButton(
                                   onPressed: () =>
@@ -169,8 +169,12 @@ class _EditDeleteNoticeWidgetState extends State<EditDeleteNoticeWidget> {
                         );
 
                         context.pushNamed(
-                          CalenderClassWidget.routeName,
+                          ClassViewWidget.routeName,
                           queryParameters: {
+                            'datePick': serializeParam(
+                              getCurrentTimestamp,
+                              ParamType.DateTime,
+                            ),
                             'schoolclassref': serializeParam(
                               widget.classref,
                               ParamType.DocumentReference,
@@ -178,14 +182,6 @@ class _EditDeleteNoticeWidgetState extends State<EditDeleteNoticeWidget> {
                             'schoolref': serializeParam(
                               widget.schoolref,
                               ParamType.DocumentReference,
-                            ),
-                            'mainpage': serializeParam(
-                              false,
-                              ParamType.bool,
-                            ),
-                            'studentpage': serializeParam(
-                              false,
-                              ParamType.bool,
                             ),
                           }.withoutNulls,
                         );

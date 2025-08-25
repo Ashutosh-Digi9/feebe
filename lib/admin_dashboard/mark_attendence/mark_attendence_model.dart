@@ -80,18 +80,26 @@ class MarkAttendenceModel extends FlutterFlowModel<MarkAttendenceWidget> {
   List<StudentsRecord>? students123;
   // Stores action output result for [Backend Call - Read Document] action in submit widget.
   StudentsRecord? studentnoti;
+  // Stores action output result for [Backend Call - Read Document] action in submit widget.
+  SchoolRecord? schoolnotify12;
   // Stores action output result for [Firestore Query - Query a collection] action in submit widget.
   List<StudentsRecord>? students1234;
   // Stores action output result for [Backend Call - Read Document] action in submit widget.
   StudentsRecord? studentnoti1;
+  // Stores action output result for [Backend Call - Read Document] action in submit widget.
+  SchoolRecord? schoolnotify;
   // Stores action output result for [Firestore Query - Query a collection] action in submit widget.
   List<StudentsRecord>? students123458;
   // Stores action output result for [Backend Call - Read Document] action in submit widget.
   StudentsRecord? studentnoti2;
+  // Stores action output result for [Backend Call - Read Document] action in submit widget.
+  SchoolRecord? schoolnotify2;
   // Stores action output result for [Firestore Query - Query a collection] action in submit widget.
   List<StudentsRecord>? students12345;
   // Stores action output result for [Backend Call - Read Document] action in submit widget.
   StudentsRecord? studentnoti3;
+  // Stores action output result for [Backend Call - Read Document] action in submit widget.
+  SchoolRecord? schoolnotify3;
 
   @override
   void initState(BuildContext context) {}

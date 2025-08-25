@@ -10,6 +10,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/upload_data.dart';
 import '/shimmer_effects/main_dashboard_shimmer/main_dashboard_shimmer_widget.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:badges/badges.dart' as badges;
@@ -717,6 +718,8 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                                   textCapitalization:
                                                       TextCapitalization
                                                           .sentences,
+                                                  textInputAction:
+                                                      TextInputAction.done,
                                                   obscureText: false,
                                                   decoration: InputDecoration(
                                                     isDense: true,
@@ -925,6 +928,8 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                                   textCapitalization:
                                                       TextCapitalization
                                                           .sentences,
+                                                  textInputAction:
+                                                      TextInputAction.done,
                                                   obscureText: false,
                                                   decoration: InputDecoration(
                                                     isDense: true,
@@ -1316,6 +1321,39 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                                               ),
                                                             ),
                                                           ),
+                                                        if (functions
+                                                                .getFileTypeFromUrl(
+                                                                    imagesviewItem) ==
+                                                            6)
+                                                          InkWell(
+                                                            splashColor: Colors
+                                                                .transparent,
+                                                            focusColor: Colors
+                                                                .transparent,
+                                                            hoverColor: Colors
+                                                                .transparent,
+                                                            highlightColor:
+                                                                Colors
+                                                                    .transparent,
+                                                            onTap: () async {
+                                                              await launchURL(
+                                                                  imagesviewItem);
+                                                            },
+                                                            child: ClipRRect(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          8.0),
+                                                              child:
+                                                                  Image.asset(
+                                                                'assets/images/video.png',
+                                                                width: 46.0,
+                                                                height: 41.0,
+                                                                fit: BoxFit
+                                                                    .contain,
+                                                              ),
+                                                            ),
+                                                          ),
                                                       ]
                                                           .divide(SizedBox(
                                                               width: 5.0))
@@ -1490,8 +1528,10 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                               });
 
                                               final selectedMedia =
-                                                  await selectMedia(
-                                                multiImage: false,
+                                                  await selectMediaWithSourceBottomSheet(
+                                                context: context,
+                                                allowPhoto: true,
+                                                allowVideo: true,
                                               );
                                               if (selectedMedia != null &&
                                                   selectedMedia.every((m) =>
@@ -1577,6 +1617,10 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                                         0)
                                                     ? null
                                                     : () async {
+                                                        await actions
+                                                            .hideKeyboard(
+                                                          context,
+                                                        );
                                                         if (valueOrDefault(
                                                                 currentUserDocument
                                                                     ?.userRole,
@@ -3135,6 +3179,88 @@ class _AddEventsDetailsWidgetState extends State<AddEventsDetailsWidget> {
                                                                 .circular(8.0),
                                                         child: Image.asset(
                                                           'assets/images/download-removebg-preview.png',
+                                                          width: 46.0,
+                                                          height: 41.0,
+                                                          fit: BoxFit.contain,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  if (calendarlistItem
+                                                          .eventfiles
+                                                          .where((e) =>
+                                                              functions
+                                                                  .getFileTypeFromUrl(
+                                                                      e) ==
+                                                              6)
+                                                          .toList()
+                                                          .length !=
+                                                      0)
+                                                    badges.Badge(
+                                                      badgeContent: Text(
+                                                        calendarlistItem
+                                                            .eventfiles
+                                                            .where((e) =>
+                                                                functions
+                                                                    .getFileTypeFromUrl(
+                                                                        e) ==
+                                                                6)
+                                                            .toList()
+                                                            .length
+                                                            .toString(),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .titleSmall
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .normal,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .secondary,
+                                                                  fontSize:
+                                                                      12.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .normal,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                      showBadge: true,
+                                                      shape: badges
+                                                          .BadgeShape.circle,
+                                                      badgeColor:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .primary,
+                                                      elevation: 0.0,
+                                                      padding:
+                                                          EdgeInsets.all(5.0),
+                                                      position:
+                                                          badges.BadgePosition
+                                                              .topEnd(),
+                                                      animationType: badges
+                                                          .BadgeAnimationType
+                                                          .scale,
+                                                      toAnimate: true,
+                                                      child: ClipRRect(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(8.0),
+                                                        child: Image.asset(
+                                                          'assets/images/video.png',
                                                           width: 46.0,
                                                           height: 41.0,
                                                           fit: BoxFit.contain,

@@ -58,9 +58,9 @@ class DashboardModel extends FlutterFlowModel<DashboardWidget> {
 
   final formKey = GlobalKey<FormState>();
   // Stores action output result for [Firestore Query - Query a collection] action in Dashboard widget.
-  SchoolRecord? school;
-  // Stores action output result for [Firestore Query - Query a collection] action in Dashboard widget.
   List<SchoolRecord>? numberofSchool;
+  // Stores action output result for [Firestore Query - Query a collection] action in Dashboard widget.
+  SchoolRecord? school;
   // Stores action output result for [Firestore Query - Query a collection] action in Dashboard widget.
   SchoolRecord? teacherSchool;
   // Stores action output result for [Firestore Query - Query a collection] action in Dashboard widget.

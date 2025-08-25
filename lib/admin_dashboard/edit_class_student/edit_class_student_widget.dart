@@ -1,10 +1,12 @@
 import '/admin_dashboard/calender/calender_widget.dart';
-import '/admin_dashboard/editguardian/editguardian_widget.dart';
 import '/admin_dashboard/editphoto/editphoto_widget.dart';
 import '/admin_dashboard/parentdocument/parentdocument_widget.dart';
 import '/admin_dashboard/parentphoto/parentphoto_widget.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/api_requests/api_calls.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
+import '/components/parentscomponent_widget.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -15,6 +17,7 @@ import '/shimmer_effects/classshimmer/classshimmer_widget.dart';
 import '/shimmer_effects/quick_action_selectclass/quick_action_selectclass_widget.dart';
 import 'dart:async';
 import '/custom_code/actions/index.dart' as actions;
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +69,10 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
           .toList()
           .toList()
           .cast<ParentsDetailsStruct>();
+      _model.classRef =
+          _model.studentDetails!.classref.toList().cast<DocumentReference>();
+      _model.parentsRef =
+          _model.studentDetails!.parentsList.toList().cast<DocumentReference>();
       safeSetState(() {});
       FFAppState().imageurl = '';
       FFAppState().profileimagechanged = false;
@@ -93,25 +100,19 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
 
     _model.addressFocusNode ??= FocusNode();
 
-    _model.parentnameFocusNode ??= FocusNode();
+    _model.secondparentnameTextController ??= TextEditingController();
+    _model.secondparentnameFocusNode ??= FocusNode();
 
-    _model.numberfatherFocusNode ??= FocusNode();
+    _model.secondparentnumberTextController ??= TextEditingController();
+    _model.secondparentnumberFocusNode ??= FocusNode();
 
-    _model.emailfatherFocusNode ??= FocusNode();
+    _model.secondparentemailTextController ??= TextEditingController();
+    _model.secondparentemailFocusNode ??= FocusNode();
 
-    _model.parent2FocusNode ??= FocusNode();
-
-    _model.numbermotherFocusNode ??= FocusNode();
-
-    _model.emailmotherFocusNode ??= FocusNode();
-
-    _model.gnameTextController ??= TextEditingController();
     _model.gnameFocusNode ??= FocusNode();
 
-    _model.gnumberTextController ??= TextEditingController();
     _model.gnumberFocusNode ??= FocusNode();
 
-    _model.gemailTextController ??= TextEditingController();
     _model.gemailFocusNode ??= FocusNode();
   }
 
@@ -168,6 +169,7 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                       ),
                       onPressed: () async {
                         FFAppState().selectedDate = null;
+                        FFAppState().studentimage = '';
                         safeSetState(() {});
                         context.pop();
                       },
@@ -841,12 +843,20 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                   Image.network(
                                                                 valueOrDefault<
                                                                     String>(
-                                                                  FFAppState().profileimagechanged ==
-                                                                          true
-                                                                      ? FFAppState()
-                                                                          .studentimage
-                                                                      : editClassStudentStudentsRecord
-                                                                          .studentImage,
+                                                                  () {
+                                                                    if (FFAppState().studentimage !=
+                                                                            '') {
+                                                                      return FFAppState()
+                                                                          .studentimage;
+                                                                    } else if (editClassStudentStudentsRecord.studentImage !=
+                                                                            '') {
+                                                                      return editClassStudentStudentsRecord
+                                                                          .studentImage;
+                                                                    } else {
+                                                                      return FFAppConstants
+                                                                          .addImage;
+                                                                    }
+                                                                  }(),
                                                                   'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
                                                                 ),
                                                                 fit: BoxFit
@@ -882,6 +892,9 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                           focusNode: _model
                                                               .childnameFocusNode,
                                                           autofocus: false,
+                                                          textCapitalization:
+                                                              TextCapitalization
+                                                                  .words,
                                                           obscureText: false,
                                                           decoration:
                                                               InputDecoration(
@@ -1047,9 +1060,6 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                               ),
-                                                          keyboardType:
-                                                              TextInputType
-                                                                  .name,
                                                           cursorColor:
                                                               FlutterFlowTheme.of(
                                                                       context)
@@ -1058,6 +1068,25 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                               .childnameTextControllerValidator
                                                               .asValidator(
                                                                   context),
+                                                          inputFormatters: [
+                                                            if (!isAndroid &&
+                                                                !isiOS)
+                                                              TextInputFormatter
+                                                                  .withFunction(
+                                                                      (oldValue,
+                                                                          newValue) {
+                                                                return TextEditingValue(
+                                                                  selection:
+                                                                      newValue
+                                                                          .selection,
+                                                                  text: newValue
+                                                                      .text
+                                                                      .toCapitalization(
+                                                                          TextCapitalization
+                                                                              .words),
+                                                                );
+                                                              }),
+                                                          ],
                                                         ),
                                                       ),
                                                     ),
@@ -1165,42 +1194,27 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                     width: 1.0,
                                                                   ),
                                                                 ),
-                                                                child: Align(
-                                                                  alignment:
-                                                                      AlignmentDirectional(
-                                                                          0.0,
-                                                                          0.0),
-                                                                  child: Text(
-                                                                    FFAppState().selectedDate !=
-                                                                            null
-                                                                        ? dateTimeFormat(
-                                                                            "dd MMM y ",
-                                                                            FFAppState()
-                                                                                .selectedDate)
-                                                                        : dateTimeFormat(
-                                                                            "dd MMM y",
-                                                                            editClassStudentStudentsRecord.dateOfBirth!),
-                                                                    style: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .override(
-                                                                          font:
-                                                                              GoogleFonts.nunito(
-                                                                            fontWeight:
-                                                                                FontWeight.w500,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                          color:
-                                                                              FlutterFlowTheme.of(context).text2,
-                                                                          letterSpacing:
-                                                                              0.0,
-                                                                          fontWeight:
-                                                                              FontWeight.w500,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
+                                                                child:
+                                                                    Container(
+                                                                  width: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .width *
+                                                                      1.0,
+                                                                  height: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .height *
+                                                                      1.0,
+                                                                  child: custom_widgets
+                                                                      .CalendarEditField(
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        1.0,
+                                                                    height:
+                                                                        MediaQuery.sizeOf(context).height *
+                                                                            1.0,
+                                                                    initialDate:
+                                                                        editClassStudentStudentsRecord
+                                                                            .dateOfBirth,
                                                                   ),
                                                                 ),
                                                               ),
@@ -1423,6 +1437,9 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                           focusNode: _model
                                                               .allergiesFocusNode,
                                                           autofocus: false,
+                                                          textCapitalization:
+                                                              TextCapitalization
+                                                                  .words,
                                                           obscureText: false,
                                                           decoration:
                                                               InputDecoration(
@@ -1596,6 +1613,25 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                               .allergiesTextControllerValidator
                                                               .asValidator(
                                                                   context),
+                                                          inputFormatters: [
+                                                            if (!isAndroid &&
+                                                                !isiOS)
+                                                              TextInputFormatter
+                                                                  .withFunction(
+                                                                      (oldValue,
+                                                                          newValue) {
+                                                                return TextEditingValue(
+                                                                  selection:
+                                                                      newValue
+                                                                          .selection,
+                                                                  text: newValue
+                                                                      .text
+                                                                      .toCapitalization(
+                                                                          TextCapitalization
+                                                                              .words),
+                                                                );
+                                                              }),
+                                                          ],
                                                         ),
                                                       ),
                                                     ),
@@ -1623,6 +1659,9 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                           focusNode: _model
                                                               .addressFocusNode,
                                                           autofocus: false,
+                                                          textCapitalization:
+                                                              TextCapitalization
+                                                                  .words,
                                                           obscureText: false,
                                                           decoration:
                                                               InputDecoration(
@@ -1796,6 +1835,25 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                               .addressTextControllerValidator
                                                               .asValidator(
                                                                   context),
+                                                          inputFormatters: [
+                                                            if (!isAndroid &&
+                                                                !isiOS)
+                                                              TextInputFormatter
+                                                                  .withFunction(
+                                                                      (oldValue,
+                                                                          newValue) {
+                                                                return TextEditingValue(
+                                                                  selection:
+                                                                      newValue
+                                                                          .selection,
+                                                                  text: newValue
+                                                                      .text
+                                                                      .toCapitalization(
+                                                                          TextCapitalization
+                                                                              .words),
+                                                                );
+                                                              }),
+                                                          ],
                                                         ),
                                                       ),
                                                     ),
@@ -2513,246 +2571,282 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                       ),
                                       Container(
                                         decoration: BoxDecoration(),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Form(
-                                              key: _model.formKey3,
-                                              autovalidateMode:
-                                                  AutovalidateMode.disabled,
-                                              child: Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        10.0, 0.0, 10.0, 0.0),
-                                                child: Material(
-                                                  color: Colors.transparent,
-                                                  elevation: 0.0,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12.0),
+                                        child: Builder(
+                                          builder: (context) {
+                                            final parentslist =
+                                                editClassStudentStudentsRecord
+                                                    .parentsDetails
+                                                    .where((e) =>
+                                                        e.parentRelation !=
+                                                        'Guardian')
+                                                    .toList()
+                                                    .map((e) => e)
+                                                    .toList();
+
+                                            return Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              children: List.generate(
+                                                  parentslist.length,
+                                                  (parentslistIndex) {
+                                                final parentslistItem =
+                                                    parentslist[
+                                                        parentslistIndex];
+                                                return wrapWithModel(
+                                                  model: _model
+                                                      .parentscomponentModels
+                                                      .getModel(
+                                                    parentslistIndex.toString(),
+                                                    parentslistIndex,
                                                   ),
-                                                  child: Container(
-                                                    width: MediaQuery.sizeOf(
-                                                                context)
+                                                  updateCallback: () =>
+                                                      safeSetState(() {}),
+                                                  child: ParentscomponentWidget(
+                                                    key: Key(
+                                                      'Key2ok_${parentslistIndex.toString()}',
+                                                    ),
+                                                    parameter1: parentslistItem
+                                                        .parentImage,
+                                                    parameter2:
+                                                        parentslistIndex,
+                                                    parameter3: parentslistItem
+                                                        .parentsName,
+                                                    parameter4: parentslistItem
+                                                        .parentsPhone,
+                                                    parameter5:
+                                                        parentslistItem.isemail,
+                                                    parameter6: parentslistItem
+                                                        .parentsEmail,
+                                                  ),
+                                                );
+                                              }),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      if (editClassStudentStudentsRecord
+                                              .parentsDetails
+                                              .where((e) =>
+                                                  e.parentRelation !=
+                                                  'Guardian')
+                                              .toList()
+                                              .length ==
+                                          1)
+                                        Form(
+                                          key: _model.formKey1,
+                                          autovalidateMode:
+                                              AutovalidateMode.disabled,
+                                          child: Padding(
+                                            padding:
+                                                EdgeInsetsDirectional.fromSTEB(
+                                                    10.0, 0.0, 10.0, 0.0),
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              elevation: 0.0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12.0),
+                                              ),
+                                              child: Container(
+                                                width:
+                                                    MediaQuery.sizeOf(context)
                                                             .width *
                                                         1.0,
-                                                    decoration: BoxDecoration(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .tertiary,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12.0),
-                                                    ),
-                                                    child: Padding(
-                                                      padding:
-                                                          EdgeInsetsDirectional
-                                                              .fromSTEB(
-                                                                  0.0,
-                                                                  10.0,
-                                                                  0.0,
-                                                                  10.0),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        children: [
-                                                          Align(
-                                                            alignment:
-                                                                AlignmentDirectional(
-                                                                    0.0, -1.0),
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          10.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              child: InkWell(
-                                                                splashColor: Colors
+                                                decoration: BoxDecoration(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .tertiary,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          12.0),
+                                                ),
+                                                child: Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .fromSTEB(
+                                                          0.0, 10.0, 0.0, 10.0),
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.max,
+                                                    children: [
+                                                      Align(
+                                                        alignment:
+                                                            AlignmentDirectional(
+                                                                0.0, -1.0),
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsetsDirectional
+                                                                  .fromSTEB(
+                                                                      0.0,
+                                                                      10.0,
+                                                                      0.0,
+                                                                      0.0),
+                                                          child: InkWell(
+                                                            splashColor: Colors
+                                                                .transparent,
+                                                            focusColor: Colors
+                                                                .transparent,
+                                                            hoverColor: Colors
+                                                                .transparent,
+                                                            highlightColor:
+                                                                Colors
                                                                     .transparent,
-                                                                focusColor: Colors
-                                                                    .transparent,
-                                                                hoverColor: Colors
-                                                                    .transparent,
-                                                                highlightColor:
+                                                            onTap: () async {
+                                                              await showModalBottomSheet(
+                                                                isScrollControlled:
+                                                                    true,
+                                                                backgroundColor:
                                                                     Colors
                                                                         .transparent,
-                                                                onTap:
-                                                                    () async {
-                                                                  await showModalBottomSheet(
-                                                                    isScrollControlled:
-                                                                        true,
-                                                                    backgroundColor:
-                                                                        Colors
-                                                                            .transparent,
-                                                                    enableDrag:
-                                                                        false,
-                                                                    context:
-                                                                        context,
-                                                                    builder:
-                                                                        (context) {
-                                                                      return GestureDetector(
-                                                                        onTap:
-                                                                            () {
-                                                                          FocusScope.of(context)
-                                                                              .unfocus();
-                                                                          FocusManager
-                                                                              .instance
-                                                                              .primaryFocus
-                                                                              ?.unfocus();
-                                                                        },
-                                                                        child:
-                                                                            Padding(
-                                                                          padding:
-                                                                              MediaQuery.viewInsetsOf(context),
-                                                                          child:
-                                                                              Container(
-                                                                            height:
-                                                                                MediaQuery.sizeOf(context).height * 0.2,
-                                                                            child:
-                                                                                ParentphotoWidget(
-                                                                              parent2: false,
-                                                                              parent1: true,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      );
+                                                                enableDrag:
+                                                                    false,
+                                                                context:
+                                                                    context,
+                                                                builder:
+                                                                    (context) {
+                                                                  return GestureDetector(
+                                                                    onTap: () {
+                                                                      FocusScope.of(
+                                                                              context)
+                                                                          .unfocus();
+                                                                      FocusManager
+                                                                          .instance
+                                                                          .primaryFocus
+                                                                          ?.unfocus();
                                                                     },
-                                                                  ).then((value) =>
-                                                                      safeSetState(
-                                                                          () {}));
-                                                                },
-                                                                child:
-                                                                    Container(
-                                                                  width: MediaQuery.sizeOf(
-                                                                              context)
-                                                                          .width *
-                                                                      0.3,
-                                                                  height: MediaQuery.sizeOf(
-                                                                              context)
-                                                                          .width *
-                                                                      0.3,
-                                                                  clipBehavior:
-                                                                      Clip.antiAlias,
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    shape: BoxShape
-                                                                        .circle,
-                                                                  ),
-                                                                  child: Image
-                                                                      .network(
-                                                                    valueOrDefault<
-                                                                        String>(
-                                                                      () {
-                                                                        if (FFAppState().parent1 !=
-                                                                                '') {
-                                                                          return FFAppState()
-                                                                              .parent1;
-                                                                        } else if (editClassStudentStudentsRecord.parentsDetails.firstOrNull?.parentImage !=
-                                                                                null &&
-                                                                            editClassStudentStudentsRecord.parentsDetails.firstOrNull?.parentImage !=
-                                                                                '') {
-                                                                          return editClassStudentStudentsRecord
-                                                                              .parentsDetails
-                                                                              .firstOrNull
-                                                                              ?.parentImage;
-                                                                        } else {
-                                                                          return FFAppConstants
-                                                                              .addImage;
-                                                                        }
-                                                                      }(),
-                                                                      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                    ),
-                                                                    fit: BoxFit
-                                                                        .cover,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Align(
-                                                            alignment:
-                                                                AlignmentDirectional(
-                                                                    -1.0, 0.0),
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          10.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              child: Text(
-                                                                'Parent 1 ',
-                                                                style: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight:
-                                                                            FontWeight.bold,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
+                                                                    child:
+                                                                        Padding(
+                                                                      padding: MediaQuery
+                                                                          .viewInsetsOf(
+                                                                              context),
+                                                                      child:
+                                                                          Container(
+                                                                        height: MediaQuery.sizeOf(context).height *
+                                                                            0.2,
+                                                                        child:
+                                                                            ParentphotoWidget(
+                                                                          parent2:
+                                                                              true,
+                                                                          parent1:
+                                                                              false,
+                                                                        ),
                                                                       ),
-                                                                      fontSize:
-                                                                          18.0,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
                                                                     ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Padding(
-                                                            padding:
-                                                                EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        10.0,
-                                                                        0.0,
-                                                                        10.0),
+                                                                  );
+                                                                },
+                                                              ).then((value) =>
+                                                                  safeSetState(
+                                                                      () {}));
+                                                            },
                                                             child: Container(
                                                               width: MediaQuery
                                                                           .sizeOf(
                                                                               context)
                                                                       .width *
-                                                                  0.9,
+                                                                  0.3,
+                                                              height: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .width *
+                                                                  0.3,
+                                                              clipBehavior: Clip
+                                                                  .antiAlias,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
                                                               child:
-                                                                  TextFormField(
-                                                                controller: _model
-                                                                        .parentnameTextController ??=
-                                                                    TextEditingController(
-                                                                  text: editClassStudentStudentsRecord
-                                                                      .parentsDetails
-                                                                      .firstOrNull
-                                                                      ?.parentsName,
+                                                                  Image.network(
+                                                                valueOrDefault<
+                                                                    String>(
+                                                                  FFAppState().parent2 !=
+                                                                              ''
+                                                                      ? FFAppState()
+                                                                          .parent2
+                                                                      : FFAppConstants
+                                                                          .addImage,
+                                                                  'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
                                                                 ),
-                                                                focusNode: _model
-                                                                    .parentnameFocusNode,
-                                                                autofocus:
-                                                                    false,
-                                                                textCapitalization:
-                                                                    TextCapitalization
-                                                                        .sentences,
-                                                                obscureText:
-                                                                    false,
-                                                                decoration:
-                                                                    InputDecoration(
-                                                                  isDense: true,
-                                                                  labelText:
-                                                                      'Parent\'s Name *',
-                                                                  labelStyle: FlutterFlowTheme.of(
+                                                                fit: BoxFit
+                                                                    .cover,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Align(
+                                                        alignment:
+                                                            AlignmentDirectional(
+                                                                -1.0, 0.0),
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsetsDirectional
+                                                                  .fromSTEB(
+                                                                      10.0,
+                                                                      0.0,
+                                                                      0.0,
+                                                                      0.0),
+                                                          child: Text(
+                                                            'Parent 2',
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  fontSize:
+                                                                      18.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    0.0,
+                                                                    10.0,
+                                                                    0.0,
+                                                                    10.0),
+                                                        child: Container(
+                                                          width:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
+                                                                      .width *
+                                                                  0.9,
+                                                          child: TextFormField(
+                                                            controller: _model
+                                                                .secondparentnameTextController,
+                                                            focusNode: _model
+                                                                .secondparentnameFocusNode,
+                                                            autofocus: false,
+                                                            textCapitalization:
+                                                                TextCapitalization
+                                                                    .words,
+                                                            obscureText: false,
+                                                            decoration:
+                                                                InputDecoration(
+                                                              isDense: true,
+                                                              labelText:
+                                                                  'Parent\'s Name *',
+                                                              labelStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -2767,13 +2861,13 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                         ),
                                                                         color: valueOrDefault<
                                                                             Color>(
-                                                                          (_model.parentnameFocusNode?.hasFocus ?? false)
+                                                                          (_model.secondparentnameFocusNode?.hasFocus ?? false)
                                                                               ? FlutterFlowTheme.of(context).primary
                                                                               : FlutterFlowTheme.of(context).textfieldText,
                                                                           FlutterFlowTheme.of(context)
                                                                               .textfieldText,
                                                                         ),
-                                                                        fontSize: (_model.parentnameFocusNode?.hasFocus ??
+                                                                        fontSize: (_model.secondparentnameFocusNode?.hasFocus ??
                                                                                 false)
                                                                             ? 12.0
                                                                             : 16.0,
@@ -2786,9 +2880,10 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  hintText:
-                                                                      'Parent\'s Name',
-                                                                  hintStyle: FlutterFlowTheme.of(
+                                                              hintText:
+                                                                  'Parent\'s Name',
+                                                              hintStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -2814,161 +2909,155 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  enabledBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .textfieldDisable,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primaryBackground,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  errorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedErrorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  filled: true,
-                                                                  fillColor: FlutterFlowTheme.of(
+                                                              enabledBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .secondaryBackground,
+                                                                      .textfieldDisable,
+                                                                  width: 1.0,
                                                                 ),
-                                                                style: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .text2,
-                                                                      fontSize:
-                                                                          14.0,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                                keyboardType:
-                                                                    TextInputType
-                                                                        .name,
-                                                                cursorColor:
-                                                                    FlutterFlowTheme.of(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              focusedBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryBackground,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              errorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              focusedErrorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              filled: true,
+                                                              fillColor: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .secondaryBackground,
+                                                            ),
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .primaryText,
-                                                                validator: _model
-                                                                    .parentnameTextControllerValidator
-                                                                    .asValidator(
-                                                                        context),
-                                                                inputFormatters: [
-                                                                  if (!isAndroid &&
-                                                                      !isiOS)
-                                                                    TextInputFormatter.withFunction(
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .text2,
+                                                                  fontSize:
+                                                                      14.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                            cursorColor:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primaryText,
+                                                            validator: _model
+                                                                .secondparentnameTextControllerValidator
+                                                                .asValidator(
+                                                                    context),
+                                                            inputFormatters: [
+                                                              if (!isAndroid &&
+                                                                  !isiOS)
+                                                                TextInputFormatter
+                                                                    .withFunction(
                                                                         (oldValue,
                                                                             newValue) {
-                                                                      return TextEditingValue(
-                                                                        selection:
-                                                                            newValue.selection,
-                                                                        text: newValue
-                                                                            .text
-                                                                            .toCapitalization(TextCapitalization.sentences),
-                                                                      );
-                                                                    }),
-                                                                ],
-                                                              ),
-                                                            ),
+                                                                  return TextEditingValue(
+                                                                    selection:
+                                                                        newValue
+                                                                            .selection,
+                                                                    text: newValue
+                                                                        .text
+                                                                        .toCapitalization(
+                                                                            TextCapitalization.words),
+                                                                  );
+                                                                }),
+                                                            ],
                                                           ),
-                                                          Padding(
-                                                            padding:
-                                                                EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        10.0),
-                                                            child: Container(
-                                                              width: MediaQuery
-                                                                          .sizeOf(
-                                                                              context)
+                                                        ),
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    0.0,
+                                                                    0.0,
+                                                                    0.0,
+                                                                    10.0),
+                                                        child: Container(
+                                                          width:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
                                                                       .width *
                                                                   0.9,
-                                                              child:
-                                                                  TextFormField(
-                                                                controller: _model
-                                                                        .numberfatherTextController ??=
-                                                                    TextEditingController(
-                                                                  text: editClassStudentStudentsRecord
-                                                                      .parentsDetails
-                                                                      .firstOrNull
-                                                                      ?.parentsPhone,
-                                                                ),
-                                                                focusNode: _model
-                                                                    .numberfatherFocusNode,
-                                                                autofocus:
-                                                                    false,
-                                                                obscureText:
-                                                                    false,
-                                                                decoration:
-                                                                    InputDecoration(
-                                                                  isDense: true,
-                                                                  labelText:
-                                                                      'Parent\'s Number *',
-                                                                  labelStyle: FlutterFlowTheme.of(
+                                                          child: TextFormField(
+                                                            controller: _model
+                                                                .secondparentnumberTextController,
+                                                            focusNode: _model
+                                                                .secondparentnumberFocusNode,
+                                                            autofocus: false,
+                                                            obscureText: false,
+                                                            decoration:
+                                                                InputDecoration(
+                                                              isDense: true,
+                                                              labelText:
+                                                                  'Parent\'s Number *',
+                                                              labelStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -2983,13 +3072,13 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                         ),
                                                                         color: valueOrDefault<
                                                                             Color>(
-                                                                          (_model.numberfatherFocusNode?.hasFocus ?? false)
+                                                                          (_model.secondparentnumberFocusNode?.hasFocus ?? false)
                                                                               ? FlutterFlowTheme.of(context).primary
                                                                               : FlutterFlowTheme.of(context).textfieldText,
                                                                           FlutterFlowTheme.of(context)
                                                                               .textfieldText,
                                                                         ),
-                                                                        fontSize: (_model.numberfatherFocusNode?.hasFocus ??
+                                                                        fontSize: (_model.secondparentnumberFocusNode?.hasFocus ??
                                                                                 false)
                                                                             ? 12.0
                                                                             : 16.0,
@@ -3002,9 +3091,10 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  hintText:
-                                                                      'Parent\'s Number',
-                                                                  hintStyle: FlutterFlowTheme.of(
+                                                              hintText:
+                                                                  'Parent\'s Number',
+                                                              hintStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -3030,179 +3120,151 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  enabledBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .textfieldDisable,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primaryBackground,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  errorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedErrorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  filled: true,
-                                                                  fillColor: FlutterFlowTheme.of(
+                                                              enabledBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .secondaryBackground,
+                                                                      .textfieldDisable,
+                                                                  width: 1.0,
                                                                 ),
-                                                                style: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .text2,
-                                                                      fontSize:
-                                                                          14.0,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                                maxLength: 10,
-                                                                buildCounter: (context,
-                                                                        {required currentLength,
-                                                                        required isFocused,
-                                                                        maxLength}) =>
-                                                                    null,
-                                                                keyboardType:
-                                                                    TextInputType
-                                                                        .phone,
-                                                                cursorColor:
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primaryText,
-                                                                validator: _model
-                                                                    .numberfatherTextControllerValidator
-                                                                    .asValidator(
-                                                                        context),
-                                                                inputFormatters: [
-                                                                  FilteringTextInputFormatter
-                                                                      .allow(RegExp(
-                                                                          '[0-9]'))
-                                                                ],
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
                                                               ),
+                                                              focusedBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryBackground,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              errorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              focusedErrorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              filled: true,
+                                                              fillColor: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .secondaryBackground,
                                                             ),
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .text2,
+                                                                  fontSize:
+                                                                      14.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                            maxLength: 10,
+                                                            buildCounter: (context,
+                                                                    {required currentLength,
+                                                                    required isFocused,
+                                                                    maxLength}) =>
+                                                                null,
+                                                            keyboardType:
+                                                                TextInputType
+                                                                    .phone,
+                                                            cursorColor:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primaryText,
+                                                            validator: _model
+                                                                .secondparentnumberTextControllerValidator
+                                                                .asValidator(
+                                                                    context),
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter
+                                                                  .allow(RegExp(
+                                                                      '[0-9]'))
+                                                            ],
                                                           ),
-                                                          Padding(
-                                                            padding:
-                                                                EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        10.0),
-                                                            child: Container(
-                                                              width: MediaQuery
-                                                                          .sizeOf(
-                                                                              context)
+                                                        ),
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    0.0,
+                                                                    0.0,
+                                                                    0.0,
+                                                                    10.0),
+                                                        child: Container(
+                                                          width:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
                                                                       .width *
                                                                   0.9,
-                                                              child:
-                                                                  TextFormField(
-                                                                controller: _model
-                                                                        .emailfatherTextController ??=
-                                                                    TextEditingController(
-                                                                  text: editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().firstOrNull?.isemail !=
-                                                                          null
-                                                                      ? (editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().firstOrNull!.isemail
-                                                                          ? editClassStudentStudentsRecord
-                                                                              .parentsDetails
-                                                                              .where((e) =>
-                                                                                  e.parentRelation ==
-                                                                                      '')
-                                                                              .toList()
-                                                                              .firstOrNull
-                                                                              ?.parentsEmail
-                                                                          : functions.getUsernameFromEmail(editClassStudentStudentsRecord
-                                                                              .parentsDetails
-                                                                              .where((e) =>
-                                                                                  e.parentRelation ==
-                                                                                      '')
-                                                                              .toList()
-                                                                              .firstOrNull!
-                                                                              .parentsEmail))
-                                                                      : editClassStudentStudentsRecord
-                                                                          .parentsDetails
-                                                                          .where((e) => e.parentRelation == '')
-                                                                          .toList()
-                                                                          .firstOrNull
-                                                                          ?.parentsEmail,
-                                                                ),
-                                                                focusNode: _model
-                                                                    .emailfatherFocusNode,
-                                                                autofocus:
-                                                                    false,
-                                                                readOnly: true,
-                                                                obscureText:
-                                                                    false,
-                                                                decoration:
-                                                                    InputDecoration(
-                                                                  isDense: true,
-                                                                  labelText:
-                                                                      'Parent\'s Username',
-                                                                  labelStyle: FlutterFlowTheme.of(
+                                                          child: TextFormField(
+                                                            controller: _model
+                                                                .secondparentemailTextController,
+                                                            focusNode: _model
+                                                                .secondparentemailFocusNode,
+                                                            autofocus: false,
+                                                            obscureText: false,
+                                                            decoration:
+                                                                InputDecoration(
+                                                              isDense: true,
+                                                              labelText:
+                                                                  'Parent\'s Username',
+                                                              labelStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -3217,13 +3279,13 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                         ),
                                                                         color: valueOrDefault<
                                                                             Color>(
-                                                                          (_model.emailfatherFocusNode?.hasFocus ?? false)
+                                                                          (_model.secondparentemailFocusNode?.hasFocus ?? false)
                                                                               ? FlutterFlowTheme.of(context).primary
                                                                               : FlutterFlowTheme.of(context).textfieldText,
                                                                           FlutterFlowTheme.of(context)
                                                                               .textfieldText,
                                                                         ),
-                                                                        fontSize: (_model.emailfatherFocusNode?.hasFocus ??
+                                                                        fontSize: (_model.secondparentemailFocusNode?.hasFocus ??
                                                                                 false)
                                                                             ? 12.0
                                                                             : 16.0,
@@ -3236,9 +3298,10 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  hintText:
-                                                                      'Username / Email',
-                                                                  hintStyle: FlutterFlowTheme.of(
+                                                              hintText:
+                                                                  'Username / Email',
+                                                              hintStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .labelMedium
                                                                       .override(
@@ -3264,299 +3327,321 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                  enabledBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .textfieldDisable,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primaryBackground,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  errorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  focusedErrorBorder:
-                                                                      OutlineInputBorder(
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .error,
-                                                                      width:
-                                                                          1.0,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            10.0),
-                                                                  ),
-                                                                  filled: true,
-                                                                  fillColor: FlutterFlowTheme.of(
+                                                              enabledBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .secondaryBackground,
+                                                                      .textfieldDisable,
+                                                                  width: 1.0,
                                                                 ),
-                                                                style: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .tertiaryText,
-                                                                      fontSize:
-                                                                          14.0,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                                keyboardType:
-                                                                    TextInputType
-                                                                        .emailAddress,
-                                                                cursorColor:
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primaryText,
-                                                                validator: _model
-                                                                    .emailfatherTextControllerValidator
-                                                                    .asValidator(
-                                                                        context),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
                                                               ),
+                                                              focusedBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryBackground,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              errorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              focusedErrorBorder:
+                                                                  OutlineInputBorder(
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .error,
+                                                                  width: 1.0,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            10.0),
+                                                              ),
+                                                              filled: true,
+                                                              fillColor: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .secondaryBackground,
                                                             ),
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .tertiaryText,
+                                                                  fontSize:
+                                                                      14.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                            keyboardType:
+                                                                TextInputType
+                                                                    .emailAddress,
+                                                            cursorColor:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primaryText,
+                                                            validator: _model
+                                                                .secondparentemailTextControllerValidator
+                                                                .asValidator(
+                                                                    context),
                                                           ),
-                                                          Align(
-                                                            alignment:
-                                                                AlignmentDirectional(
-                                                                    0.0, -1.0),
-                                                            child: Builder(
-                                                              builder:
-                                                                  (context) =>
-                                                                      Padding(
-                                                                padding:
+                                                        ),
+                                                      ),
+                                                      Align(
+                                                        alignment:
+                                                            AlignmentDirectional(
+                                                                0.0, -1.0),
+                                                        child: Builder(
+                                                          builder: (context) =>
+                                                              Padding(
+                                                            padding:
+                                                                EdgeInsetsDirectional
+                                                                    .fromSTEB(
+                                                                        0.0,
+                                                                        0.0,
+                                                                        0.0,
+                                                                        10.0),
+                                                            child:
+                                                                FFButtonWidget(
+                                                              onPressed:
+                                                                  () async {
+                                                                await showDialog(
+                                                                  context:
+                                                                      context,
+                                                                  builder:
+                                                                      (dialogContext) {
+                                                                    return Dialog(
+                                                                      elevation:
+                                                                          0,
+                                                                      insetPadding:
+                                                                          EdgeInsets
+                                                                              .zero,
+                                                                      backgroundColor:
+                                                                          Colors
+                                                                              .transparent,
+                                                                      alignment: AlignmentDirectional(
+                                                                              0.0,
+                                                                              1.0)
+                                                                          .resolve(
+                                                                              Directionality.of(context)),
+                                                                      child:
+                                                                          GestureDetector(
+                                                                        onTap:
+                                                                            () {
+                                                                          FocusScope.of(dialogContext)
+                                                                              .unfocus();
+                                                                          FocusManager
+                                                                              .instance
+                                                                              .primaryFocus
+                                                                              ?.unfocus();
+                                                                        },
+                                                                        child:
+                                                                            Container(
+                                                                          height:
+                                                                              MediaQuery.sizeOf(context).height * 0.25,
+                                                                          width:
+                                                                              MediaQuery.sizeOf(context).width * 1.0,
+                                                                          child:
+                                                                              ParentdocumentWidget(
+                                                                            child:
+                                                                                false,
+                                                                            parent1:
+                                                                                false,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                );
+                                                              },
+                                                              text: FFAppState()
+                                                                              .fileurl2 ==
+                                                                          ''
+                                                                  ? 'Upload the document proof'
+                                                                  : 'Change the document proof',
+                                                              icon: Icon(
+                                                                Icons
+                                                                    .photo_outlined,
+                                                                size: 20.0,
+                                                              ),
+                                                              options:
+                                                                  FFButtonOptions(
+                                                                width: MediaQuery.sizeOf(
+                                                                            context)
+                                                                        .width *
+                                                                    0.7,
+                                                                height: MediaQuery.sizeOf(
+                                                                            context)
+                                                                        .height *
+                                                                    0.04,
+                                                                padding: EdgeInsetsDirectional
+                                                                    .fromSTEB(
+                                                                        16.0,
+                                                                        0.0,
+                                                                        16.0,
+                                                                        0.0),
+                                                                iconAlignment:
+                                                                    IconAlignment
+                                                                        .end,
+                                                                iconPadding:
                                                                     EdgeInsetsDirectional
                                                                         .fromSTEB(
                                                                             0.0,
                                                                             0.0,
                                                                             0.0,
-                                                                            10.0),
-                                                                child:
-                                                                    FFButtonWidget(
-                                                                  onPressed:
-                                                                      () async {
-                                                                    await showDialog(
-                                                                      context:
-                                                                          context,
-                                                                      builder:
-                                                                          (dialogContext) {
-                                                                        return Dialog(
-                                                                          elevation:
-                                                                              0,
-                                                                          insetPadding:
-                                                                              EdgeInsets.zero,
-                                                                          backgroundColor:
-                                                                              Colors.transparent,
-                                                                          alignment:
-                                                                              AlignmentDirectional(0.0, 1.0).resolve(Directionality.of(context)),
-                                                                          child:
-                                                                              GestureDetector(
-                                                                            onTap:
-                                                                                () {
-                                                                              FocusScope.of(dialogContext).unfocus();
-                                                                              FocusManager.instance.primaryFocus?.unfocus();
-                                                                            },
-                                                                            child:
-                                                                                Container(
-                                                                              height: MediaQuery.sizeOf(context).height * 0.25,
-                                                                              width: MediaQuery.sizeOf(context).width * 1.0,
-                                                                              child: ParentdocumentWidget(
-                                                                                child: false,
-                                                                                parent1: true,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        );
-                                                                      },
-                                                                    );
-                                                                  },
-                                                                  text: FFAppState().fileurl1 ==
-                                                                              ''
-                                                                      ? 'Upload the document proof'
-                                                                      : 'Change the document proof',
-                                                                  icon: Icon(
-                                                                    Icons
-                                                                        .photo_outlined,
-                                                                    size: 20.0,
-                                                                  ),
-                                                                  options:
-                                                                      FFButtonOptions(
-                                                                    width: MediaQuery.sizeOf(context)
-                                                                            .width *
-                                                                        0.7,
-                                                                    height: MediaQuery.sizeOf(context)
-                                                                            .height *
-                                                                        0.04,
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            16.0,
-                                                                            0.0,
-                                                                            16.0,
                                                                             0.0),
-                                                                    iconAlignment:
-                                                                        IconAlignment
-                                                                            .end,
-                                                                    iconPadding:
-                                                                        EdgeInsetsDirectional.fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondary,
-                                                                    textStyle: FlutterFlowTheme.of(
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondary,
+                                                                textStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight: FlutterFlowTheme.of(
                                                                             context)
                                                                         .titleSmall
-                                                                        .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .titleSmall
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .titleSmall
-                                                                            .fontStyle,
-                                                                      ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primaryText,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .titleSmall
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .titleSmall
-                                                                          .fontStyle,
-                                                                      shadows: [
-                                                                        Shadow(
-                                                                          color:
-                                                                              Color(0xFFF4F5FA),
-                                                                          offset: Offset(
-                                                                              0.0,
-                                                                              -3.0),
-                                                                          blurRadius:
-                                                                              6.0,
-                                                                        )
-                                                                      ],
-                                                                    ),
-                                                                    elevation:
-                                                                        0.0,
-                                                                    borderSide:
-                                                                        BorderSide(
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primary,
-                                                                      width:
-                                                                          0.5,
-                                                                    ),
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            8.0),
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
                                                                   ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryText,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                  shadows: [
+                                                                    Shadow(
+                                                                      color: Color(
+                                                                          0xFFF4F5FA),
+                                                                      offset: Offset(
+                                                                          0.0,
+                                                                          -3.0),
+                                                                      blurRadius:
+                                                                          6.0,
+                                                                    )
+                                                                  ],
                                                                 ),
+                                                                elevation: 0.0,
+                                                                borderSide:
+                                                                    BorderSide(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primary,
+                                                                  width: 0.5,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            8.0),
                                                               ),
                                                             ),
                                                           ),
-                                                          if (FFAppState()
-                                                                      .fileurl2 !=
-                                                                  '')
-                                                            Align(
-                                                              alignment:
-                                                                  AlignmentDirectional(
-                                                                      0.0,
-                                                                      -1.0),
-                                                              child:
-                                                                  FFButtonWidget(
-                                                                onPressed:
-                                                                    () async {
-                                                                  await launchURL(
-                                                                      FFAppState()
-                                                                          .fileurl1);
-                                                                },
-                                                                text:
-                                                                    'View file',
-                                                                options:
-                                                                    FFButtonOptions(
-                                                                  width: MediaQuery.sizeOf(
+                                                        ),
+                                                      ),
+                                                      if (FFAppState()
+                                                                  .fileurl2 !=
+                                                              '')
+                                                        Align(
+                                                          alignment:
+                                                              AlignmentDirectional(
+                                                                  0.0, -1.0),
+                                                          child: FFButtonWidget(
+                                                            onPressed:
+                                                                () async {
+                                                              await launchURL(
+                                                                  FFAppState()
+                                                                      .fileurl2);
+                                                            },
+                                                            text: 'View file',
+                                                            options:
+                                                                FFButtonOptions(
+                                                              width: MediaQuery
+                                                                          .sizeOf(
                                                                               context)
-                                                                          .width *
-                                                                      0.7,
-                                                                  height: MediaQuery.sizeOf(
+                                                                      .width *
+                                                                  0.7,
+                                                              height: MediaQuery
+                                                                          .sizeOf(
                                                                               context)
-                                                                          .height *
-                                                                      0.04,
-                                                                  padding: EdgeInsetsDirectional
+                                                                      .height *
+                                                                  0.04,
+                                                              padding:
+                                                                  EdgeInsetsDirectional
                                                                       .fromSTEB(
                                                                           16.0,
                                                                           0.0,
                                                                           16.0,
                                                                           0.0),
-                                                                  iconPadding: EdgeInsetsDirectional
+                                                              iconPadding:
+                                                                  EdgeInsetsDirectional
                                                                       .fromSTEB(
                                                                           0.0,
                                                                           0.0,
                                                                           0.0,
                                                                           0.0),
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .tertiary,
-                                                                  textStyle: FlutterFlowTheme.of(
+                                                              color: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .tertiary,
+                                                              textStyle:
+                                                                  FlutterFlowTheme.of(
                                                                           context)
                                                                       .titleSmall
                                                                       .override(
@@ -3580,803 +3665,21 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                         decoration:
                                                                             TextDecoration.underline,
                                                                       ),
-                                                                  elevation:
-                                                                      0.0,
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              8.0),
-                                                                ),
-                                                              ),
+                                                              elevation: 0.0,
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          8.0),
                                                             ),
-                                                        ],
-                                                      ),
-                                                    ),
+                                                          ),
+                                                        ),
+                                                    ],
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                            if (editClassStudentStudentsRecord
-                                                    .parentsDetails
-                                                    .elementAtOrNull(1) !=
-                                                null)
-                                              Align(
-                                                alignment: AlignmentDirectional(
-                                                    0.0, -1.0),
-                                                child: Padding(
-                                                  padding: EdgeInsetsDirectional
-                                                      .fromSTEB(10.0, 10.0,
-                                                          10.0, 0.0),
-                                                  child: Material(
-                                                    color: Colors.transparent,
-                                                    elevation: 0.0,
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12.0),
-                                                    ),
-                                                    child: Container(
-                                                      width: MediaQuery.sizeOf(
-                                                                  context)
-                                                              .width *
-                                                          1.0,
-                                                      decoration: BoxDecoration(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .tertiary,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(12.0),
-                                                      ),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        children: [
-                                                          Form(
-                                                            key:
-                                                                _model.formKey1,
-                                                            autovalidateMode:
-                                                                AutovalidateMode
-                                                                    .disabled,
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          10.0,
-                                                                          0.0,
-                                                                          10.0),
-                                                              child: Column(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                children: [
-                                                                  Align(
-                                                                    alignment:
-                                                                        AlignmentDirectional(
-                                                                            -1.0,
-                                                                            0.0),
-                                                                    child:
-                                                                        Padding(
-                                                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                                                          10.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                                      child:
-                                                                          Text(
-                                                                        'Parent 2',
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.nunito(
-                                                                                fontWeight: FontWeight.bold,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              fontSize: 18.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.bold,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            10.0,
-                                                                            0.0,
-                                                                            0.0),
-                                                                    child:
-                                                                        InkWell(
-                                                                      splashColor:
-                                                                          Colors
-                                                                              .transparent,
-                                                                      focusColor:
-                                                                          Colors
-                                                                              .transparent,
-                                                                      hoverColor:
-                                                                          Colors
-                                                                              .transparent,
-                                                                      highlightColor:
-                                                                          Colors
-                                                                              .transparent,
-                                                                      onTap:
-                                                                          () async {
-                                                                        await showModalBottomSheet(
-                                                                          isScrollControlled:
-                                                                              true,
-                                                                          backgroundColor:
-                                                                              Colors.transparent,
-                                                                          enableDrag:
-                                                                              false,
-                                                                          context:
-                                                                              context,
-                                                                          builder:
-                                                                              (context) {
-                                                                            return GestureDetector(
-                                                                              onTap: () {
-                                                                                FocusScope.of(context).unfocus();
-                                                                                FocusManager.instance.primaryFocus?.unfocus();
-                                                                              },
-                                                                              child: Padding(
-                                                                                padding: MediaQuery.viewInsetsOf(context),
-                                                                                child: Container(
-                                                                                  height: MediaQuery.sizeOf(context).height * 0.2,
-                                                                                  child: ParentphotoWidget(
-                                                                                    parent2: true,
-                                                                                    parent1: false,
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                            );
-                                                                          },
-                                                                        ).then((value) =>
-                                                                            safeSetState(() {}));
-                                                                      },
-                                                                      child:
-                                                                          Container(
-                                                                        width: MediaQuery.sizeOf(context).width *
-                                                                            0.3,
-                                                                        height: MediaQuery.sizeOf(context).width *
-                                                                            0.3,
-                                                                        clipBehavior:
-                                                                            Clip.antiAlias,
-                                                                        decoration:
-                                                                            BoxDecoration(
-                                                                          shape:
-                                                                              BoxShape.circle,
-                                                                        ),
-                                                                        child: Image
-                                                                            .network(
-                                                                          valueOrDefault<
-                                                                              String>(
-                                                                            () {
-                                                                              if (FFAppState().parent2 != '') {
-                                                                                return FFAppState().parent2;
-                                                                              } else if (editClassStudentStudentsRecord.parentsDetails.elementAtOrNull(1)?.parentImage != null && editClassStudentStudentsRecord.parentsDetails.elementAtOrNull(1)?.parentImage != '') {
-                                                                                return editClassStudentStudentsRecord.parentsDetails.elementAtOrNull(1)?.parentImage;
-                                                                              } else {
-                                                                                return FFAppConstants.addImage;
-                                                                              }
-                                                                            }(),
-                                                                            'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                          ),
-                                                                          fit: BoxFit
-                                                                              .cover,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            10.0,
-                                                                            0.0,
-                                                                            10.0),
-                                                                    child:
-                                                                        Container(
-                                                                      width: MediaQuery.sizeOf(context)
-                                                                              .width *
-                                                                          0.9,
-                                                                      child:
-                                                                          TextFormField(
-                                                                        controller:
-                                                                            _model.parent2TextController ??=
-                                                                                TextEditingController(
-                                                                          text: editClassStudentStudentsRecord
-                                                                              .parentsDetails
-                                                                              .where((e) => e.parentRelation == '')
-                                                                              .toList()
-                                                                              .elementAtOrNull(1)
-                                                                              ?.parentsName,
-                                                                        ),
-                                                                        focusNode:
-                                                                            _model.parent2FocusNode,
-                                                                        autofocus:
-                                                                            false,
-                                                                        textCapitalization:
-                                                                            TextCapitalization.sentences,
-                                                                        obscureText:
-                                                                            false,
-                                                                        decoration:
-                                                                            InputDecoration(
-                                                                          isDense:
-                                                                              true,
-                                                                          labelText:
-                                                                              'Parent\'s Name',
-                                                                          labelStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: valueOrDefault<Color>(
-                                                                                  (_model.parent2FocusNode?.hasFocus ?? false) ? FlutterFlowTheme.of(context).primary : FlutterFlowTheme.of(context).textfieldText,
-                                                                                  FlutterFlowTheme.of(context).textfieldText,
-                                                                                ),
-                                                                                fontSize: (_model.parent2FocusNode?.hasFocus ?? false) ? 12.0 : 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          hintText:
-                                                                              'Parent\'s Name',
-                                                                          hintStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: FlutterFlowTheme.of(context).textfieldText,
-                                                                                fontSize: 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          enabledBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).textfieldDisable,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).primaryBackground,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          errorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedErrorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          filled:
-                                                                              true,
-                                                                          fillColor:
-                                                                              FlutterFlowTheme.of(context).secondaryBackground,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.nunito(
-                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              color: FlutterFlowTheme.of(context).text2,
-                                                                              fontSize: 14.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                        keyboardType:
-                                                                            TextInputType.name,
-                                                                        cursorColor:
-                                                                            FlutterFlowTheme.of(context).primaryText,
-                                                                        validator: _model
-                                                                            .parent2TextControllerValidator
-                                                                            .asValidator(context),
-                                                                        inputFormatters: [
-                                                                          if (!isAndroid &&
-                                                                              !isiOS)
-                                                                            TextInputFormatter.withFunction((oldValue,
-                                                                                newValue) {
-                                                                              return TextEditingValue(
-                                                                                selection: newValue.selection,
-                                                                                text: newValue.text.toCapitalization(TextCapitalization.sentences),
-                                                                              );
-                                                                            }),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            10.0),
-                                                                    child:
-                                                                        Container(
-                                                                      width: MediaQuery.sizeOf(context)
-                                                                              .width *
-                                                                          0.9,
-                                                                      child:
-                                                                          TextFormField(
-                                                                        controller:
-                                                                            _model.numbermotherTextController ??=
-                                                                                TextEditingController(
-                                                                          text: editClassStudentStudentsRecord
-                                                                              .parentsDetails
-                                                                              .where((e) => e.parentRelation == '')
-                                                                              .toList()
-                                                                              .elementAtOrNull(1)
-                                                                              ?.parentsPhone,
-                                                                        ),
-                                                                        focusNode:
-                                                                            _model.numbermotherFocusNode,
-                                                                        autofocus:
-                                                                            false,
-                                                                        obscureText:
-                                                                            false,
-                                                                        decoration:
-                                                                            InputDecoration(
-                                                                          isDense:
-                                                                              true,
-                                                                          labelText:
-                                                                              'Parent\'s Number',
-                                                                          labelStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: valueOrDefault<Color>(
-                                                                                  (_model.numbermotherFocusNode?.hasFocus ?? false) ? FlutterFlowTheme.of(context).primary : FlutterFlowTheme.of(context).textfieldText,
-                                                                                  FlutterFlowTheme.of(context).textfieldText,
-                                                                                ),
-                                                                                fontSize: (_model.numbermotherFocusNode?.hasFocus ?? false) ? 12.0 : 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          hintText:
-                                                                              'Parent\'s Number',
-                                                                          hintStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: FlutterFlowTheme.of(context).textfieldText,
-                                                                                fontSize: 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          enabledBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).textfieldDisable,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).primaryBackground,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          errorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedErrorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          filled:
-                                                                              true,
-                                                                          fillColor:
-                                                                              FlutterFlowTheme.of(context).secondaryBackground,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.nunito(
-                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              color: FlutterFlowTheme.of(context).text2,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                        maxLength:
-                                                                            10,
-                                                                        buildCounter: (context,
-                                                                                {required currentLength,
-                                                                                required isFocused,
-                                                                                maxLength}) =>
-                                                                            null,
-                                                                        keyboardType:
-                                                                            TextInputType.phone,
-                                                                        cursorColor:
-                                                                            FlutterFlowTheme.of(context).primaryText,
-                                                                        validator: _model
-                                                                            .numbermotherTextControllerValidator
-                                                                            .asValidator(context),
-                                                                        inputFormatters: [
-                                                                          FilteringTextInputFormatter.allow(
-                                                                              RegExp('[0-9]'))
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            10.0),
-                                                                    child:
-                                                                        Container(
-                                                                      width: MediaQuery.sizeOf(context)
-                                                                              .width *
-                                                                          0.9,
-                                                                      child:
-                                                                          TextFormField(
-                                                                        controller:
-                                                                            _model.emailmotherTextController ??=
-                                                                                TextEditingController(
-                                                                          text: editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().elementAtOrNull(1)?.isemail != null
-                                                                              ? (editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().elementAtOrNull(1)!.isemail ? editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().elementAtOrNull(1)?.parentsEmail : functions.getUsernameFromEmail(editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().elementAtOrNull(1)!.parentsEmail))
-                                                                              : editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().elementAtOrNull(1)?.parentsEmail,
-                                                                        ),
-                                                                        focusNode:
-                                                                            _model.emailmotherFocusNode,
-                                                                        autofocus:
-                                                                            false,
-                                                                        readOnly: editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == '').toList().length ==
-                                                                                2
-                                                                            ? true
-                                                                            : false,
-                                                                        obscureText:
-                                                                            false,
-                                                                        decoration:
-                                                                            InputDecoration(
-                                                                          isDense:
-                                                                              true,
-                                                                          labelText:
-                                                                              'Parent\'s Username',
-                                                                          labelStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: valueOrDefault<Color>(
-                                                                                  (_model.emailmotherFocusNode?.hasFocus ?? false) ? FlutterFlowTheme.of(context).primary : FlutterFlowTheme.of(context).textfieldText,
-                                                                                  FlutterFlowTheme.of(context).textfieldText,
-                                                                                ),
-                                                                                fontSize: (_model.emailmotherFocusNode?.hasFocus ?? false) ? 12.0 : 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          hintText:
-                                                                              'Parent\'s Username',
-                                                                          hintStyle: FlutterFlowTheme.of(context)
-                                                                              .labelMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                                ),
-                                                                                color: FlutterFlowTheme.of(context).textfieldText,
-                                                                                fontSize: 16.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
-                                                                              ),
-                                                                          enabledBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).textfieldDisable,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).primaryBackground,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          errorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          focusedErrorBorder:
-                                                                              OutlineInputBorder(
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).error,
-                                                                              width: 1.0,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(10.0),
-                                                                          ),
-                                                                          filled:
-                                                                              true,
-                                                                          fillColor:
-                                                                              FlutterFlowTheme.of(context).secondaryBackground,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.nunito(
-                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              color: FlutterFlowTheme.of(context).text2,
-                                                                              fontSize: 14.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                        keyboardType:
-                                                                            TextInputType.emailAddress,
-                                                                        cursorColor:
-                                                                            FlutterFlowTheme.of(context).primaryText,
-                                                                        validator: _model
-                                                                            .emailmotherTextControllerValidator
-                                                                            .asValidator(context),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Align(
-                                                                    alignment:
-                                                                        AlignmentDirectional(
-                                                                            0.0,
-                                                                            -1.0),
-                                                                    child:
-                                                                        Builder(
-                                                                      builder:
-                                                                          (context) =>
-                                                                              Padding(
-                                                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            10.0),
-                                                                        child:
-                                                                            FFButtonWidget(
-                                                                          onPressed:
-                                                                              () async {
-                                                                            await showDialog(
-                                                                              context: context,
-                                                                              builder: (dialogContext) {
-                                                                                return Dialog(
-                                                                                  elevation: 0,
-                                                                                  insetPadding: EdgeInsets.zero,
-                                                                                  backgroundColor: Colors.transparent,
-                                                                                  alignment: AlignmentDirectional(0.0, 1.0).resolve(Directionality.of(context)),
-                                                                                  child: GestureDetector(
-                                                                                    onTap: () {
-                                                                                      FocusScope.of(dialogContext).unfocus();
-                                                                                      FocusManager.instance.primaryFocus?.unfocus();
-                                                                                    },
-                                                                                    child: Container(
-                                                                                      height: MediaQuery.sizeOf(context).height * 0.25,
-                                                                                      width: MediaQuery.sizeOf(context).width * 1.0,
-                                                                                      child: ParentdocumentWidget(
-                                                                                        child: false,
-                                                                                        parent1: true,
-                                                                                      ),
-                                                                                    ),
-                                                                                  ),
-                                                                                );
-                                                                              },
-                                                                            );
-                                                                          },
-                                                                          text: FFAppState().fileurl2 == ''
-                                                                              ? 'Upload the document proof'
-                                                                              : 'Change the document proof',
-                                                                          icon:
-                                                                              Icon(
-                                                                            Icons.photo_outlined,
-                                                                            size:
-                                                                                20.0,
-                                                                          ),
-                                                                          options:
-                                                                              FFButtonOptions(
-                                                                            width:
-                                                                                MediaQuery.sizeOf(context).width * 0.7,
-                                                                            height:
-                                                                                MediaQuery.sizeOf(context).height * 0.04,
-                                                                            padding: EdgeInsetsDirectional.fromSTEB(
-                                                                                16.0,
-                                                                                0.0,
-                                                                                16.0,
-                                                                                0.0),
-                                                                            iconAlignment:
-                                                                                IconAlignment.end,
-                                                                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                                                                0.0,
-                                                                                0.0,
-                                                                                0.0,
-                                                                                0.0),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).secondary,
-                                                                            textStyle:
-                                                                                FlutterFlowTheme.of(context).titleSmall.override(
-                                                                              font: GoogleFonts.nunito(
-                                                                                fontWeight: FlutterFlowTheme.of(context).titleSmall.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
-                                                                              ),
-                                                                              color: FlutterFlowTheme.of(context).primaryText,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FlutterFlowTheme.of(context).titleSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
-                                                                              shadows: [
-                                                                                Shadow(
-                                                                                  color: Color(0xFFF4F5FA),
-                                                                                  offset: Offset(0.0, -3.0),
-                                                                                  blurRadius: 6.0,
-                                                                                )
-                                                                              ],
-                                                                            ),
-                                                                            elevation:
-                                                                                0.0,
-                                                                            borderSide:
-                                                                                BorderSide(
-                                                                              color: FlutterFlowTheme.of(context).primary,
-                                                                              width: 0.5,
-                                                                            ),
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(8.0),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  if (FFAppState()
-                                                                              .fileurl2 !=
-                                                                          '')
-                                                                    Align(
-                                                                      alignment:
-                                                                          AlignmentDirectional(
-                                                                              0.0,
-                                                                              -1.0),
-                                                                      child:
-                                                                          FFButtonWidget(
-                                                                        onPressed:
-                                                                            () async {
-                                                                          await launchURL(
-                                                                              FFAppState().fileurl2);
-                                                                        },
-                                                                        text:
-                                                                            'View file',
-                                                                        options:
-                                                                            FFButtonOptions(
-                                                                          width:
-                                                                              MediaQuery.sizeOf(context).width * 0.7,
-                                                                          height:
-                                                                              MediaQuery.sizeOf(context).height * 0.04,
-                                                                          padding: EdgeInsetsDirectional.fromSTEB(
-                                                                              16.0,
-                                                                              0.0,
-                                                                              16.0,
-                                                                              0.0),
-                                                                          iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                                                              0.0,
-                                                                              0.0,
-                                                                              0.0,
-                                                                              0.0),
-                                                                          color:
-                                                                              FlutterFlowTheme.of(context).tertiary,
-                                                                          textStyle: FlutterFlowTheme.of(context)
-                                                                              .titleSmall
-                                                                              .override(
-                                                                                font: GoogleFonts.nunito(
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
-                                                                                ),
-                                                                                color: FlutterFlowTheme.of(context).primary,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FontWeight.w500,
-                                                                                fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
-                                                                                decoration: TextDecoration.underline,
-                                                                              ),
-                                                                          elevation:
-                                                                              0.0,
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(8.0),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                ].addToEnd(
-                                                                    SizedBox(
-                                                                        height:
-                                                                            10.0)),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -4848,70 +4151,6 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                           ),
                                         ),
                                       ),
-                                      if (editClassStudentStudentsRecord
-                                              .parentsDetails
-                                              .where((e) =>
-                                                  e.parentRelation != '')
-                                              .toList()
-                                              .length !=
-                                          0)
-                                        Builder(
-                                          builder: (context) {
-                                            final guardiandetails =
-                                                editClassStudentStudentsRecord
-                                                    .parentsDetails
-                                                    .where((e) =>
-                                                        e.parentRelation != '')
-                                                    .toList();
-
-                                            return ListView.builder(
-                                              padding: EdgeInsets.zero,
-                                              primary: false,
-                                              shrinkWrap: true,
-                                              scrollDirection: Axis.vertical,
-                                              itemCount: guardiandetails.length,
-                                              itemBuilder: (context,
-                                                  guardiandetailsIndex) {
-                                                final guardiandetailsItem =
-                                                    guardiandetails[
-                                                        guardiandetailsIndex];
-                                                return wrapWithModel(
-                                                  model: _model
-                                                      .editguardianModels
-                                                      .getModel(
-                                                    guardiandetailsItem
-                                                        .parentsId
-                                                        .toString(),
-                                                    guardiandetailsIndex,
-                                                  ),
-                                                  updateCallback: () =>
-                                                      safeSetState(() {}),
-                                                  child: EditguardianWidget(
-                                                    key: Key(
-                                                      'Keyiz8_${guardiandetailsItem.parentsId.toString()}',
-                                                    ),
-                                                    index: guardiandetailsIndex,
-                                                    studentref:
-                                                        editClassStudentStudentsRecord
-                                                            .reference,
-                                                    parentdetails:
-                                                        ParentsDetailsStruct(
-                                                      parentsName:
-                                                          guardiandetailsItem
-                                                              .parentsName,
-                                                      parentsEmail:
-                                                          guardiandetailsItem
-                                                              .parentsEmail,
-                                                      parentsPhone:
-                                                          guardiandetailsItem
-                                                              .parentsPhone,
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                            );
-                                          },
-                                        ),
                                       SingleChildScrollView(
                                         child: Column(
                                           mainAxisSize: MainAxisSize.max,
@@ -4944,7 +4183,7 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                             12.0),
                                                   ),
                                                   child: Form(
-                                                    key: _model.formKey4,
+                                                    key: _model.formKey3,
                                                     autovalidateMode:
                                                         AutovalidateMode
                                                             .disabled,
@@ -5040,12 +4279,28 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                     .network(
                                                                   valueOrDefault<
                                                                       String>(
-                                                                    FFAppState().guardian !=
-                                                                                ''
-                                                                        ? FFAppState()
-                                                                            .parent1
-                                                                        : FFAppConstants
-                                                                            .addImage,
+                                                                    () {
+                                                                      if (FFAppState().guardian !=
+                                                                              '') {
+                                                                        return FFAppState()
+                                                                            .guardian;
+                                                                      } else if (editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == 'Guardian').toList().firstOrNull?.parentImage !=
+                                                                              null &&
+                                                                          editClassStudentStudentsRecord.parentsDetails.where((e) => e.parentRelation == 'Guardian').toList().firstOrNull?.parentImage !=
+                                                                              '') {
+                                                                        return editClassStudentStudentsRecord
+                                                                            .parentsDetails
+                                                                            .where((e) =>
+                                                                                e.parentRelation ==
+                                                                                'Guardian')
+                                                                            .toList()
+                                                                            .firstOrNull
+                                                                            ?.parentImage;
+                                                                      } else {
+                                                                        return FFAppConstants
+                                                                            .addImage;
+                                                                      }
+                                                                    }(),
                                                                     'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
                                                                   ),
                                                                   fit: BoxFit
@@ -5072,7 +4327,17 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                             child:
                                                                 TextFormField(
                                                               controller: _model
-                                                                  .gnameTextController,
+                                                                      .gnameTextController ??=
+                                                                  TextEditingController(
+                                                                text: editClassStudentStudentsRecord
+                                                                    .parentsDetails
+                                                                    .where((e) =>
+                                                                        e.parentRelation ==
+                                                                        'Guardian')
+                                                                    .toList()
+                                                                    .firstOrNull
+                                                                    ?.parentsName,
+                                                              ),
                                                               focusNode: _model
                                                                   .gnameFocusNode,
                                                               autofocus: false,
@@ -5295,7 +4560,17 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                             child:
                                                                 TextFormField(
                                                               controller: _model
-                                                                  .gnumberTextController,
+                                                                      .gnumberTextController ??=
+                                                                  TextEditingController(
+                                                                text: editClassStudentStudentsRecord
+                                                                    .parentsDetails
+                                                                    .where((e) =>
+                                                                        e.parentRelation ==
+                                                                        'Guardian')
+                                                                    .toList()
+                                                                    .firstOrNull
+                                                                    ?.parentsPhone,
+                                                              ),
                                                               focusNode: _model
                                                                   .gnumberFocusNode,
                                                               autofocus: false,
@@ -5508,7 +4783,17 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                             child:
                                                                 TextFormField(
                                                               controller: _model
-                                                                  .gemailTextController,
+                                                                      .gemailTextController ??=
+                                                                  TextEditingController(
+                                                                text: editClassStudentStudentsRecord
+                                                                    .parentsDetails
+                                                                    .where((e) =>
+                                                                        e.parentRelation ==
+                                                                        'Guardian')
+                                                                    .toList()
+                                                                    .firstOrNull
+                                                                    ?.parentsEmail,
+                                                              ),
                                                               focusNode: _model
                                                                   .gemailFocusNode,
                                                               autofocus: false,
@@ -5720,400 +5005,6 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                            Align(
-                                              alignment: AlignmentDirectional(
-                                                  0.0, 0.0),
-                                              child: Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        0.0, 10.0, 0.0, 10.0),
-                                                child: FFButtonWidget(
-                                                  onPressed: () async {
-                                                    _model.addToNewparentList(
-                                                        ParentsDetailsStruct(
-                                                      parentsId: functions
-                                                          .generateUniqueId(),
-                                                      parentsName: _model
-                                                          .gnameTextController
-                                                          .text,
-                                                      parentImage:
-                                                          FFAppState().guardian,
-                                                      parentsEmail: functions
-                                                              .isValidEmail(_model
-                                                                  .gemailTextController
-                                                                  .text)
-                                                          ? _model
-                                                              .gemailTextController
-                                                              .text
-                                                          : '${_model.gemailTextController.text}@feebe.in',
-                                                      parentsPhone: _model
-                                                          .gnumberTextController
-                                                          .text,
-                                                      parentRelation:
-                                                          'Gaurdian',
-                                                    ));
-                                                    safeSetState(() {});
-                                                  },
-                                                  text: 'Add Another',
-                                                  options: FFButtonOptions(
-                                                    height: 40.0,
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(16.0, 0.0,
-                                                                16.0, 0.0),
-                                                    iconPadding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(0.0, 0.0,
-                                                                0.0, 0.0),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primary,
-                                                    textStyle: FlutterFlowTheme
-                                                            .of(context)
-                                                        .titleSmall
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .nunito(
-                                                            fontWeight:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .titleSmall
-                                                                    .fontWeight,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .titleSmall
-                                                                    .fontStyle,
-                                                          ),
-                                                          color: Colors.white,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                    elevation: 0.0,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8.0),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            Builder(
-                                              builder: (context) {
-                                                final guardians = _model
-                                                    .parentdetails
-                                                    .where((e) =>
-                                                        e.parentRelation != '')
-                                                    .toList();
-
-                                                return ListView.builder(
-                                                  padding: EdgeInsets.zero,
-                                                  shrinkWrap: true,
-                                                  scrollDirection:
-                                                      Axis.vertical,
-                                                  itemCount: guardians.length,
-                                                  itemBuilder: (context,
-                                                      guardiansIndex) {
-                                                    final guardiansItem =
-                                                        guardians[
-                                                            guardiansIndex];
-                                                    return Padding(
-                                                      padding:
-                                                          EdgeInsets.all(10.0),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                            'Guardian ${functions.serialnumber(guardiansIndex).toString()}',
-                                                            textAlign: TextAlign
-                                                                .center,
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .bodyMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .nunito(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  fontSize:
-                                                                      16.0,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .bold,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                          ),
-                                                          Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            children: [
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  'Name : ',
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  guardiansItem
-                                                                      .parentsName,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            children: [
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  'Phone Number : ',
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  guardiansItem
-                                                                      .parentsPhone,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            children: [
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  'Username: ',
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                decoration:
-                                                                    BoxDecoration(),
-                                                                child: Text(
-                                                                  guardiansItem
-                                                                      .parentsEmail,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        fontSize:
-                                                                            16.0,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight:
-                                                                            FontWeight.normal,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ].divide(SizedBox(
-                                                            height: 5.0)),
-                                                      ),
-                                                    );
-                                                  },
-                                                );
-                                              },
                                             ),
                                           ],
                                         ),
@@ -6683,140 +5574,6 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                       if ((_model.everyone ==
                                                               0) ||
                                                           (_model.everyone ==
-                                                              1))
-                                                        Padding(
-                                                          padding:
-                                                              EdgeInsetsDirectional
-                                                                  .fromSTEB(
-                                                                      10.0,
-                                                                      0.0,
-                                                                      10.0,
-                                                                      12.0),
-                                                          child: InkWell(
-                                                            splashColor: Colors
-                                                                .transparent,
-                                                            focusColor: Colors
-                                                                .transparent,
-                                                            hoverColor: Colors
-                                                                .transparent,
-                                                            highlightColor:
-                                                                Colors
-                                                                    .transparent,
-                                                            onTap: () async {
-                                                              if (_model
-                                                                      .everyone ==
-                                                                  1) {
-                                                                _model.everyone =
-                                                                    0;
-                                                                safeSetState(
-                                                                    () {});
-                                                              } else {
-                                                                _model.everyone =
-                                                                    1;
-                                                                safeSetState(
-                                                                    () {});
-                                                              }
-                                                            },
-                                                            child: Material(
-                                                              color: Colors
-                                                                  .transparent,
-                                                              elevation: 5.0,
-                                                              shape:
-                                                                  RoundedRectangleBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            14.0),
-                                                              ),
-                                                              child: Container(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.9,
-                                                                height: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .height *
-                                                                    0.1,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  color: _model
-                                                                              .everyone ==
-                                                                          1
-                                                                      ? FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .lightblue
-                                                                      : FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .secondaryBackground,
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              14.0),
-                                                                  border: Border
-                                                                      .all(
-                                                                    color: Color(
-                                                                        0xFFDDF1F6),
-                                                                  ),
-                                                                ),
-                                                                child: Column(
-                                                                  mainAxisSize:
-                                                                      MainAxisSize
-                                                                          .max,
-                                                                  mainAxisAlignment:
-                                                                      MainAxisAlignment
-                                                                          .spaceEvenly,
-                                                                  children: [
-                                                                    Text(
-                                                                      'Everyone',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.nunito(
-                                                                              fontWeight: FontWeight.bold,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).primary,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.bold,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                    Text(
-                                                                      'Student : ${containerSchoolRecord.studentDataList.where((e) => e.isDraft == false).toList().length.toString()}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.nunito(
-                                                                              fontWeight: FontWeight.w500,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).tertiaryText,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.w500,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      if ((_model.everyone ==
-                                                              0) ||
-                                                          (_model.everyone ==
                                                               2))
                                                         Align(
                                                           alignment:
@@ -6899,10 +5656,43 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                                                 _model.addToClassRef(schoolClassrefItem);
                                                                                 _model.addToClassname(containerSchoolClassRecord.className);
                                                                                 safeSetState(() {});
+
+                                                                                await schoolClassrefItem.update({
+                                                                                  ...mapToFirestore(
+                                                                                    {
+                                                                                      'students_list': FieldValue.arrayUnion([
+                                                                                        widget.studentref
+                                                                                      ]),
+                                                                                      'student_data': FieldValue.arrayUnion([
+                                                                                        getStudentListFirestoreData(
+                                                                                          updateStudentListStruct(
+                                                                                            StudentListStruct(
+                                                                                              studentName: _model.childnameTextController.text,
+                                                                                              studentId: widget.studentref,
+                                                                                              studentImage: '',
+                                                                                            ),
+                                                                                            clearUnsetFields: false,
+                                                                                          ),
+                                                                                          true,
+                                                                                        )
+                                                                                      ]),
+                                                                                    },
+                                                                                  ),
+                                                                                });
                                                                               } else {
                                                                                 _model.removeFromClassRef(schoolClassrefItem);
                                                                                 _model.removeFromClassname(containerSchoolClassRecord.className);
                                                                                 safeSetState(() {});
+
+                                                                                await schoolClassrefItem.update({
+                                                                                  ...mapToFirestore(
+                                                                                    {
+                                                                                      'students_list': FieldValue.arrayRemove([
+                                                                                        widget.studentref
+                                                                                      ]),
+                                                                                    },
+                                                                                  ),
+                                                                                });
                                                                               }
 
                                                                               if (_model.classRef.length != 0) {
@@ -7020,17 +5810,12 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                               children: [
                                 FFButtonWidget(
                                   onPressed: () async {
-                                    if (_model.formKey2.currentState == null ||
-                                        !_model.formKey2.currentState!
-                                            .validate()) {
-                                      return;
-                                    }
-                                    if (_model.genderValue == null) {
+                                    if (FFAppState().selectedDate == null) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            'Please select the gender',
+                                            'Please enter the DOB',
                                             style: TextStyle(
                                               color:
                                                   FlutterFlowTheme.of(context)
@@ -7044,17 +5829,69 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                                   .secondary,
                                         ),
                                       );
-                                      return;
+                                    } else {
+                                      if (functions.isValidDOB(
+                                              FFAppState().selectedDate!) ==
+                                          'Valid') {
+                                        if (_model.formKey2.currentState ==
+                                                null ||
+                                            !_model.formKey2.currentState!
+                                                .validate()) {
+                                          return;
+                                        }
+                                        if (_model.genderValue == null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Please select the gender',
+                                                style: TextStyle(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primaryText,
+                                                ),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                              backgroundColor:
+                                                  FlutterFlowTheme.of(context)
+                                                      .secondary,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        await actions.hideKeyboard(
+                                          context,
+                                        );
+                                        _model.pageno = 1;
+                                        safeSetState(() {});
+                                        await _model.pageViewController
+                                            ?.nextPage(
+                                          duration: Duration(milliseconds: 300),
+                                          curve: Curves.ease,
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              functions.isValidDOB(
+                                                  FFAppState().selectedDate!),
+                                              style: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primaryText,
+                                              ),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                            backgroundColor:
+                                                FlutterFlowTheme.of(context)
+                                                    .secondary,
+                                          ),
+                                        );
+                                      }
                                     }
-                                    await actions.hideKeyboard(
-                                      context,
-                                    );
-                                    _model.pageno = 1;
-                                    safeSetState(() {});
-                                    await _model.pageViewController?.nextPage(
-                                      duration: Duration(milliseconds: 300),
-                                      curve: Curves.ease,
-                                    );
                                   },
                                   text: 'Next ',
                                   options: FFButtonOptions(
@@ -7194,7 +6031,110 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                     await actions.hideKeyboard(
                                       context,
                                     );
+                                    while (FFAppState().loopmin <
+                                        editClassStudentStudentsRecord
+                                            .parentsDetails
+                                            .where((e) =>
+                                                e.parentRelation != 'Guardian')
+                                            .toList()
+                                            .length) {
+                                      _model.updateParentdetailsAtIndex(
+                                        FFAppState().loopmin,
+                                        (e) => e
+                                          ..parentsName = _model
+                                              .parentscomponentModels
+                                              .getValueAtIndex(
+                                            FFAppState().loopmin,
+                                            (m) =>
+                                                m.parentnameTextController.text,
+                                          )
+                                          ..parentsPhone = _model
+                                              .parentscomponentModels
+                                              .getValueAtIndex(
+                                            FFAppState().loopmin,
+                                            (m) => m.numberfatherTextController
+                                                .text,
+                                          )
+                                          ..parentsEmail = functions
+                                                  .isValidEmail(_model
+                                                      .parentscomponentModels
+                                                      .getValueAtIndex(
+                                            FFAppState().loopmin,
+                                            (m) => m
+                                                .emailfatherTextController.text,
+                                          )!)
+                                              ? _model.parentscomponentModels
+                                                  .getValueAtIndex(
+                                                  FFAppState().loopmin,
+                                                  (m) => m
+                                                      .emailfatherTextController
+                                                      .text,
+                                                )
+                                              : '${_model.parentscomponentModels.getValueAtIndex(
+                                                  FFAppState().loopmin,
+                                                  (m) => m
+                                                      .emailfatherTextController
+                                                      .text,
+                                                )}@feebe.in'
+                                          ..parentImage = FFAppState()
+                                                      .loopmin ==
+                                                  0
+                                              ? (FFAppState().parent1 != ''
+                                                  ? FFAppState().parent1
+                                                  : editClassStudentStudentsRecord
+                                                      .parentsDetails
+                                                      .where((e) =>
+                                                          e.parentRelation !=
+                                                          'Guardian')
+                                                      .toList()
+                                                      .elementAtOrNull(
+                                                          FFAppState().loopmin)
+                                                      ?.parentImage)
+                                              : (FFAppState().parent2 != ''
+                                                  ? FFAppState().parent2
+                                                  : editClassStudentStudentsRecord
+                                                      .parentsDetails
+                                                      .where((e) =>
+                                                          e.parentRelation !=
+                                                          'Guardian')
+                                                      .toList()
+                                                      .elementAtOrNull(
+                                                          FFAppState().loopmin)
+                                                      ?.parentImage)
+                                          ..document = FFAppState().loopmin == 0
+                                              ? (FFAppState().fileurl1 !=
+                                                          ''
+                                                  ? FFAppState().fileurl1
+                                                  : editClassStudentStudentsRecord
+                                                      .parentsDetails
+                                                      .where((e) =>
+                                                          e.parentRelation !=
+                                                          'Guardian')
+                                                      .toList()
+                                                      .elementAtOrNull(
+                                                          FFAppState().loopmin)
+                                                      ?.document)
+                                              : (FFAppState().fileurl2 !=
+                                                          ''
+                                                  ? FFAppState().fileurl2
+                                                  : editClassStudentStudentsRecord
+                                                      .parentsDetails
+                                                      .where((e) =>
+                                                          e.parentRelation !=
+                                                          'Guardian')
+                                                      .toList()
+                                                      .elementAtOrNull(
+                                                          FFAppState().loopmin)
+                                                      ?.document),
+                                      );
+                                      safeSetState(() {});
+                                      FFAppState().loopmin =
+                                          FFAppState().loopmin + 1;
+                                      safeSetState(() {});
+                                    }
                                     _model.pageno = 2;
+                                    safeSetState(() {});
+                                    FFAppState().loopmin = 0;
                                     safeSetState(() {});
                                     await _model.pageViewController?.nextPage(
                                       duration: Duration(milliseconds: 300),
@@ -7339,6 +6279,73 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                     await actions.hideKeyboard(
                                       context,
                                     );
+                                    if ((_model.gnameTextController.text !=
+                                                '') &&
+                                        (_model.gnumberTextController.text !=
+                                                '') &&
+                                        (_model.gemailTextController.text !=
+                                                '')) {
+                                      if (editClassStudentStudentsRecord
+                                          .parentsDetails
+                                          .contains(_model.parentdetails
+                                              .where((e) =>
+                                                  e.parentRelation ==
+                                                  'Guardian')
+                                              .toList()
+                                              .firstOrNull)) {
+                                        _model.updateParentdetailsAtIndex(
+                                          editClassStudentStudentsRecord
+                                              .parentsDetails
+                                              .where((e) =>
+                                                  e.parentRelation ==
+                                                  'Guardian')
+                                              .toList()
+                                              .firstOrNull!
+                                              .parentsId,
+                                          (e) => e
+                                            ..parentsName =
+                                                _model.gnameTextController.text
+                                            ..parentsEmail = functions
+                                                    .isValidEmail(_model
+                                                        .gemailTextController
+                                                        .text)
+                                                ? _model
+                                                    .gemailTextController.text
+                                                : '${_model.gemailTextController.text}@feebe.in'
+                                            ..parentsPhone = _model
+                                                .gnumberTextController.text
+                                            ..parentImage = FFAppState().guardian != ''
+                                                ? FFAppState().guardian
+                                                : editClassStudentStudentsRecord
+                                                    .parentsDetails
+                                                    .where((e) =>
+                                                        e.parentRelation ==
+                                                        'Guardian')
+                                                    .toList()
+                                                    .firstOrNull
+                                                    ?.parentImage,
+                                        );
+                                        safeSetState(() {});
+                                      } else {
+                                        _model.addToParentdetails(
+                                            ParentsDetailsStruct(
+                                          parentsId:
+                                              functions.generateUniqueId(),
+                                          parentsName:
+                                              _model.gnameTextController.text,
+                                          parentImage: FFAppState().guardian,
+                                          parentsEmail: functions.isValidEmail(
+                                                  _model.gemailTextController
+                                                      .text)
+                                              ? _model.gemailTextController.text
+                                              : '${_model.gemailTextController.text}@feebe.in',
+                                          parentsPhone:
+                                              _model.gnumberTextController.text,
+                                          parentRelation: 'Guardian',
+                                        ));
+                                        safeSetState(() {});
+                                      }
+                                    }
                                     _model.pageno = 3;
                                     _model.everyone = 0;
                                     safeSetState(() {});
@@ -7483,414 +6490,450 @@ class _EditClassStudentWidgetState extends State<EditClassStudentWidget> {
                                 ),
                                 FFButtonWidget(
                                   onPressed: () async {
-                                    _model.addToParentdetails(
-                                        ParentsDetailsStruct(
-                                      parentsId: functions.generateUniqueId(),
-                                      parentsName:
-                                          _model.parentnameTextController.text,
-                                      parentImage: FFAppState().parent1,
-                                      parentsEmail: functions.isValidEmail(
-                                              _model.emailfatherTextController
+                                    if (editClassStudentStudentsRecord
+                                            .parentsDetails
+                                            .where((e) =>
+                                                e.parentRelation != 'Guardian')
+                                            .toList()
+                                            .length ==
+                                        1) {
+                                      _model.parentapi12 =
+                                          await CreateAccountCall.call(
+                                        email: functions.isValidEmail(_model
+                                                .secondparentemailTextController
+                                                .text)
+                                            ? _model
+                                                .secondparentemailTextController
+                                                .text
+                                            : '${_model.secondparentemailTextController.text}@feebe.in',
+                                        displayName: _model
+                                            .secondparentnameTextController
+                                            .text,
+                                        userRole: 4,
+                                        phoneNumber: _model
+                                            .secondparentnumberTextController
+                                            .text,
+                                        password: _model
+                                            .secondparentnumberTextController
+                                            .text,
+                                      );
+
+                                      if ((_model.parentapi12?.succeeded ??
+                                          true)) {
+                                        _model.parentuserref =
+                                            await actions.stringToUser(
+                                          CreateAccountCall.userref(
+                                            (_model.parentapi12?.jsonBody ??
+                                                ''),
+                                          )!,
+                                        );
+
+                                        await _model.parentuserref!
+                                            .update(createUsersRecordData(
+                                          document: FFAppState().fileurl2,
+                                          photoUrl: FFAppState().parent2,
+                                        ));
+                                        _model.addToParentsRef(
+                                            _model.parentuserref!);
+                                        safeSetState(() {});
+                                        _model.parent1email =
+                                            await SendMailCall.call(
+                                          toEmail: functions.isValidEmail(_model
+                                                  .secondparentemailTextController
                                                   .text)
-                                          ? _model
-                                              .emailfatherTextController.text
-                                          : '${_model.emailfatherTextController.text}@feebe.in',
-                                      parentsPhone: _model
-                                          .numberfatherTextController.text,
-                                      document: FFAppState().fileurl1,
-                                    ));
-                                    safeSetState(() {});
-                                    if ((_model.parent2TextController
-                                                    .text !=
+                                              ? _model
+                                                  .secondparentemailTextController
+                                                  .text
+                                              : '${_model.secondparentemailTextController.text}@feebe.in',
+                                          userName: _model
+                                              .secondparentnameTextController
+                                              .text,
+                                          password: _model
+                                              .secondparentnumberTextController
+                                              .text,
+                                          message:
+                                              'Welcome! You have successfully been onboarded to Feebe by ${editClassStudentStudentsRecord.schoolName} Feebe is designed to keep you informed, connected, and reassured every step of the way. ',
+                                        );
+
+                                        _model.sms = await SendsmsCall.call(
+                                          toPhoneNumber:
+                                              functions.newCustomFunction(_model
+                                                  .secondparentnumberTextController
+                                                  .text),
+                                          userName: _model
+                                              .secondparentemailTextController
+                                              .text,
+                                          userPassword: _model
+                                              .secondparentnumberTextController
+                                              .text,
+                                        );
+
+                                        _model.addToParentdetails(
+                                            ParentsDetailsStruct(
+                                          parentsId:
+                                              functions.generateUniqueId(),
+                                          parentsName: _model
+                                              .secondparentnameTextController
+                                              .text,
+                                          parentImage: FFAppState().parent2,
+                                          parentsPhone: _model
+                                              .secondparentnumberTextController
+                                              .text,
+                                          parentsEmail: functions.isValidEmail(
+                                                  _model
+                                                      .secondparentemailTextController
+                                                      .text)
+                                              ? _model
+                                                  .secondparentemailTextController
+                                                  .text
+                                              : '${_model.secondparentemailTextController.text}@feebe.in',
+                                          document: FFAppState().fileurl2,
+                                          userRef: _model.parentuserref,
+                                        ));
+                                        safeSetState(() {});
+                                      }
+                                    }
+                                    if (!editClassStudentStudentsRecord
+                                        .parentsDetails
+                                        .contains(_model.parentdetails
+                                            .where((e) =>
+                                                e.parentRelation == 'Guardian')
+                                            .toList()
+                                            .firstOrNull)) {
+                                      _model.guardianapi12 =
+                                          await CreateAccountCall.call(
+                                        email: functions.isValidEmail(_model
+                                                .gemailTextController.text)
+                                            ? _model.gemailTextController.text
+                                            : '${_model.gemailTextController.text}@feebe.in',
+                                        displayName:
+                                            _model.gnameTextController.text,
+                                        userRole: 4,
+                                        phoneNumber:
+                                            _model.gnumberTextController.text,
+                                        password:
+                                            _model.gnumberTextController.text,
+                                      );
+
+                                      if ((_model.guardianapi12?.succeeded ??
+                                          true)) {
+                                        _model.guardianserref =
+                                            await actions.stringToUser(
+                                          CreateAccountCall.userref(
+                                            (_model.guardianapi12?.jsonBody ??
+                                                ''),
+                                          )!,
+                                        );
+
+                                        await _model.guardianserref!
+                                            .update(createUsersRecordData(
+                                          photoUrl: FFAppState().guardian,
+                                        ));
+                                        _model.addToParentsRef(
+                                            _model.guardianserref!);
+                                        safeSetState(() {});
+                                        _model.guardianemail =
+                                            await SendMailCall.call(
+                                          toEmail: functions.isValidEmail(_model
+                                                  .gemailTextController.text)
+                                              ? _model.gemailTextController.text
+                                              : '${_model.gemailTextController.text}@feebe.in',
+                                          userName:
+                                              _model.gnameTextController.text,
+                                          password:
+                                              _model.gnumberTextController.text,
+                                          message:
+                                              'Welcome! You have successfully been onboarded to Feebe by ${editClassStudentStudentsRecord.schoolName} Feebe is designed to keep you informed, connected, and reassured every step of the way. ',
+                                        );
+
+                                        _model.guardiansms =
+                                            await SendsmsCall.call(
+                                          toPhoneNumber:
+                                              functions.newCustomFunction(_model
+                                                  .gnumberTextController.text),
+                                          userName:
+                                              _model.gemailTextController.text,
+                                          userPassword:
+                                              _model.gnumberTextController.text,
+                                        );
+                                      }
+                                    }
+                                    _model.princui =
+                                        await SchoolRecord.getDocumentOnce(
+                                            widget.schoolref!);
+                                    if ((editClassStudentStudentsRecord
+                                                    .allergiesOthers ==
                                                 '') &&
-                                        (_model.numbermotherTextController
-                                                    .text !=
-                                                '') &&
-                                        (_model.emailmotherTextController
+                                        (_model.allergiesTextController
                                                     .text !=
                                                 '')) {
-                                      _model.addToParentdetails(
-                                          ParentsDetailsStruct(
-                                        parentsId: functions.generateUniqueId(),
-                                        parentsName:
-                                            _model.parent2TextController.text,
-                                        parentImage: FFAppState().parent2,
-                                        parentsEmail: functions.isValidEmail(
-                                                _model.emailmotherTextController
-                                                    .text)
-                                            ? _model
-                                                .emailmotherTextController.text
-                                            : '${_model.emailmotherTextController.text}@feebe.in',
-                                        parentsPhone: _model
-                                            .numbermotherTextController.text,
-                                        document: FFAppState().fileurl2,
-                                      ));
-                                      safeSetState(() {});
-                                    }
-                                    while (FFAppState().loopminparent <
-                                        _model.newparentList.length) {
-                                      _model.addToParentdetails(
-                                          _model.newparentList.elementAtOrNull(
-                                              FFAppState().loopminparent)!);
-                                      safeSetState(() {});
-                                      FFAppState().loopminparent =
-                                          FFAppState().loopminparent + 1;
-                                      safeSetState(() {});
-                                    }
-                                    FFAppState().loopminparent = 0;
-                                    safeSetState(() {});
-                                    _model.parentdetails = functions
-                                        .removeExactDuplicates(
-                                            _model.parentdetails.toList())!
-                                        .toList()
-                                        .cast<ParentsDetailsStruct>();
-                                    safeSetState(() {});
-                                    await Future.wait([
-                                      Future(() async {
-                                        if (_model.formKey2.currentState ==
-                                                null ||
-                                            !_model.formKey2.currentState!
-                                                .validate()) {
-                                          return;
-                                        }
-                                        if (_model.genderValue == null) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Please select the gender',
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
+                                      triggerPushNotification(
+                                        notificationTitle:
+                                            '${_model.childnameTextController.text}\'s allergies update',
+                                        notificationText:
+                                            _model.allergiesTextController.text,
+                                        userRefs: _model.princui!.listOfAdmin
+                                            .toList(),
+                                        initialPageName: 'Dashboard',
+                                        parameterData: {
+                                          'fromlogin': false,
+                                        },
+                                      );
+                                      unawaited(
+                                        () async {
+                                          await NotificationsRecord.collection
+                                              .doc()
+                                              .set({
+                                            ...createNotificationsRecordData(
+                                              content:
+                                                  '${_model.childnameTextController.text} allergies update',
+                                              isread: false,
+                                              notification:
+                                                  updateNotificationStruct(
+                                                NotificationStruct(
+                                                  notificationTitle:
+                                                      '${_model.childnameTextController.text}\'s allergies update',
+                                                  descriptions: _model
+                                                      .allergiesTextController
+                                                      .text,
+                                                  timeStamp:
+                                                      getCurrentTimestamp,
+                                                  isRead: true,
                                                 ),
+                                                clearUnsetFields: false,
+                                                create: true,
                                               ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
+                                              createDate: getCurrentTimestamp,
+                                              descri: _model
+                                                  .allergiesTextController.text,
+                                              addedby: currentUserReference,
+                                              heading: 'Student allergy',
                                             ),
-                                          );
-                                          return;
-                                        }
+                                            ...mapToFirestore(
+                                              {
+                                                'userref':
+                                                    _model.princui?.listOfAdmin,
+                                                'schoolref': [
+                                                  widget.schoolref
+                                                ],
+                                              },
+                                            ),
+                                          });
+                                        }(),
+                                      );
 
-                                        await editClassStudentStudentsRecord
-                                            .reference
-                                            .update({
-                                          ...createStudentsRecordData(
-                                            studentName: _model
-                                                .childnameTextController.text,
-                                            studentGender:
-                                                editClassStudentStudentsRecord
-                                                    .studentGender,
-                                            studentAddress: _model
-                                                .addressTextController.text,
-                                            dateOfBirth: FFAppState()
-                                                        .selectedDate !=
-                                                    null
+                                      await NotificationsRecord.collection
+                                          .doc()
+                                          .set({
+                                        ...createNotificationsRecordData(
+                                          content:
+                                              '${_model.childnameTextController.text} allergies update',
+                                          isread: false,
+                                          notification:
+                                              updateNotificationStruct(
+                                            NotificationStruct(
+                                              notificationTitle:
+                                                  '${_model.childnameTextController.text}\'s allergies update',
+                                              descriptions: _model
+                                                  .allergiesTextController.text,
+                                              timeStamp: getCurrentTimestamp,
+                                              isRead: true,
+                                            ),
+                                            clearUnsetFields: false,
+                                            create: true,
+                                          ),
+                                          createDate: getCurrentTimestamp,
+                                          descri: _model
+                                              .allergiesTextController.text,
+                                          addedby: currentUserReference,
+                                          heading: 'Student allergy',
+                                        ),
+                                        ...mapToFirestore(
+                                          {
+                                            'userref': _model
+                                                .princui?.listOfteachersuser,
+                                            'schoolref': [widget.schoolref],
+                                          },
+                                        ),
+                                      });
+                                    }
+
+                                    await widget.studentref!.update({
+                                      ...createStudentsRecordData(
+                                        studentName:
+                                            _model.childnameTextController.text,
+                                        studentGender: _model.genderValue,
+                                        studentAddress:
+                                            _model.addressTextController.text,
+                                        dateOfBirth:
+                                            FFAppState().selectedDate != null
                                                 ? FFAppState().selectedDate
                                                 : editClassStudentStudentsRecord
                                                     .dateOfBirth,
-                                            bloodGroup: _model.bloodtypeValue,
-                                            allergiesOthers: _model
-                                                .allergiesTextController.text,
-                                            document: FFAppState().fileUrl != ''
+                                        bloodGroup: _model.bloodtypeValue,
+                                        allergiesOthers:
+                                            _model.allergiesTextController.text,
+                                        studentImage: valueOrDefault<String>(
+                                          FFAppState().studentimage !=
+                                                      ''
+                                              ? FFAppState().studentimage
+                                              : editClassStudentStudentsRecord
+                                                  .studentImage,
+                                          'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                        ),
+                                        document:
+                                            FFAppState().fileUrl != ''
                                                 ? FFAppState().fileUrl
                                                 : editClassStudentStudentsRecord
                                                     .document,
-                                            studentImage: FFAppState()
-                                                        .profileimagechanged ==
-                                                    true
-                                                ? FFAppState().imageurl
-                                                : editClassStudentStudentsRecord
-                                                    .studentImage,
-                                            schoolName: '',
+                                      ),
+                                      ...mapToFirestore(
+                                        {
+                                          'parents_details':
+                                              getParentsDetailsListFirestoreData(
+                                            _model.parentdetails,
                                           ),
-                                          ...mapToFirestore(
-                                            {
-                                              'classref': _model.classRef,
-                                              'class_name': _model.classname,
-                                            },
-                                          ),
-                                        });
-                                        _model.school =
-                                            await SchoolRecord.getDocumentOnce(
-                                                widget.schoolref!);
+                                          'classref': _model.classRef,
+                                          'Parents_list': _model.parentsRef,
+                                        },
+                                      ),
+                                    });
 
-                                        await widget.schoolref!.update({
-                                          ...mapToFirestore(
-                                            {
-                                              'student_data_list':
-                                                  getStudentListListFirestoreData(
-                                                functions.updateStudentData(
-                                                    _model
-                                                        .school!.studentDataList
-                                                        .toList(),
-                                                    widget.studentref!,
-                                                    _model
-                                                        .childnameTextController
-                                                        .text,
-                                                    FFAppState()
-                                                            .profileimagechanged
-                                                        ? FFAppState().imageurl
-                                                        : editClassStudentStudentsRecord
-                                                            .studentImage),
-                                              ),
-                                            },
+                                    await NotificationsRecord.collection
+                                        .doc()
+                                        .set({
+                                      ...createNotificationsRecordData(
+                                        content:
+                                            'A student\'s profile has been updated',
+                                        isread: false,
+                                        notification: updateNotificationStruct(
+                                          NotificationStruct(
+                                            notificationTitle:
+                                                'Student profile has been edited',
+                                            descriptions:
+                                                '${_model.childnameTextController.text}\'s profile has been edited',
+                                            timeStamp: getCurrentTimestamp,
+                                            isRead: true,
                                           ),
-                                        });
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'A student\'s profile has been updated',
-                                              style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondary,
-                                              ),
-                                            ),
-                                            duration:
-                                                Duration(milliseconds: 2849),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .primaryText,
-                                          ),
-                                        );
-                                        FFAppState().profileimagechanged =
-                                            false;
-                                        FFAppState().imageurl = '';
-                                        safeSetState(() {});
-                                      }),
-                                      Future(() async {
-                                        FFAppState().loopmin = 0;
-                                        safeSetState(() {});
+                                          clearUnsetFields: false,
+                                          create: true,
+                                        ),
+                                        createDate: getCurrentTimestamp,
+                                        descri:
+                                            '${_model.childnameTextController.text}\'s profile in  has been Updated',
+                                        addedby: currentUserReference,
+                                        heading: 'Student Profile Updated',
+                                      ),
+                                      ...mapToFirestore(
+                                        {
+                                          'userref':
+                                              editClassStudentStudentsRecord
+                                                  .parentsList,
+                                          'schoolref': [widget.schoolref],
+                                        },
+                                      ),
+                                    });
+                                    triggerPushNotification(
+                                      notificationTitle: 'Profile Updated',
+                                      notificationText:
+                                          '${_model.childnameTextController.text}\'s profile has been edited',
+                                      userRefs: editClassStudentStudentsRecord
+                                          .parentsList
+                                          .toList(),
+                                      initialPageName: 'Dashboard',
+                                      parameterData: {
+                                        'fromlogin': false,
+                                      },
+                                    );
 
-                                        await editClassStudentStudentsRecord
-                                            .reference
-                                            .update({
-                                          ...mapToFirestore(
-                                            {
-                                              'parents_details':
-                                                  getParentsDetailsListFirestoreData(
-                                                _model.parentdetails,
-                                              ),
-                                            },
+                                    await NotificationsRecord.collection
+                                        .doc()
+                                        .set({
+                                      ...createNotificationsRecordData(
+                                        content:
+                                            'A student\'s profile has been updated',
+                                        isread: false,
+                                        notification: updateNotificationStruct(
+                                          NotificationStruct(
+                                            notificationTitle:
+                                                'Profile Updated',
+                                            descriptions:
+                                                '${_model.childnameTextController.text}\'s profile has been edited',
+                                            timeStamp: getCurrentTimestamp,
+                                            isRead: true,
                                           ),
-                                        });
-                                        while (FFAppState().loopmin <
-                                            editClassStudentStudentsRecord
-                                                .parentsDetails.length) {
-                                          await editClassStudentStudentsRecord
-                                              .reference
-                                              .update({
-                                            ...mapToFirestore(
-                                              {
-                                                'parents_details':
-                                                    getParentsDetailsListFirestoreData(
-                                                  functions.updateParentDetailsCopy(
-                                                      editClassStudentStudentsRecord
-                                                          .parentsDetails
-                                                          .elementAtOrNull(
-                                                              FFAppState()
-                                                                  .loopmin)!
-                                                          .userRef!,
-                                                      _model.parentdetails
-                                                          .elementAtOrNull(
-                                                              FFAppState()
-                                                                  .loopmin)!
-                                                          .parentsName,
-                                                      _model.parentdetails
-                                                          .elementAtOrNull(
-                                                              FFAppState()
-                                                                  .loopmin)!
-                                                          .parentsPhone,
-                                                      _model.parentdetails
-                                                          .elementAtOrNull(
-                                                              FFAppState()
-                                                                  .loopmin)!
-                                                          .parentsEmail,
-                                                      editClassStudentStudentsRecord
-                                                          .parentsDetails
-                                                          .toList()),
-                                                ),
-                                              },
-                                            ),
-                                          });
-                                          _model.parent1 =
-                                              await UsersRecord.getDocumentOnce(
-                                                  editClassStudentStudentsRecord
-                                                      .parentsDetails
-                                                      .elementAtOrNull(
-                                                          FFAppState().loopmin)!
-                                                      .userRef!);
+                                          clearUnsetFields: false,
+                                          create: true,
+                                        ),
+                                        createDate: getCurrentTimestamp,
+                                        descri:
+                                            '${_model.childnameTextController.text}\'s profile in  has been Updated',
+                                        addedby: currentUserReference,
+                                        heading: 'Student Profile Updated',
+                                      ),
+                                      ...mapToFirestore(
+                                        {
+                                          'userref': _model
+                                              .princui?.listOfteachersuser,
+                                          'schoolref': [widget.schoolref],
+                                        },
+                                      ),
+                                    });
+                                    triggerPushNotification(
+                                      notificationTitle: 'Profile Updated',
+                                      notificationText:
+                                          '${_model.childnameTextController.text}\'s profile has been edited',
+                                      userRefs:
+                                          _model.princui!.listOfAdmin.toList(),
+                                      initialPageName: 'Dashboard',
+                                      parameterData: {
+                                        'fromlogin': false,
+                                      },
+                                    );
 
-                                          await _model.parent1!.reference
-                                              .update(createUsersRecordData(
-                                            displayName: _model.parentdetails
-                                                .elementAtOrNull(
-                                                    FFAppState().loopmin)
-                                                ?.parentsName,
-                                            phoneNumber: _model.parentdetails
-                                                .elementAtOrNull(
-                                                    FFAppState().loopmin)
-                                                ?.parentsPhone,
-                                          ));
-                                          FFAppState().loopmin =
-                                              FFAppState().loopmin + 1;
-                                          safeSetState(() {});
-                                        }
-                                        FFAppState().loopmin = 0;
-                                        safeSetState(() {});
-                                      }),
-                                      Future(() async {
-                                        FFAppState().loopminparent = 0;
-                                        safeSetState(() {});
-                                        while (FFAppState().loopminparent <
-                                            editClassStudentStudentsRecord
-                                                .classref.length) {
-                                          _model.classes = await SchoolClassRecord
-                                              .getDocumentOnce(
-                                                  editClassStudentStudentsRecord
-                                                      .classref
-                                                      .elementAtOrNull(
-                                                          FFAppState()
-                                                              .loopminparent)!);
-
-                                          await editClassStudentStudentsRecord
-                                              .classref
-                                              .elementAtOrNull(
-                                                  FFAppState().loopminparent)!
-                                              .update({
-                                            ...mapToFirestore(
-                                              {
-                                                'student_data':
-                                                    getStudentListListFirestoreData(
-                                                  functions.updateStudentData(
-                                                      _model
-                                                          .classes!.studentData
-                                                          .toList(),
-                                                      widget.studentref!,
-                                                      _model
-                                                          .childnameTextController
-                                                          .text,
-                                                      valueOrDefault<String>(
-                                                        FFAppState()
-                                                                        .studentimage !=
-                                                                    ''
-                                                            ? FFAppState()
-                                                                .studentimage
-                                                            : editClassStudentStudentsRecord
-                                                                .studentImage,
-                                                        'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/yrpctln0zmxe/Frame_752_(1).png',
-                                                      )),
-                                                ),
-                                              },
-                                            ),
-                                          });
-                                          FFAppState().loopminparent =
-                                              FFAppState().loopminparent + 1;
-                                          safeSetState(() {});
-                                        }
-
-                                        await NotificationsRecord.collection
-                                            .doc()
-                                            .set({
-                                          ...createNotificationsRecordData(
-                                            content:
-                                                'A student\'s profile has been updated',
-                                            isread: false,
-                                            notification:
-                                                updateNotificationStruct(
-                                              NotificationStruct(
-                                                notificationTitle:
-                                                    ' student profile has been edited',
-                                                descriptions:
-                                                    '${_model.childnameTextController.text}\'s profile in class ${_model.classes?.className} has been edited',
-                                                timeStamp: getCurrentTimestamp,
-                                                isRead: true,
-                                              ),
-                                              clearUnsetFields: false,
-                                              create: true,
-                                            ),
-                                            createDate: getCurrentTimestamp,
-                                            descri:
-                                                '${_model.childnameTextController.text}\'s profile in class ${_model.classes?.className} has been Updated',
-                                            addedby: currentUserReference,
-                                            heading: 'Student Profile Updated',
+                                    await NotificationsRecord.collection
+                                        .doc()
+                                        .set({
+                                      ...createNotificationsRecordData(
+                                        content:
+                                            'A student\'s profile has been updated',
+                                        isread: false,
+                                        notification: updateNotificationStruct(
+                                          NotificationStruct(
+                                            notificationTitle:
+                                                'Student profile has been edited',
+                                            descriptions:
+                                                '${_model.childnameTextController.text}\'s profile has been edited',
+                                            timeStamp: getCurrentTimestamp,
+                                            isRead: true,
                                           ),
-                                          ...mapToFirestore(
-                                            {
-                                              'userref': _model
-                                                  .classes?.listOfteachersUser,
-                                              'schoolref': [widget.schoolref],
-                                            },
-                                          ),
-                                        });
-                                        FFAppState().loopminparent = 0;
-                                        safeSetState(() {});
-                                        FFAppState().imageurl = '';
-                                        FFAppState().profileimagechanged =
-                                            false;
-                                        safeSetState(() {});
-                                        _model.princui =
-                                            await SchoolRecord.getDocumentOnce(
-                                                widget.schoolref!);
-                                        if (_model.allergiesTextController
-                                                    .text !=
-                                                '') {
-                                          unawaited(
-                                            () async {
-                                              await NotificationsRecord
-                                                  .collection
-                                                  .doc()
-                                                  .set({
-                                                ...createNotificationsRecordData(
-                                                  content:
-                                                      '${_model.childnameTextController.text} allergies update',
-                                                  isread: false,
-                                                  notification:
-                                                      updateNotificationStruct(
-                                                    NotificationStruct(
-                                                      notificationTitle:
-                                                          '${_model.addressTextController.text}\'s allergies update',
-                                                      descriptions: _model
-                                                          .allergiesTextController
-                                                          .text,
-                                                      timeStamp:
-                                                          getCurrentTimestamp,
-                                                      isRead: true,
-                                                    ),
-                                                    clearUnsetFields: false,
-                                                    create: true,
-                                                  ),
-                                                  createDate:
-                                                      getCurrentTimestamp,
-                                                  descri: _model
-                                                      .allergiesTextController
-                                                      .text,
-                                                  addedby: currentUserReference,
-                                                  heading: 'Student allergy',
-                                                ),
-                                                ...mapToFirestore(
-                                                  {
-                                                    'userref': _model
-                                                        .princui?.listOfAdmin,
-                                                    'schoolref': [
-                                                      widget.schoolref
-                                                    ],
-                                                  },
-                                                ),
-                                              });
-                                            }(),
-                                          );
-                                        }
-                                      }),
-                                    ]);
+                                          clearUnsetFields: false,
+                                          create: true,
+                                        ),
+                                        createDate: getCurrentTimestamp,
+                                        descri:
+                                            '${_model.childnameTextController.text}\'s profile in  has been Updated',
+                                        addedby: currentUserReference,
+                                        heading: 'Student Profile Updated',
+                                      ),
+                                      ...mapToFirestore(
+                                        {
+                                          'userref':
+                                              _model.princui?.listOfAdmin,
+                                          'schoolref': [widget.schoolref],
+                                        },
+                                      ),
+                                    });
                                     FFAppState().profileimagechanged = false;
                                     FFAppState().imageurl = '';
                                     FFAppState().selectedDate = null;
+                                    FFAppState().parent1 = '';
+                                    FFAppState().parent2 = '';
+                                    FFAppState().guardian = '';
+                                    FFAppState().fileUrl = '';
+                                    FFAppState().fileurl1 = '';
+                                    FFAppState().fileurl2 = '';
+                                    FFAppState().studentimage = '';
                                     safeSetState(() {});
                                     if (Navigator.of(context).canPop()) {
                                       context.pop();

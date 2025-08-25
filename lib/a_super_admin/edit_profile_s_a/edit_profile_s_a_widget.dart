@@ -1,6 +1,7 @@
 import '/admin_dashboard/editphoto/editphoto_widget.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
 import '/components/logout_widget.dart';
 import '/confirmationpages/profilephotoupdatedsuccessfully/profilephotoupdatedsuccessfully_widget.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
@@ -1169,6 +1170,52 @@ class _EditProfileSAWidgetState extends State<EditProfileSAWidget> {
                                         safeSetState(() {});
                                       }),
                                     ]);
+                                    triggerPushNotification(
+                                      notificationTitle: 'Profile Update',
+                                      notificationText:
+                                          '${currentUserDisplayName}\'s Profile updated',
+                                      userRefs: _model.schoolref!.listOfAdmin
+                                          .toList(),
+                                      initialPageName: 'Dashboard',
+                                      parameterData: {
+                                        'fromlogin': false,
+                                      },
+                                    );
+
+                                    await NotificationsRecord.collection
+                                        .doc()
+                                        .set({
+                                      ...createNotificationsRecordData(
+                                        content: 'Profile Updated',
+                                        isread: false,
+                                        notification: updateNotificationStruct(
+                                          NotificationStruct(
+                                            notificationTitle:
+                                                'Teacher\'s Profile has been edited',
+                                            descriptions:
+                                                '${currentUserDisplayName}\'s profile has been edited',
+                                            timeStamp: getCurrentTimestamp,
+                                            isRead: true,
+                                          ),
+                                          clearUnsetFields: false,
+                                          create: true,
+                                        ),
+                                        createDate: getCurrentTimestamp,
+                                        descri:
+                                            '${currentUserDisplayName}\'s profile in  has been Updated',
+                                        addedby: currentUserReference,
+                                        heading: ' Profile Updated',
+                                      ),
+                                      ...mapToFirestore(
+                                        {
+                                          'userref':
+                                              _model.schoolref?.listOfAdmin,
+                                          'schoolref': [
+                                            _model.schoolref?.reference
+                                          ],
+                                        },
+                                      ),
+                                    });
                                   }
 
                                   await showDialog(

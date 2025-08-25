@@ -190,6 +190,10 @@ class _EditProfileProfileWidgetState extends State<EditProfileProfileWidget> {
                         widget.adddress,
                         ParamType.String,
                       ),
+                      'schoolref': serializeParam(
+                        _model.student?.schoolref,
+                        ParamType.DocumentReference,
+                      ),
                     }.withoutNulls,
                     extra: <String, dynamic>{
                       kTransitionInfoKey: TransitionInfo(

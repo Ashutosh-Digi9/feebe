@@ -136,6 +136,19 @@ class _MyAppState extends State<MyApp> {
       supportedLocales: const [Locale('en', '')],
       theme: ThemeData(
         brightness: Brightness.light,
+        scrollbarTheme: ScrollbarThemeData(
+          thickness: WidgetStateProperty.all(2.0),
+          radius: Radius.circular(8.0),
+          thumbColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.dragged)) {
+              return Color(4288716960);
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return Color(4288716960);
+            }
+            return Color(4288716960);
+          }),
+        ),
         useMaterial3: false,
       ),
       themeMode: _themeMode,

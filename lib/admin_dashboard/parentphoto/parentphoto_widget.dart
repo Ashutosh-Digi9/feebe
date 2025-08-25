@@ -82,6 +82,7 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                           highlightColor: Colors.transparent,
                           onTap: () async {
                             final selectedMedia = await selectMedia(
+                              imageQuality: 8,
                               multiImage: false,
                             );
                             if (selectedMedia != null &&
@@ -183,7 +184,7 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                     mainAxisSize: MainAxisSize.max,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (!_model.isDataUploading_camera1234)
+                      if (!_model.isDataUploading_gallery1234)
                         InkWell(
                           splashColor: Colors.transparent,
                           focusColor: Colors.transparent,
@@ -191,6 +192,7 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                           highlightColor: Colors.transparent,
                           onTap: () async {
                             final selectedMedia = await selectMedia(
+                              imageQuality: 8,
                               mediaSource: MediaSource.photoGallery,
                               multiImage: false,
                             );
@@ -198,7 +200,7 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                                 selectedMedia.every((m) => validateFileFormat(
                                     m.storagePath, context))) {
                               safeSetState(() =>
-                                  _model.isDataUploading_camera1234 = true);
+                                  _model.isDataUploading_gallery1234 = true);
                               var selectedUploadedFiles = <FFUploadedFile>[];
 
                               var downloadUrls = <String>[];
@@ -223,15 +225,15 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                                     .map((u) => u!)
                                     .toList();
                               } finally {
-                                _model.isDataUploading_camera1234 = false;
+                                _model.isDataUploading_gallery1234 = false;
                               }
                               if (selectedUploadedFiles.length ==
                                       selectedMedia.length &&
                                   downloadUrls.length == selectedMedia.length) {
                                 safeSetState(() {
-                                  _model.uploadedLocalFile_camera1234 =
+                                  _model.uploadedLocalFile_gallery1234 =
                                       selectedUploadedFiles.first;
-                                  _model.uploadedFileUrl_camera1234 =
+                                  _model.uploadedFileUrl_gallery1234 =
                                       downloadUrls.first;
                                 });
                               } else {
@@ -240,19 +242,19 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                               }
                             }
 
-                            if (_model.uploadedFileUrl_camera1234 != '') {
+                            if (_model.uploadedFileUrl_gallery1234 != '') {
                               if (widget.parent1 == true) {
                                 FFAppState().parent1 =
-                                    _model.uploadedFileUrl_camera1234;
+                                    _model.uploadedFileUrl_gallery1234;
                                 safeSetState(() {});
                               } else {
                                 if (widget.parent2!) {
                                   FFAppState().parent2 =
-                                      _model.uploadedFileUrl_camera1234;
+                                      _model.uploadedFileUrl_gallery1234;
                                   safeSetState(() {});
                                 } else {
                                   FFAppState().guardian =
-                                      _model.uploadedFileUrl_camera1234;
+                                      _model.uploadedFileUrl_gallery1234;
                                   safeSetState(() {});
                                 }
                               }
@@ -270,7 +272,7 @@ class _ParentphotoWidgetState extends State<ParentphotoWidget> {
                             ),
                           ),
                         ),
-                      if (_model.isDataUploading_camera1234)
+                      if (_model.isDataUploading_gallery1234)
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8.0),
                           child: Image.asset(

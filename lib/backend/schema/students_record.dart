@@ -151,6 +151,11 @@ class StudentsRecord extends FirestoreRecord {
   bool get isdummy => _isdummy ?? false;
   bool hasIsdummy() => _isdummy != null;
 
+  // "guardian" field.
+  List<ParentsDetailsStruct>? _guardian;
+  List<ParentsDetailsStruct> get guardian => _guardian ?? const [];
+  bool hasGuardian() => _guardian != null;
+
   void _initializeFields() {
     _studentName = snapshotData['student_name'] as String?;
     _studentGender = snapshotData['student_gender'] as String?;
@@ -198,6 +203,10 @@ class StudentsRecord extends FirestoreRecord {
       VideoStruct.fromMap,
     );
     _isdummy = snapshotData['isdummy'] as bool?;
+    _guardian = getStructList(
+      snapshotData['guardian'],
+      ParentsDetailsStruct.fromMap,
+    );
   }
 
   static CollectionReference get collection =>
@@ -310,7 +319,8 @@ class StudentsRecordDocumentEquality implements Equality<StudentsRecord> {
         listEquality.equals(e1?.className, e2?.className) &&
         listEquality.equals(e1?.imageslistNew, e2?.imageslistNew) &&
         listEquality.equals(e1?.viideonew, e2?.viideonew) &&
-        e1?.isdummy == e2?.isdummy;
+        e1?.isdummy == e2?.isdummy &&
+        listEquality.equals(e1?.guardian, e2?.guardian);
   }
 
   @override
@@ -341,7 +351,8 @@ class StudentsRecordDocumentEquality implements Equality<StudentsRecord> {
         e?.className,
         e?.imageslistNew,
         e?.viideonew,
-        e?.isdummy
+        e?.isdummy,
+        e?.guardian
       ]);
 
   @override

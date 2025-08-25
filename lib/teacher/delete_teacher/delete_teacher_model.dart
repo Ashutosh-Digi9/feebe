@@ -9,14 +9,14 @@ class DeleteTeacherModel extends FlutterFlowModel<DeleteTeacherWidget> {
 
   // Stores action output result for [Backend Call - Read Document] action in Button widget.
   SchoolRecord? school1;
-  // Stores action output result for [Backend Call - API (Deletestaff)] action in Button widget.
-  ApiCallResponse? apiResultv86;
-  // Stores action output result for [Backend Call - Read Document] action in Button widget.
-  SchoolRecord? school;
   // Stores action output result for [Firestore Query - Query a collection] action in Button widget.
   List<SchoolClassRecord>? classes;
   // Stores action output result for [Backend Call - Read Document] action in Button widget.
   SchoolClassRecord? indviclass;
+  // Stores action output result for [Backend Call - Read Document] action in Button widget.
+  SchoolRecord? school;
+  // Stores action output result for [Backend Call - API (Deletestaff)] action in Button widget.
+  ApiCallResponse? apiResultv86;
 
   @override
   void initState(BuildContext context) {}

@@ -272,17 +272,6 @@ class _ClassesAdminWidgetState extends State<ClassesAdminWidget> {
                             child: Column(
                               mainAxisSize: MainAxisSize.max,
                               children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8.0),
-                                  child: Image.asset(
-                                    'assets/images/Saly-42_(1).png',
-                                    width:
-                                        MediaQuery.sizeOf(context).width * 0.24,
-                                    height: MediaQuery.sizeOf(context).height *
-                                        0.05,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
                                 Align(
                                   alignment: AlignmentDirectional(0.0, 0.0),
                                   child: Text(

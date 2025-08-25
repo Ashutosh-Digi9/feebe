@@ -73,6 +73,7 @@ class _VideoplayerWidgetState extends State<VideoplayerWidget> {
           height: MediaQuery.sizeOf(context).height * 1.0,
           decoration: BoxDecoration(
             color: FlutterFlowTheme.of(context).secondaryBackground,
+            borderRadius: BorderRadius.circular(8.0),
           ),
           child: Stack(
             children: [
@@ -142,12 +143,40 @@ class _VideoplayerWidgetState extends State<VideoplayerWidget> {
                         child: Column(
                           mainAxisSize: MainAxisSize.max,
                           children: [
-                            InkWell(
-                              splashColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              onTap: () async {
+                            Builder(
+                              builder: (context) => InkWell(
+                                splashColor: Colors.transparent,
+                                focusColor: Colors.transparent,
+                                hoverColor: Colors.transparent,
+                                highlightColor: Colors.transparent,
+                                onTap: () async {
+                                  await Share.share(
+                                    functions.convertvideoPathToString(
+                                        widget.gallery!.video),
+                                    sharePositionOrigin:
+                                        getWidgetBoundingBox(context),
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.share,
+                                  color:
+                                      FlutterFlowTheme.of(context).tertiaryText,
+                                  size: 24.0,
+                                ),
+                              ),
+                            ),
+                            FlutterFlowIconButton(
+                              borderRadius: 8.0,
+                              buttonSize: 40.0,
+                              fillColor:
+                                  FlutterFlowTheme.of(context).tertiaryText,
+                              icon: Icon(
+                                Icons.download,
+                                color: FlutterFlowTheme.of(context).info,
+                                size: 24.0,
+                              ),
+                              showLoadingIndicator: true,
+                              onPressed: () async {
                                 await downloadFile(
                                   filename: functions
                                       .extractFileNameFromFirebaseLinkCopy(
@@ -172,34 +201,6 @@ class _VideoplayerWidgetState extends State<VideoplayerWidget> {
                                 );
                                 Navigator.pop(context);
                               },
-                              child: Icon(
-                                Icons.download,
-                                color:
-                                    FlutterFlowTheme.of(context).tertiaryText,
-                                size: 24.0,
-                              ),
-                            ),
-                            Builder(
-                              builder: (context) => InkWell(
-                                splashColor: Colors.transparent,
-                                focusColor: Colors.transparent,
-                                hoverColor: Colors.transparent,
-                                highlightColor: Colors.transparent,
-                                onTap: () async {
-                                  await Share.share(
-                                    functions.convertvideoPathToString(
-                                        widget.gallery!.video),
-                                    sharePositionOrigin:
-                                        getWidgetBoundingBox(context),
-                                  );
-                                },
-                                child: Icon(
-                                  Icons.share,
-                                  color:
-                                      FlutterFlowTheme.of(context).tertiaryText,
-                                  size: 24.0,
-                                ),
-                              ),
                             ),
                           ]
                               .divide(SizedBox(height: 30.0))

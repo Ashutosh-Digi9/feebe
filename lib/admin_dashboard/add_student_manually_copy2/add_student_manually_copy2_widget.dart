@@ -74,7 +74,7 @@ class _AddStudentManuallyCopy2WidgetState
 
     _model.childnameTextController ??= TextEditingController();
     _model.childnameFocusNode ??= FocusNode();
-
+    _model.childnameFocusNode!.addListener(() => safeSetState(() {}));
     _model.allergiesTextController ??= TextEditingController();
     _model.allergiesFocusNode ??= FocusNode();
 
@@ -138,8 +138,8 @@ class _AddStudentManuallyCopy2WidgetState
             FocusScope.of(context).unfocus();
             FocusManager.instance.primaryFocus?.unfocus();
           },
-          child: WillPopScope(
-            onWillPop: () async => false,
+          child: PopScope(
+            canPop: false,
             child: Scaffold(
               key: scaffoldKey,
               backgroundColor: FlutterFlowTheme.of(context).tertiary,
@@ -165,17 +165,18 @@ class _AddStudentManuallyCopy2WidgetState
                                   builder: (alertDialogContext) {
                                     return AlertDialog(
                                       title: Text(
-                                          '“You are about to leave this page. Would you like to save your progress? '),
+                                          'Would you like to save your progress as a draft? '),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(
                                               alertDialogContext, false),
-                                          child: Text('Leave Anyway'),
+                                          child:
+                                              Text('No, Exit without saving'),
                                         ),
                                         TextButton(
                                           onPressed: () => Navigator.pop(
                                               alertDialogContext, true),
-                                          child: Text('Save Progress'),
+                                          child: Text('Yes, Save as draft'),
                                         ),
                                       ],
                                     );
@@ -1435,17 +1436,19 @@ class _AddStudentManuallyCopy2WidgetState
                                         builder: (alertDialogContext) {
                                           return AlertDialog(
                                             title: Text(
-                                                '“You are about to leave this page. Would you like to save your progress? '),
+                                                'Would you like to save your progress as a draft? '),
                                             actions: [
                                               TextButton(
                                                 onPressed: () => Navigator.pop(
                                                     alertDialogContext, false),
-                                                child: Text('Leave Anyway'),
+                                                child: Text(
+                                                    'No, Exit without saving'),
                                               ),
                                               TextButton(
                                                 onPressed: () => Navigator.pop(
                                                     alertDialogContext, true),
-                                                child: Text('Save Progress'),
+                                                child:
+                                                    Text('Yes, Save as draft'),
                                               ),
                                             ],
                                           );
@@ -2701,7 +2704,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                       autofocus: false,
                                                       textCapitalization:
                                                           TextCapitalization
-                                                              .sentences,
+                                                              .words,
                                                       obscureText: false,
                                                       decoration:
                                                           InputDecoration(
@@ -2877,8 +2880,6 @@ class _AddStudentManuallyCopy2WidgetState
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                               ),
-                                                      keyboardType:
-                                                          TextInputType.name,
                                                       cursorColor:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -2900,7 +2901,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                   .text
                                                                   .toCapitalization(
                                                                       TextCapitalization
-                                                                          .sentences),
+                                                                          .words),
                                                             );
                                                           }),
                                                       ],
@@ -3011,79 +3012,25 @@ class _AddStudentManuallyCopy2WidgetState
                                                                       .textfieldDisable,
                                                                 ),
                                                               ),
-                                                              child: Padding(
-                                                                padding: EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        10.0,
-                                                                        0.0,
-                                                                        10.0,
-                                                                        0.0),
-                                                                child: Row(
-                                                                  mainAxisSize:
-                                                                      MainAxisSize
-                                                                          .max,
-                                                                  mainAxisAlignment:
-                                                                      MainAxisAlignment
-                                                                          .spaceBetween,
-                                                                  children: [
-                                                                    Column(
-                                                                      mainAxisSize:
-                                                                          MainAxisSize
-                                                                              .max,
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .center,
-                                                                      children: [
-                                                                        if (FFAppState().selectedDate !=
-                                                                            null)
-                                                                          Text(
-                                                                            dateTimeFormat("yMd",
-                                                                                FFAppState().selectedDate),
-                                                                            style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                  font: GoogleFonts.nunito(
-                                                                                    fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                  ),
-                                                                                  color: FlutterFlowTheme.of(context).text2,
-                                                                                  letterSpacing: 0.0,
-                                                                                  fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                ),
-                                                                          ),
-                                                                        if (FFAppState().selectedDate ==
-                                                                            null)
-                                                                          Text(
-                                                                            'DOB *',
-                                                                            style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                  font: GoogleFonts.nunito(
-                                                                                    fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                  ),
-                                                                                  color: FlutterFlowTheme.of(context).textfieldText,
-                                                                                  fontSize: 16.0,
-                                                                                  letterSpacing: 0.0,
-                                                                                  fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                ),
-                                                                          ),
-                                                                      ],
-                                                                    ),
-                                                                    Align(
-                                                                      alignment:
-                                                                          AlignmentDirectional(
-                                                                              1.0,
-                                                                              0.0),
-                                                                      child:
-                                                                          Icon(
-                                                                        Icons
-                                                                            .arrow_drop_down,
-                                                                        color: FlutterFlowTheme.of(context)
-                                                                            .tertiaryText,
-                                                                        size:
-                                                                            24.0,
-                                                                      ),
-                                                                    ),
-                                                                  ],
+                                                              child: Container(
+                                                                width: MediaQuery.sizeOf(
+                                                                            context)
+                                                                        .width *
+                                                                    1.0,
+                                                                height: MediaQuery.sizeOf(
+                                                                            context)
+                                                                        .height *
+                                                                    1.0,
+                                                                child: custom_widgets
+                                                                    .CalendarWithPen(
+                                                                  width: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .width *
+                                                                      1.0,
+                                                                  height: MediaQuery.sizeOf(
+                                                                              context)
+                                                                          .height *
+                                                                      1.0,
                                                                 ),
                                                               ),
                                                             ),
@@ -3271,7 +3218,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                       autofocus: false,
                                                       textCapitalization:
                                                           TextCapitalization
-                                                              .sentences,
+                                                              .words,
                                                       obscureText: false,
                                                       decoration:
                                                           InputDecoration(
@@ -3468,7 +3415,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                   .text
                                                                   .toCapitalization(
                                                                       TextCapitalization
-                                                                          .sentences),
+                                                                          .words),
                                                             );
                                                           }),
                                                       ],
@@ -3492,7 +3439,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                       autofocus: false,
                                                       textCapitalization:
                                                           TextCapitalization
-                                                              .sentences,
+                                                              .words,
                                                       obscureText: false,
                                                       decoration:
                                                           InputDecoration(
@@ -3688,7 +3635,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                   .text
                                                                   .toCapitalization(
                                                                       TextCapitalization
-                                                                          .sentences),
+                                                                          .words),
                                                             );
                                                           }),
                                                       ],
@@ -4594,7 +4541,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                             autofocus: false,
                                                             textCapitalization:
                                                                 TextCapitalization
-                                                                    .sentences,
+                                                                    .words,
                                                             obscureText: false,
                                                             decoration:
                                                                 InputDecoration(
@@ -4757,9 +4704,6 @@ class _AddStudentManuallyCopy2WidgetState
                                                                       .bodyMedium
                                                                       .fontStyle,
                                                                 ),
-                                                            keyboardType:
-                                                                TextInputType
-                                                                    .name,
                                                             cursorColor:
                                                                 FlutterFlowTheme.of(
                                                                         context)
@@ -4782,7 +4726,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                     text: newValue
                                                                         .text
                                                                         .toCapitalization(
-                                                                            TextCapitalization.sentences),
+                                                                            TextCapitalization.words),
                                                                   );
                                                                 }),
                                                             ],
@@ -5664,7 +5608,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                         false,
                                                                     textCapitalization:
                                                                         TextCapitalization
-                                                                            .sentences,
+                                                                            .words,
                                                                     obscureText:
                                                                         false,
                                                                     decoration:
@@ -5797,9 +5741,6 @@ class _AddStudentManuallyCopy2WidgetState
                                                                               .bodyMedium
                                                                               .fontStyle,
                                                                         ),
-                                                                    keyboardType:
-                                                                        TextInputType
-                                                                            .name,
                                                                     cursorColor:
                                                                         FlutterFlowTheme.of(context)
                                                                             .primaryText,
@@ -5816,7 +5757,7 @@ class _AddStudentManuallyCopy2WidgetState
                                                                             selection:
                                                                                 newValue.selection,
                                                                             text:
-                                                                                newValue.text.toCapitalization(TextCapitalization.sentences),
+                                                                                newValue.text.toCapitalization(TextCapitalization.words),
                                                                           );
                                                                         }),
                                                                     ],
@@ -7168,8 +7109,6 @@ class _AddStudentManuallyCopy2WidgetState
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                               ),
-                                                      keyboardType:
-                                                          TextInputType.name,
                                                       cursorColor:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -8534,39 +8473,43 @@ class _AddStudentManuallyCopy2WidgetState
                                   Padding(
                                     padding: EdgeInsetsDirectional.fromSTEB(
                                         0.0, 10.0, 0.0, 0.0),
-                                    child: InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onDoubleTap: () async {
-                                        if ((_model.childnameTextController
-                                                        .text ==
-                                                    '') ||
-                                            (FFAppState().selectedDate ==
-                                                null) ||
-                                            (_model.genderValue == null ||
-                                                _model.genderValue == '') ||
-                                            (_model.bloodtypeValue == null ||
-                                                _model.bloodtypeValue == '') ||
-                                            (_model.addressTextController
-                                                        .text ==
-                                                    '')) {
-                                          _model.addToEmptypage(0);
+                                    child: FFButtonWidget(
+                                      onPressed: () async {
+                                        if (FFAppState().selectedDate == null) {
+                                          _model.pageno = 1;
                                           safeSetState(() {});
+                                          await actions.hideKeyboard(
+                                            context,
+                                          );
+                                          await _model.pageViewController
+                                              ?.nextPage(
+                                            duration:
+                                                Duration(milliseconds: 300),
+                                            curve: Curves.ease,
+                                          );
                                         } else {
-                                          if (_model.formKey4.currentState ==
-                                                  null ||
-                                              !_model.formKey4.currentState!
-                                                  .validate()) {
-                                            return;
-                                          }
-                                          if (_model.genderValue == null) {
+                                          if (functions.isValidDOB(
+                                                  FFAppState().selectedDate!) ==
+                                              'Valid') {
+                                            _model.pageno = 1;
+                                            safeSetState(() {});
+                                            await actions.hideKeyboard(
+                                              context,
+                                            );
+                                            await _model.pageViewController
+                                                ?.nextPage(
+                                              duration:
+                                                  Duration(milliseconds: 300),
+                                              curve: Curves.ease,
+                                            );
+                                          } else {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
                                               SnackBar(
                                                 content: Text(
-                                                  'Please select the gender',
+                                                  functions.isValidDOB(
+                                                      FFAppState()
+                                                          .selectedDate!),
                                                   style: TextStyle(
                                                     color: FlutterFlowTheme.of(
                                                             context)
@@ -8580,68 +8523,28 @@ class _AddStudentManuallyCopy2WidgetState
                                                         .secondary,
                                               ),
                                             );
-                                            return;
                                           }
-                                          _model.removeFromEmptypage(0);
-                                          safeSetState(() {});
                                         }
-
-                                        _model.pageno = 1;
-                                        safeSetState(() {});
-                                        await _model.pageViewController
-                                            ?.nextPage(
-                                          duration: Duration(milliseconds: 300),
-                                          curve: Curves.ease,
-                                        );
                                       },
-                                      child: FFButtonWidget(
-                                        onPressed: () async {
-                                          _model.pageno = 1;
-                                          safeSetState(() {});
-                                          await actions.hideKeyboard(
-                                            context,
-                                          );
-                                          await _model.pageViewController
-                                              ?.nextPage(
-                                            duration:
-                                                Duration(milliseconds: 300),
-                                            curve: Curves.ease,
-                                          );
-                                        },
-                                        text: 'Next',
-                                        options: FFButtonOptions(
-                                          width:
-                                              MediaQuery.sizeOf(context).width *
-                                                  0.7,
-                                          height: MediaQuery.sizeOf(context)
-                                                  .height *
-                                              0.06,
-                                          padding:
-                                              EdgeInsetsDirectional.fromSTEB(
-                                                  16.0, 0.0, 16.0, 0.0),
-                                          iconPadding:
-                                              EdgeInsetsDirectional.fromSTEB(
-                                                  0.0, 0.0, 0.0, 0.0),
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryBackground,
-                                          textStyle: FlutterFlowTheme.of(
-                                                  context)
-                                              .titleSmall
-                                              .override(
-                                                font: GoogleFonts.nunito(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .titleSmall
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .titleSmall
-                                                          .fontStyle,
-                                                ),
-                                                color: Colors.white,
-                                                letterSpacing: 0.0,
+                                      text: 'Next',
+                                      options: FFButtonOptions(
+                                        width:
+                                            MediaQuery.sizeOf(context).width *
+                                                0.7,
+                                        height:
+                                            MediaQuery.sizeOf(context).height *
+                                                0.06,
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                            16.0, 0.0, 16.0, 0.0),
+                                        iconPadding:
+                                            EdgeInsetsDirectional.fromSTEB(
+                                                0.0, 0.0, 0.0, 0.0),
+                                        color: FlutterFlowTheme.of(context)
+                                            .primaryBackground,
+                                        textStyle: FlutterFlowTheme.of(context)
+                                            .titleSmall
+                                            .override(
+                                              font: GoogleFonts.nunito(
                                                 fontWeight:
                                                     FlutterFlowTheme.of(context)
                                                         .titleSmall
@@ -8651,10 +8554,20 @@ class _AddStudentManuallyCopy2WidgetState
                                                         .titleSmall
                                                         .fontStyle,
                                               ),
-                                          elevation: 0.0,
-                                          borderRadius:
-                                              BorderRadius.circular(8.0),
-                                        ),
+                                              color: Colors.white,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .titleSmall
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .titleSmall
+                                                      .fontStyle,
+                                            ),
+                                        elevation: 0.0,
+                                        borderRadius:
+                                            BorderRadius.circular(8.0),
                                       ),
                                     ),
                                   ),
@@ -9050,14 +8963,18 @@ class _AddStudentManuallyCopy2WidgetState
                                       borderRadius: BorderRadius.circular(8.0),
                                     ),
                                   ),
-                                  InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onLongPress: () async {
-                                      if (_model.emptypage
-                                          .contains(FFAppState().page0)) {
+                                  FFButtonWidget(
+                                    onPressed: () async {
+                                      await actions.hideKeyboard(
+                                        context,
+                                      );
+                                      if ((_model.childnameTextController.text ==
+                                                  '') ||
+                                          (_model.genderValue == null ||
+                                              _model.genderValue == '') ||
+                                          (_model.addressTextController.text ==
+                                                  '') ||
+                                          (FFAppState().selectedDate == null)) {
                                         await _model.pageViewController
                                             ?.animateToPage(
                                           0,
@@ -9066,106 +8983,34 @@ class _AddStudentManuallyCopy2WidgetState
                                         );
                                         _model.pageno = 0;
                                         safeSetState(() {});
-                                        if (_model.formKey4.currentState ==
-                                                null ||
-                                            !_model.formKey4.currentState!
-                                                .validate()) {
-                                          return;
-                                        }
-                                        if (_model.genderValue == null) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Please select the gender',
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                ),
-                                              ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
-                                            ),
-                                          );
-                                          return;
-                                        }
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          2,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.pageno = 2;
-                                        safeSetState(() {});
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          2,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        _model.removeFromEmptypage(0);
-                                        safeSetState(() {});
-                                      }
-                                      if (_model.emptypage
-                                          .contains(FFAppState().page1)) {
-                                        _model.pageno = 1;
-                                        safeSetState(() {});
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          1,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        if (_model.formKey3.currentState ==
-                                                null ||
-                                            !_model.formKey3.currentState!
-                                                .validate()) {
-                                          return;
-                                        }
-                                      }
-                                      if ((_model.numbermotherTextController
-                                                      .text !=
-                                                  '') ||
-                                          (_model.parent2TextController
-                                                      .text !=
-                                                  '') ||
-                                          (_model.emailmotherTextController
-                                                      .text !=
-                                                  '')) {
-                                        _model.pageno = 1;
-                                        safeSetState(() {});
-                                        await _model.pageViewController
-                                            ?.animateToPage(
-                                          1,
-                                          duration: Duration(milliseconds: 500),
-                                          curve: Curves.ease,
-                                        );
-                                        if (_model.formKey2.currentState ==
-                                                null ||
-                                            !_model.formKey2.currentState!
-                                                .validate()) {
-                                          return;
-                                        }
-                                      }
-                                      _model.removeFromEmptypage(1);
-                                      safeSetState(() {});
-                                      if ((_model.gnameTextController.text !=
-                                                  '') ||
-                                          (_model.gnumberTextController
-                                                      .text !=
-                                                  '') ||
-                                          (_model.gemailTextController
-                                                      .text !=
-                                                  '')) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Tap on add button to add the gurdian',
+                                              () {
+                                                if (FFAppState().studentimage ==
+                                                        '') {
+                                                  return 'Please upload student image';
+                                                } else if (_model.childnameTextController
+                                                            .text ==
+                                                        '') {
+                                                  return 'Please enter child\'s Name';
+                                                } else if (FFAppState()
+                                                        .selectedDate ==
+                                                    null) {
+                                                  return 'Please select DOB';
+                                                } else if (_model.genderValue ==
+                                                        null ||
+                                                    _model.genderValue == '') {
+                                                  return 'Please select gender';
+                                                } else if (_model.addressTextController
+                                                            .text ==
+                                                        '') {
+                                                  return 'Please enter Address';
+                                                } else {
+                                                  return 'Something went wrong';
+                                                }
+                                              }(),
                                               style: TextStyle(
                                                 color:
                                                     FlutterFlowTheme.of(context)
@@ -9179,274 +9024,117 @@ class _AddStudentManuallyCopy2WidgetState
                                                     .secondary,
                                           ),
                                         );
-                                      } else {
-                                        if (FFAppState().studentimage == '') {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Please add child \'s image',
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .error,
-                                                ),
-                                              ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
-                                            ),
-                                          );
-                                          _model.pageno = 0;
-                                          safeSetState(() {});
-                                          await _model.pageViewController
-                                              ?.animateToPage(
-                                            0,
-                                            duration:
-                                                Duration(milliseconds: 500),
-                                            curve: Curves.ease,
-                                          );
-                                        } else {
-                                          if (FFAppState().selectedDate ==
-                                              null) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  'Please add date of birth',
-                                                  style: TextStyle(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .error,
-                                                  ),
-                                                ),
-                                                duration: Duration(
-                                                    milliseconds: 4000),
-                                                backgroundColor:
+                                      } else if ((_model.parentnameTextController.text ==
+                                                  '') ||
+                                          (_model.numberfatherTextController
+                                                      .text ==
+                                                  '') ||
+                                          (_model.emailfatherTextController
+                                                      .text ==
+                                                  '')) {
+                                        await _model.pageViewController
+                                            ?.animateToPage(
+                                          1,
+                                          duration: Duration(milliseconds: 500),
+                                          curve: Curves.ease,
+                                        );
+                                        _model.pageno = 1;
+                                        safeSetState(() {});
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              () {
+                                                if (_model.parentnameTextController
+                                                            .text ==
+                                                        '') {
+                                                  return 'Please enter Parent\'s Name';
+                                                } else if (_model.numberfatherTextController
+                                                            .text ==
+                                                        '') {
+                                                  return 'Please enter Parent\'s Number';
+                                                } else if (_model.emailfatherTextController
+                                                            .text ==
+                                                        '') {
+                                                  return 'Please enter Parent\'s Username/Email';
+                                                } else {
+                                                  return 'Something went wrong';
+                                                }
+                                              }(),
+                                              style: TextStyle(
+                                                color:
                                                     FlutterFlowTheme.of(context)
-                                                        .secondary,
+                                                        .primaryText,
                                               ),
-                                            );
-                                            _model.pageno = 0;
-                                            safeSetState(() {});
-                                            await _model.pageViewController
-                                                ?.animateToPage(
-                                              0,
-                                              duration:
-                                                  Duration(milliseconds: 500),
-                                              curve: Curves.ease,
-                                            );
-                                          } else {
-                                            _model.pageno = 3;
-                                            safeSetState(() {});
-                                            await _model.pageViewController
-                                                ?.animateToPage(
-                                              3,
-                                              duration:
-                                                  Duration(milliseconds: 500),
-                                              curve: Curves.ease,
-                                            );
-                                          }
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                            backgroundColor:
+                                                FlutterFlowTheme.of(context)
+                                                    .secondary,
+                                          ),
+                                        );
+                                      } else if (_model.gemailTextController.text != '') {
+                                        if (!(_model
+                                            .parentsdetails.isNotEmpty)) {
+                                          _model.addToParentsdetails(
+                                              ParentsDetailsStruct(
+                                            parentsId:
+                                                functions.generateUniqueId(),
+                                            parentsName:
+                                                _model.gnameTextController.text,
+                                            parentsEmail: functions
+                                                    .isValidEmail(_model
+                                                        .gemailTextController
+                                                        .text)
+                                                ? _model
+                                                    .gemailTextController.text
+                                                : '${_model.gemailTextController.text}@feebe.in',
+                                            parentsPhone: _model
+                                                .gnumberTextController.text,
+                                            parentRelation: 'Guardian',
+                                            isemail: functions.isValidEmail(
+                                                _model
+                                                    .gemailTextController.text),
+                                            parentImage: FFAppState().guardian,
+                                          ));
+                                          safeSetState(() {});
                                         }
+                                        await _model.pageViewController
+                                            ?.nextPage(
+                                          duration: Duration(milliseconds: 300),
+                                          curve: Curves.ease,
+                                        );
+                                        _model.pageno = 3;
+                                        safeSetState(() {});
+                                      } else {
+                                        await _model.pageViewController
+                                            ?.nextPage(
+                                          duration: Duration(milliseconds: 300),
+                                          curve: Curves.ease,
+                                        );
+                                        _model.pageno = 3;
+                                        safeSetState(() {});
                                       }
                                     },
-                                    child: FFButtonWidget(
-                                      onPressed: () async {
-                                        await actions.hideKeyboard(
-                                          context,
-                                        );
-                                        if ((_model.childnameTextController.text ==
-                                                    '') ||
-                                            (_model.genderValue == null ||
-                                                _model.genderValue == '') ||
-                                            (_model.addressTextController.text ==
-                                                    '') ||
-                                            (FFAppState().selectedDate ==
-                                                null) ||
-                                            (FFAppState().studentimage ==
-                                                    '')) {
-                                          await _model.pageViewController
-                                              ?.animateToPage(
-                                            0,
-                                            duration:
-                                                Duration(milliseconds: 500),
-                                            curve: Curves.ease,
-                                          );
-                                          _model.pageno = 0;
-                                          safeSetState(() {});
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                () {
-                                                  if (FFAppState()
-                                                              .studentimage ==
-                                                          '') {
-                                                    return 'Please upload student image';
-                                                  } else if (_model.childnameTextController
-                                                              .text ==
-                                                          '') {
-                                                    return 'Please enter child\'s Name';
-                                                  } else if (FFAppState()
-                                                          .selectedDate ==
-                                                      null) {
-                                                    return 'Please select DOB';
-                                                  } else if (_model
-                                                              .genderValue ==
-                                                          null ||
-                                                      _model.genderValue ==
-                                                          '') {
-                                                    return 'Please select gender';
-                                                  } else if (_model.addressTextController
-                                                              .text ==
-                                                          '') {
-                                                    return 'Please enter Address';
-                                                  } else {
-                                                    return 'Something went wrong';
-                                                  }
-                                                }(),
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                ),
-                                              ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
-                                            ),
-                                          );
-                                        } else if ((_model.parentnameTextController.text ==
-                                                    '') ||
-                                            (_model.numberfatherTextController
-                                                        .text ==
-                                                    '') ||
-                                            (_model.emailfatherTextController
-                                                        .text ==
-                                                    '')) {
-                                          await _model.pageViewController
-                                              ?.animateToPage(
-                                            1,
-                                            duration:
-                                                Duration(milliseconds: 500),
-                                            curve: Curves.ease,
-                                          );
-                                          _model.pageno = 1;
-                                          safeSetState(() {});
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                () {
-                                                  if (_model.parentnameTextController
-                                                              .text ==
-                                                          '') {
-                                                    return 'Please enter Parent\'s Name';
-                                                  } else if (_model.numberfatherTextController
-                                                              .text ==
-                                                          '') {
-                                                    return 'Please enter Parent\'s Number';
-                                                  } else if (_model.emailfatherTextController
-                                                              .text ==
-                                                          '') {
-                                                    return 'Please enter Parent\'s Username/Email';
-                                                  } else {
-                                                    return 'Something went wrong';
-                                                  }
-                                                }(),
-                                                style: TextStyle(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                ),
-                                              ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
-                                              backgroundColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondary,
-                                            ),
-                                          );
-                                        } else if (_model.gemailTextController.text != '') {
-                                          if (!(_model
-                                              .parentsdetails.isNotEmpty)) {
-                                            _model.addToParentsdetails(
-                                                ParentsDetailsStruct(
-                                              parentsId:
-                                                  functions.generateUniqueId(),
-                                              parentsName: _model
-                                                  .gnameTextController.text,
-                                              parentsEmail: functions
-                                                      .isValidEmail(_model
-                                                          .gemailTextController
-                                                          .text)
-                                                  ? _model
-                                                      .gemailTextController.text
-                                                  : '${_model.gemailTextController.text}@feebe.in',
-                                              parentsPhone: _model
-                                                  .gnumberTextController.text,
-                                              parentRelation: 'Guardian',
-                                              isemail: functions.isValidEmail(
-                                                  _model.gemailTextController
-                                                      .text),
-                                              parentImage:
-                                                  FFAppState().guardian,
-                                            ));
-                                            safeSetState(() {});
-                                          }
-                                          await _model.pageViewController
-                                              ?.nextPage(
-                                            duration:
-                                                Duration(milliseconds: 300),
-                                            curve: Curves.ease,
-                                          );
-                                          _model.pageno = 3;
-                                          safeSetState(() {});
-                                        } else {
-                                          await _model.pageViewController
-                                              ?.nextPage(
-                                            duration:
-                                                Duration(milliseconds: 300),
-                                            curve: Curves.ease,
-                                          );
-                                          _model.pageno = 3;
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      text: 'Next',
-                                      options: FFButtonOptions(
-                                        width:
-                                            MediaQuery.sizeOf(context).width *
-                                                0.4,
-                                        height:
-                                            MediaQuery.sizeOf(context).height *
-                                                0.06,
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            16.0, 0.0, 16.0, 0.0),
-                                        iconPadding:
-                                            EdgeInsetsDirectional.fromSTEB(
-                                                0.0, 0.0, 0.0, 0.0),
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryBackground,
-                                        textStyle: FlutterFlowTheme.of(context)
-                                            .titleSmall
-                                            .override(
-                                              font: GoogleFonts.nunito(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontStyle,
-                                              ),
-                                              color: Colors.white,
-                                              letterSpacing: 0.0,
+                                    text: 'Next',
+                                    options: FFButtonOptions(
+                                      width: MediaQuery.sizeOf(context).width *
+                                          0.4,
+                                      height:
+                                          MediaQuery.sizeOf(context).height *
+                                              0.06,
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          16.0, 0.0, 16.0, 0.0),
+                                      iconPadding:
+                                          EdgeInsetsDirectional.fromSTEB(
+                                              0.0, 0.0, 0.0, 0.0),
+                                      color: FlutterFlowTheme.of(context)
+                                          .primaryBackground,
+                                      textStyle: FlutterFlowTheme.of(context)
+                                          .titleSmall
+                                          .override(
+                                            font: GoogleFonts.nunito(
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
                                                       .titleSmall
@@ -9456,10 +9144,19 @@ class _AddStudentManuallyCopy2WidgetState
                                                       .titleSmall
                                                       .fontStyle,
                                             ),
-                                        elevation: 0.0,
-                                        borderRadius:
-                                            BorderRadius.circular(8.0),
-                                      ),
+                                            color: Colors.white,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleSmall
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleSmall
+                                                    .fontStyle,
+                                          ),
+                                      elevation: 0.0,
+                                      borderRadius: BorderRadius.circular(8.0),
                                     ),
                                   ),
                                 ],
@@ -9882,6 +9579,55 @@ class _AddStudentManuallyCopy2WidgetState
                                             {
                                               'userref': _model.classes1234
                                                   ?.listOfteachersUser,
+                                            },
+                                          ),
+                                        });
+                                        triggerPushNotification(
+                                          notificationTitle:
+                                              'New student added to class ${_model.classes1234?.className}',
+                                          notificationText:
+                                              'New student added to class ${_model.classes1234?.className}',
+                                          userRefs:
+                                              addStudentManuallyCopy2SchoolRecord
+                                                  .listOfAdmin
+                                                  .toList(),
+                                          initialPageName: 'Dashboard',
+                                          parameterData: {
+                                            'fromlogin': false,
+                                          },
+                                        );
+
+                                        await NotificationsRecord.collection
+                                            .doc()
+                                            .set({
+                                          ...createNotificationsRecordData(
+                                            content:
+                                                'New student has been added',
+                                            descri:
+                                                'New student :  ${_model.childnameTextController.text} has been added to ${_model.classes1234?.className} Allergy : ${_model.allergiesTextController.text != '' ? _model.allergiesTextController.text : 'None'}',
+                                            isread: false,
+                                            notification:
+                                                updateNotificationStruct(
+                                              NotificationStruct(
+                                                notificationTitle:
+                                                    'New student has been added',
+                                                descriptions:
+                                                    'New student : ${_model.childnameTextController.text} has been added to ${_model.classes1234?.className} Allergy : ${_model.allergiesTextController.text != '' ? _model.allergiesTextController.text : 'None'}',
+                                                timeStamp: getCurrentTimestamp,
+                                                isRead: true,
+                                              ),
+                                              clearUnsetFields: false,
+                                              create: true,
+                                            ),
+                                            createDate: getCurrentTimestamp,
+                                            addedby: currentUserReference,
+                                            heading: 'Student Added to Class',
+                                          ),
+                                          ...mapToFirestore(
+                                            {
+                                              'userref':
+                                                  addStudentManuallyCopy2SchoolRecord
+                                                      .listOfAdmin,
                                             },
                                           ),
                                         });

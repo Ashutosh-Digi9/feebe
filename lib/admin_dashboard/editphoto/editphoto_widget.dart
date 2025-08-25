@@ -81,7 +81,7 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
                         highlightColor: Colors.transparent,
                         onTap: () async {
                           final selectedMedia = await selectMedia(
-                            imageQuality: 10,
+                            imageQuality: 8,
                             multiImage: false,
                           );
                           if (selectedMedia != null &&
@@ -141,7 +141,7 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
                               if (widget.child) {
                                 FFAppState().studentimage =
                                     _model.uploadedFileUrl_uploadDataCu4cam1;
-                                safeSetState(() {});
+                                _model.updatePage(() {});
                               } else {
                                 FFAppState().schoolimagechanged = true;
                                 FFAppState().schoolimage =
@@ -151,6 +151,8 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
 
                               Navigator.pop(context);
                             }
+
+                            FFAppState().update(() {});
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -205,7 +207,7 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
                         highlightColor: Colors.transparent,
                         onTap: () async {
                           final selectedMedia = await selectMedia(
-                            imageQuality: 50,
+                            imageQuality: 8,
                             mediaSource: MediaSource.photoGallery,
                             multiImage: false,
                           );
@@ -265,7 +267,7 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
                               if (widget.child) {
                                 FFAppState().studentimage =
                                     _model.uploadedFileUrl_uploadDataZ3jgal3;
-                                safeSetState(() {});
+                                _model.updatePage(() {});
                               } else {
                                 FFAppState().schoolimagechanged = true;
                                 FFAppState().schoolimage =
@@ -275,6 +277,8 @@ class _EditphotoWidgetState extends State<EditphotoWidget> {
                             }
 
                             Navigator.pop(context);
+
+                            FFAppState().update(() {});
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

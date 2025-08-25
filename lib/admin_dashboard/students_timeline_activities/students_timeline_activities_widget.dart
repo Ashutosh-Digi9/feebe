@@ -701,6 +701,7 @@ class _StudentsTimelineActivitiesWidgetState
                                           controller: _model.textController,
                                           focusNode: _model.textFieldFocusNode,
                                           autofocus: false,
+                                          textInputAction: TextInputAction.done,
                                           obscureText: false,
                                           decoration: InputDecoration(
                                             isDense: true,
@@ -1236,6 +1237,23 @@ class _StudentsTimelineActivitiesWidgetState
                                                 });
                                               }
 
+                                              _model.schooldetails =
+                                                  await SchoolRecord
+                                                      .getDocumentOnce(
+                                                          widget.schoolref!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'Updated ${widget.activityName}',
+                                                notificationText:
+                                                    '${FFAppState().selectedstudents.length.toString()}Students marked',
+                                                userRefs: _model
+                                                    .schooldetails!.listOfAdmin
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {
+                                                  'fromlogin': false,
+                                                },
+                                              );
                                               FFAppState()
                                                   .studenttimelineimage = '';
                                               safeSetState(() {});

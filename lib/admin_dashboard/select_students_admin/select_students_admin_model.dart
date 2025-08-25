@@ -40,10 +40,40 @@ class SelectStudentsAdminModel
           int index, Function(StudentListStruct) updateFn) =>
       previousstudentsdata[index] = updateFn(previousstudentsdata[index]);
 
+  List<DocumentReference> addingToCLassref = [];
+  void addToAddingToCLassref(DocumentReference item) =>
+      addingToCLassref.add(item);
+  void removeFromAddingToCLassref(DocumentReference item) =>
+      addingToCLassref.remove(item);
+  void removeAtIndexFromAddingToCLassref(int index) =>
+      addingToCLassref.removeAt(index);
+  void insertAtIndexInAddingToCLassref(int index, DocumentReference item) =>
+      addingToCLassref.insert(index, item);
+  void updateAddingToCLassrefAtIndex(
+          int index, Function(DocumentReference) updateFn) =>
+      addingToCLassref[index] = updateFn(addingToCLassref[index]);
+
+  List<DocumentReference> removefromClass = [];
+  void addToRemovefromClass(DocumentReference item) =>
+      removefromClass.add(item);
+  void removeFromRemovefromClass(DocumentReference item) =>
+      removefromClass.remove(item);
+  void removeAtIndexFromRemovefromClass(int index) =>
+      removefromClass.removeAt(index);
+  void insertAtIndexInRemovefromClass(int index, DocumentReference item) =>
+      removefromClass.insert(index, item);
+  void updateRemovefromClassAtIndex(
+          int index, Function(DocumentReference) updateFn) =>
+      removefromClass[index] = updateFn(removefromClass[index]);
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Backend Call - Read Document] action in SelectStudentsAdmin widget.
   SchoolClassRecord? schoolDocument;
+  // Stores action output result for [Backend Call - Read Document] action in Register widget.
+  StudentsRecord? addstudent;
+  // Stores action output result for [Backend Call - Read Document] action in Register widget.
+  StudentsRecord? removedstudent;
 
   @override
   void initState(BuildContext context) {}

@@ -14,26 +14,36 @@ import 'package:firebase_auth/firebase_auth.dart';
 Future<bool> changePassword(
   String currentPassword,
   String newPassword,
-  String email,
 ) async {
-  // Add your function code here!
   try {
-    User? user = FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
 
-    // Reauthenticate the user.
-    AuthCredential credential = EmailAuthProvider.credential(
+    if (user == null) {
+      print('No user currently signed in.');
+      return false;
+    }
+
+    final email = user.email;
+    if (email == null) {
+      print('Email is not available for the current user.');
+      return false;
+    }
+
+    // Reauthenticate with current credentials
+    final credential = EmailAuthProvider.credential(
       email: email,
       password: currentPassword,
     );
-    await user?.reauthenticateWithCredential(credential);
 
-    // If reauthentication is successful, change the password.
-    await user?.updatePassword(newPassword);
+    await user.reauthenticateWithCredential(credential);
 
-    // Password changed successfully.
+    // Update password
+    await user.updatePassword(newPassword);
+
+    print('Password updated successfully.');
     return true;
   } catch (e) {
-    // Handle reauthentication errors and password change errors.
+    print('Password change failed: $e');
     return false;
   }
 }

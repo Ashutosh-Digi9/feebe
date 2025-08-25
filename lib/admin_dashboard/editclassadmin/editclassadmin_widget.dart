@@ -1,6 +1,8 @@
 import '/admin_dashboard/search_student_admin/search_student_admin_widget.dart';
 import '/admin_dashboard/search_teacher_admin/search_teacher_admin_widget.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
 import '/confirmationpages/classedited/classedited_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -46,9 +48,9 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.classSchool =
+          await SchoolClassRecord.getDocumentOnce(widget.schoolclassref!);
       if (FFAppState().editclass == false) {
-        _model.classSchool =
-            await SchoolClassRecord.getDocumentOnce(widget.schoolclassref!);
         FFAppState().SelectedTeachers =
             _model.classSchool!.teachersList.toList().cast<DocumentReference>();
         FFAppState().selectedstudents =
@@ -60,6 +62,9 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
             .cast<TeacherListStruct>();
         safeSetState(() {});
       }
+      _model.addstudentref =
+          _model.classSchool!.studentsList.toList().cast<DocumentReference>();
+      safeSetState(() {});
     });
 
     _model.classNameFocusNode ??= FocusNode();
@@ -2328,6 +2333,10 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
                                                                                 classref: studentsItem.classref,
                                                                               ));
                                                                               safeSetState(() {});
+                                                                              _model.addToAddstudentref(studentsItem.studentId!);
+                                                                              safeSetState(() {});
+                                                                              _model.removeFromRemovedStudent(studentsItem.studentId!);
+                                                                              safeSetState(() {});
                                                                             } else {
                                                                               FFAppState().removeFromSelectedstudents(studentsItem.studentId!);
                                                                               FFAppState().removeFromAddStudentClass(StudentListStruct(
@@ -2338,6 +2347,10 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
                                                                                 isAddedinClass: true,
                                                                                 classref: studentsItem.classref,
                                                                               ));
+                                                                              safeSetState(() {});
+                                                                              _model.addToRemovedStudent(studentsItem.studentId!);
+                                                                              safeSetState(() {});
+                                                                              _model.removeFromAddstudentref(studentsItem.studentId!);
                                                                               safeSetState(() {});
                                                                             }
                                                                           },
@@ -3835,8 +3848,144 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
                                                   },
                                                 ),
                                               });
+                                              _model.parentuserNotify =
+                                                  await StudentsRecord
+                                                      .getDocumentOnce(
+                                                          FFAppState()
+                                                              .selectedstudents
+                                                              .elementAtOrNull(
+                                                                  FFAppState()
+                                                                      .loopmin)!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'Class Update',
+                                                notificationText:
+                                                    '${_model.parentuserNotify?.studentName} has been added to the class ${_model.classNameTextController.text}',
+                                                userRefs: _model
+                                                    .parentuserNotify!
+                                                    .parentsList
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {
+                                                  'fromlogin': false,
+                                                },
+                                              );
+
+                                              await NotificationsRecord
+                                                  .collection
+                                                  .doc()
+                                                  .set({
+                                                ...createNotificationsRecordData(
+                                                  content:
+                                                      'A student\'s class updated',
+                                                  isread: false,
+                                                  notification:
+                                                      updateNotificationStruct(
+                                                    NotificationStruct(
+                                                      notificationTitle:
+                                                          'Student class has been updated',
+                                                      descriptions:
+                                                          '${_model.parentuserNotify?.studentName} has been added class ${_model.classSchool?.className}',
+                                                      timeStamp:
+                                                          getCurrentTimestamp,
+                                                      isRead: true,
+                                                    ),
+                                                    clearUnsetFields: false,
+                                                    create: true,
+                                                  ),
+                                                  createDate:
+                                                      getCurrentTimestamp,
+                                                  descri:
+                                                      '${_model.parentuserNotify?.studentName}has been added to the class ${_model.classSchool?.className}',
+                                                  addedby: currentUserReference,
+                                                  heading:
+                                                      'Student Class Updated',
+                                                ),
+                                                ...mapToFirestore(
+                                                  {
+                                                    'userref': _model
+                                                        .parentuserNotify
+                                                        ?.parentsList,
+                                                    'schoolref': [
+                                                      columnSchoolRecord
+                                                          .reference
+                                                    ],
+                                                  },
+                                                ),
+                                              });
                                               FFAppState().loopmin =
                                                   FFAppState().loopmin + 1;
+                                              safeSetState(() {});
+                                            }
+                                            while (FFAppState().loopminparent <
+                                                _model.removedStudent.length) {
+                                              _model.parentuserNotifyremoved =
+                                                  await StudentsRecord
+                                                      .getDocumentOnce(_model
+                                                          .removedStudent
+                                                          .elementAtOrNull(
+                                                              FFAppState()
+                                                                  .loopminparent)!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'Class Update',
+                                                notificationText:
+                                                    '${_model.parentuserNotifyremoved?.studentName} has been removed from the class ${_model.classNameTextController.text}',
+                                                userRefs: _model
+                                                    .parentuserNotifyremoved!
+                                                    .parentsList
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {
+                                                  'fromlogin': false,
+                                                },
+                                              );
+
+                                              await NotificationsRecord
+                                                  .collection
+                                                  .doc()
+                                                  .set({
+                                                ...createNotificationsRecordData(
+                                                  content:
+                                                      'A student\'s class updated',
+                                                  isread: false,
+                                                  notification:
+                                                      updateNotificationStruct(
+                                                    NotificationStruct(
+                                                      notificationTitle:
+                                                          'Student class has been updated',
+                                                      descriptions:
+                                                          '${_model.parentuserNotifyremoved?.studentName} has been removed from class ${_model.classSchool?.className}',
+                                                      timeStamp:
+                                                          getCurrentTimestamp,
+                                                      isRead: false,
+                                                    ),
+                                                    clearUnsetFields: false,
+                                                    create: true,
+                                                  ),
+                                                  createDate:
+                                                      getCurrentTimestamp,
+                                                  descri:
+                                                      '${_model.parentuserNotifyremoved?.studentName}has been removed from the class ${_model.classSchool?.className}',
+                                                  addedby: currentUserReference,
+                                                  heading:
+                                                      'Student Class Updated',
+                                                ),
+                                                ...mapToFirestore(
+                                                  {
+                                                    'userref': _model
+                                                        .parentuserNotifyremoved
+                                                        ?.parentsList,
+                                                    'schoolref': [
+                                                      columnSchoolRecord
+                                                          .reference
+                                                    ],
+                                                  },
+                                                ),
+                                              });
+                                              FFAppState().loopminparent =
+                                                  FFAppState().loopminparent +
+                                                      1;
                                               safeSetState(() {});
                                             }
                                             FFAppState().editclass = false;
@@ -3845,6 +3994,7 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
                                             FFAppState().loopmin = 0;
                                             FFAppState().AddTeachersClass = [];
                                             FFAppState().AddStudentClass = [];
+                                            FFAppState().loopminparent = 0;
                                             safeSetState(() {});
                                             await showDialog(
                                               context: context,
@@ -3905,6 +4055,8 @@ class _EditclassadminWidgetState extends State<EditclassadminWidget> {
                                                 ),
                                               }.withoutNulls,
                                             );
+
+                                            safeSetState(() {});
                                           },
                                           text: 'Update class',
                                           options: FFButtonOptions(

@@ -1,6 +1,7 @@
 import '/admin_dashboard/search_student_admin/search_student_admin_widget.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -59,6 +60,9 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
           .cast<DocumentReference>();
       _model.previousstudentsdata =
           _model.schoolDocument!.studentData.toList().cast<StudentListStruct>();
+      _model.addingToCLassref = _model.schoolDocument!.studentsList
+          .toList()
+          .cast<DocumentReference>();
       safeSetState(() {});
     });
   }
@@ -475,18 +479,14 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
                                                       studentsItem.classref,
                                                 ));
                                                 safeSetState(() {});
-
-                                                await studentsItem.studentId!
-                                                    .update({
-                                                  ...mapToFirestore(
-                                                    {
-                                                      'classref': FieldValue
-                                                          .arrayUnion([
-                                                        widget.classref
-                                                      ]),
-                                                    },
-                                                  ),
-                                                });
+                                                _model.addToAddingToCLassref(
+                                                    studentsItem.studentId!);
+                                                safeSetState(() {});
+                                                _model
+                                                    .removeFromRemovefromClass(
+                                                        studentsItem
+                                                            .studentId!);
+                                                safeSetState(() {});
                                               } else {
                                                 FFAppState()
                                                     .removeFromSelectedstudents(
@@ -504,18 +504,14 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
                                                         .cast<
                                                             StudentListStruct>();
                                                 safeSetState(() {});
-
-                                                await studentsItem.studentId!
-                                                    .update({
-                                                  ...mapToFirestore(
-                                                    {
-                                                      'classref': FieldValue
-                                                          .arrayRemove([
-                                                        widget.classref
-                                                      ]),
-                                                    },
-                                                  ),
-                                                });
+                                                _model.addToRemovefromClass(
+                                                    studentsItem.studentId!);
+                                                safeSetState(() {});
+                                                _model
+                                                    .removeFromAddingToCLassref(
+                                                        studentsItem
+                                                            .studentId!);
+                                                safeSetState(() {});
                                               }
                                             },
                                             child: Container(
@@ -589,6 +585,8 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
                                                         maxChars: 10,
                                                         replacement: '…',
                                                       ),
+                                                      textAlign:
+                                                          TextAlign.center,
                                                       style: FlutterFlowTheme
                                                               .of(context)
                                                           .bodyMedium
@@ -691,6 +689,186 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
                                             },
                                           ),
                                         });
+                                        await Future.wait([
+                                          Future(() async {
+                                            while (FFAppState().loopmin <
+                                                _model
+                                                    .addingToCLassref.length) {
+                                              await _model.addingToCLassref
+                                                  .elementAtOrNull(
+                                                      FFAppState().loopmin)!
+                                                  .update({
+                                                ...mapToFirestore(
+                                                  {
+                                                    'classref':
+                                                        FieldValue.arrayUnion(
+                                                            [widget.classref]),
+                                                  },
+                                                ),
+                                              });
+                                              _model.addstudent =
+                                                  await StudentsRecord
+                                                      .getDocumentOnce(_model
+                                                          .addingToCLassref
+                                                          .elementAtOrNull(
+                                                              FFAppState()
+                                                                  .loopmin)!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'Class Update',
+                                                notificationText:
+                                                    '${_model.addstudent?.studentName} has been added to the class ${_model.schoolDocument?.className}',
+                                                userRefs: _model
+                                                    .addstudent!.parentsList
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {
+                                                  'fromlogin': false,
+                                                },
+                                              );
+
+                                              await NotificationsRecord
+                                                  .collection
+                                                  .doc()
+                                                  .set({
+                                                ...createNotificationsRecordData(
+                                                  content:
+                                                      'A student\'s class updated',
+                                                  isread: false,
+                                                  notification:
+                                                      updateNotificationStruct(
+                                                    NotificationStruct(
+                                                      notificationTitle:
+                                                          'Student class has been updated',
+                                                      descriptions:
+                                                          '${_model.addstudent?.studentName} has been added class ${_model.schoolDocument?.className}',
+                                                      timeStamp:
+                                                          getCurrentTimestamp,
+                                                      isRead: false,
+                                                    ),
+                                                    clearUnsetFields: false,
+                                                    create: true,
+                                                  ),
+                                                  createDate:
+                                                      getCurrentTimestamp,
+                                                  descri:
+                                                      '${_model.addstudent?.studentName}has been added to the class ${_model.schoolDocument?.className}',
+                                                  addedby: currentUserReference,
+                                                  heading:
+                                                      'Student Class Updated',
+                                                ),
+                                                ...mapToFirestore(
+                                                  {
+                                                    'userref': _model.addstudent
+                                                        ?.parentsList,
+                                                    'schoolref': [
+                                                      widget.schoolref
+                                                    ],
+                                                  },
+                                                ),
+                                              });
+                                              FFAppState().loopmin =
+                                                  FFAppState().loopmin + 1;
+                                              safeSetState(() {});
+                                              FFAppState().loopmin =
+                                                  FFAppState().loopmin + 1;
+                                              safeSetState(() {});
+                                            }
+                                            FFAppState().loopmin = 0;
+                                            safeSetState(() {});
+                                          }),
+                                          Future(() async {
+                                            while (FFAppState().loopminparent <
+                                                _model.removefromClass.length) {
+                                              await _model.removefromClass
+                                                  .elementAtOrNull(FFAppState()
+                                                      .loopminparent)!
+                                                  .update({
+                                                ...mapToFirestore(
+                                                  {
+                                                    'classref':
+                                                        FieldValue.arrayRemove(
+                                                            [widget.classref]),
+                                                  },
+                                                ),
+                                              });
+                                              _model.removedstudent =
+                                                  await StudentsRecord
+                                                      .getDocumentOnce(_model
+                                                          .removefromClass
+                                                          .elementAtOrNull(
+                                                              FFAppState()
+                                                                  .loopminparent)!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'Class Update',
+                                                notificationText:
+                                                    '${_model.removedstudent?.studentName} has been removed from the class ${_model.schoolDocument?.className}',
+                                                userRefs: _model
+                                                    .removedstudent!.parentsList
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {
+                                                  'fromlogin': false,
+                                                },
+                                              );
+
+                                              await NotificationsRecord
+                                                  .collection
+                                                  .doc()
+                                                  .set({
+                                                ...createNotificationsRecordData(
+                                                  content:
+                                                      'A student\'s class updated',
+                                                  isread: false,
+                                                  notification:
+                                                      updateNotificationStruct(
+                                                    NotificationStruct(
+                                                      notificationTitle:
+                                                          'Student class has been updated',
+                                                      descriptions:
+                                                          '${_model.removedstudent?.studentName} has been removed from class ${_model.schoolDocument?.className}',
+                                                      timeStamp:
+                                                          getCurrentTimestamp,
+                                                      isRead: false,
+                                                    ),
+                                                    clearUnsetFields: false,
+                                                    create: true,
+                                                  ),
+                                                  createDate:
+                                                      getCurrentTimestamp,
+                                                  descri:
+                                                      '${_model.removedstudent?.studentName}has been removed from the class ${_model.schoolDocument?.className}',
+                                                  addedby: currentUserReference,
+                                                  heading:
+                                                      'Student Class Updated',
+                                                ),
+                                                ...mapToFirestore(
+                                                  {
+                                                    'userref': _model
+                                                        .removedstudent
+                                                        ?.parentsList,
+                                                    'schoolref': [
+                                                      widget.schoolref
+                                                    ],
+                                                  },
+                                                ),
+                                              });
+                                              FFAppState().loopmin =
+                                                  FFAppState().loopmin + 1;
+                                              safeSetState(() {});
+                                              FFAppState().loopmin =
+                                                  FFAppState().loopmin + 1;
+                                              safeSetState(() {});
+                                              FFAppState().loopminparent =
+                                                  FFAppState().loopminparent +
+                                                      1;
+                                              safeSetState(() {});
+                                            }
+                                            FFAppState().loopminparent = 0;
+                                            safeSetState(() {});
+                                          }),
+                                        ]);
                                         FFAppState().selectedstudents = [];
                                         FFAppState().AddStudentClass = [];
                                         safeSetState(() {});
@@ -757,6 +935,8 @@ class _SelectStudentsAdminWidgetState extends State<SelectStudentsAdminWidget> {
                                           ),
                                         );
                                       }
+
+                                      safeSetState(() {});
                                     },
                                     text: 'Update Students',
                                     options: FFButtonOptions(

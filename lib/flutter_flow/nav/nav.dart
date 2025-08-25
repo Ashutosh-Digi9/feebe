@@ -1542,6 +1542,12 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               isList: true,
               structBuilder: ParentsDetailsStruct.fromSerializableMap,
             ),
+            schoolref: params.getParam(
+              'schoolref',
+              ParamType.DocumentReference,
+              isList: false,
+              collectionNamePath: ['School'],
+            ),
           ),
         ),
         FFRoute(
@@ -1619,6 +1625,23 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               structBuilder: EventsNoticeStruct.fromSerializableMap,
             ),
           ),
+        ),
+        FFRoute(
+          name: CpmpressiontestingWidget.routeName,
+          path: CpmpressiontestingWidget.routePath,
+          builder: (context, params) => CpmpressiontestingWidget(
+            schoolRef: params.getParam(
+              'schoolRef',
+              ParamType.DocumentReference,
+              isList: false,
+              collectionNamePath: ['School'],
+            ),
+          ),
+        ),
+        FFRoute(
+          name: NointernetscreenWidget.routeName,
+          path: NointernetscreenWidget.routePath,
+          builder: (context, params) => NointernetscreenWidget(),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
       observers: [routeObserver],

@@ -93,6 +93,11 @@ class FFAppState extends ChangeNotifier {
     _safeInit(() {
       _page3 = prefs.getInt('ff_page3') ?? _page3;
     });
+    _safeInit(() {
+      _currentdeviceLocation =
+          latLngFromString(prefs.getString('ff_currentdeviceLocation')) ??
+              _currentdeviceLocation;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -770,6 +775,46 @@ class FFAppState extends ChangeNotifier {
   bool get isScroll => _isScroll;
   set isScroll(bool value) {
     _isScroll = value;
+  }
+
+  LatLng? _currentdeviceLocation;
+  LatLng? get currentdeviceLocation => _currentdeviceLocation;
+  set currentdeviceLocation(LatLng? value) {
+    _currentdeviceLocation = value;
+    value != null
+        ? prefs.setString('ff_currentdeviceLocation', value.serialize())
+        : prefs.remove('ff_currentdeviceLocation');
+  }
+
+  List<ParentStudentEditStruct> _parentStudentEditDob = [];
+  List<ParentStudentEditStruct> get parentStudentEditDob =>
+      _parentStudentEditDob;
+  set parentStudentEditDob(List<ParentStudentEditStruct> value) {
+    _parentStudentEditDob = value;
+  }
+
+  void addToParentStudentEditDob(ParentStudentEditStruct value) {
+    parentStudentEditDob.add(value);
+  }
+
+  void removeFromParentStudentEditDob(ParentStudentEditStruct value) {
+    parentStudentEditDob.remove(value);
+  }
+
+  void removeAtIndexFromParentStudentEditDob(int index) {
+    parentStudentEditDob.removeAt(index);
+  }
+
+  void updateParentStudentEditDobAtIndex(
+    int index,
+    ParentStudentEditStruct Function(ParentStudentEditStruct) updateFn,
+  ) {
+    parentStudentEditDob[index] = updateFn(_parentStudentEditDob[index]);
+  }
+
+  void insertAtIndexInParentStudentEditDob(
+      int index, ParentStudentEditStruct value) {
+    parentStudentEditDob.insert(index, value);
   }
 }
 

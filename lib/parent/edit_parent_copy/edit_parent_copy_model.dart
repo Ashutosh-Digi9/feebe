@@ -106,6 +106,8 @@ class EditParentCopyModel extends FlutterFlowModel<EditParentCopyWidget> {
   SchoolRecord? school;
   // Stores action output result for [Backend Call - Read Document] action in Next12 widget.
   SchoolClassRecord? classes;
+  // Stores action output result for [Backend Call - Read Document] action in Next12 widget.
+  SchoolRecord? schoolnotify;
 
   @override
   void initState(BuildContext context) {

@@ -28,6 +28,8 @@ class EventDetailsModel extends FlutterFlowModel<EventDetailsWidget> {
 
   bool viewppt = false;
 
+  bool viewVideo = false;
+
   @override
   void initState(BuildContext context) {}
 

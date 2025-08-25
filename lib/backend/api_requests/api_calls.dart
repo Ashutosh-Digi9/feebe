@@ -623,6 +623,139 @@ class ForgotpasswordCall {
   }
 }
 
+class ImageCompressionCall {
+  static Future<ApiCallResponse> call({
+    FFUploadedFile? image,
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'Image compression',
+      apiUrl: 'https://feebecreate-account.vercel.app/compress-image',
+      callType: ApiCallType.POST,
+      headers: {},
+      params: {
+        'image': image,
+      },
+      bodyType: BodyType.MULTIPART,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+class ImageCompressionWithURLCall {
+  static Future<ApiCallResponse> call({
+    String? imageUrl = '',
+  }) async {
+    final ffApiRequestBody = '''
+{
+  "imageUrl": "${escapeStringForJson(imageUrl)}"
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'Image compression withURL',
+      apiUrl: 'https://feebecreate-account.vercel.app/compress-from-url',
+      callType: ApiCallType.POST,
+      headers: {},
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+class OrientationCall {
+  static Future<ApiCallResponse> call({
+    String? imageUrl = '',
+  }) async {
+    final ffApiRequestBody = '''
+{
+  "imageUrl": "${escapeStringForJson(imageUrl)}"
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'orientation',
+      apiUrl: 'https://feebecreate-account.vercel.app/fix-orientation',
+      callType: ApiCallType.POST,
+      headers: {},
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+class RefreshUrlCall {
+  static Future<ApiCallResponse> call({
+    String? url = '',
+  }) async {
+    final ffApiRequestBody = '''
+{
+  "url": "${escapeStringForJson(url)}"
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'refreshUrl',
+      apiUrl: 'https://feebecreate-account.vercel.app/refresh-signed-url',
+      callType: ApiCallType.POST,
+      headers: {},
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static String? updatedURl(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.url''',
+      ));
+}
+
+class RoateimageCall {
+  static Future<ApiCallResponse> call({
+    String? imageUrl = '',
+  }) async {
+    final ffApiRequestBody = '''
+{
+  "imageUrl": "${escapeStringForJson(imageUrl)}"
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'roateimage',
+      apiUrl: 'https://feebecreate-account.vercel.app/rotate-image',
+      callType: ApiCallType.POST,
+      headers: {},
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
 class ApiPagingParams {
   int nextPageNumber = 0;
   int numItems = 0;

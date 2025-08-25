@@ -1976,6 +1976,7 @@ class _AddSchoolManuallySAWidgetState extends State<AddSchoolManuallySAWidget> {
                                             .bodyMedium
                                             .fontStyle,
                                       ),
+                                  keyboardType: TextInputType.emailAddress,
                                   cursorColor:
                                       FlutterFlowTheme.of(context).primaryText,
                                   validator: _model
@@ -1991,8 +1992,6 @@ class _AddSchoolManuallySAWidgetState extends State<AddSchoolManuallySAWidget> {
                                               TextCapitalization.none),
                                         );
                                       }),
-                                    FilteringTextInputFormatter.allow(
-                                        RegExp('[a-z0-9@.]'))
                                   ],
                                 ),
                               ),

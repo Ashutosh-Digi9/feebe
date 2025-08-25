@@ -3,9 +3,11 @@ import '/backend/api_requests/api_calls.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'login_model.dart';
@@ -25,11 +27,17 @@ class _LoginWidgetState extends State<LoginWidget> {
   late LoginModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+  LatLng? currentUserLocationValue;
 
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => LoginModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.isinternet = await actions.noInternetnavigation();
+    });
 
     _model.emailTextController ??= TextEditingController();
     _model.emailFocusNode ??= FocusNode();
@@ -399,115 +407,161 @@ class _LoginWidgetState extends State<LoginWidget> {
                                   (_model.lasfield == 0))
                               ? null
                               : () async {
+                                  currentUserLocationValue =
+                                      await getCurrentUserLocation(
+                                          defaultLocation: LatLng(0.0, 0.0));
                                   if (_model.formKey.currentState == null ||
                                       !_model.formKey.currentState!
                                           .validate()) {
                                     return;
                                   }
-                                  GoRouter.of(context).prepareAuthEvent();
-
-                                  final user =
-                                      await authManager.signInWithEmail(
-                                    context,
-                                    (functions.isValidEmail(
+                                  _model.checkUserCredential =
+                                      await CheckCrediantialsCall.call(
+                                    email: functions.isValidEmail(
                                             _model.emailTextController.text)
                                         ? _model.emailTextController.text
-                                        : '${_model.emailTextController.text}@feebe.in'),
-                                    _model.passwordTextController.text,
+                                        : '${_model.emailTextController.text}@feebe.in',
+                                    password:
+                                        _model.passwordTextController.text,
                                   );
-                                  if (user == null) {
-                                    return;
-                                  }
 
-                                  if (valueOrDefault(
-                                          currentUserDocument?.userRole, 0) ==
-                                      1) {
-                                    context.goNamedAuth(
-                                      DashboardWidget.routeName,
-                                      context.mounted,
-                                      queryParameters: {
-                                        'fromlogin': serializeParam(
-                                          true,
-                                          ParamType.bool,
-                                        ),
-                                      }.withoutNulls,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
+                                  if (CheckCrediantialsCall.success(
+                                    (_model.checkUserCredential?.jsonBody ??
+                                        ''),
+                                  )!) {
+                                    GoRouter.of(context).prepareAuthEvent();
+
+                                    final user =
+                                        await authManager.signInWithEmail(
+                                      context,
+                                      (functions.isValidEmail(
+                                              _model.emailTextController.text)
+                                          ? _model.emailTextController.text
+                                          : '${_model.emailTextController.text}@feebe.in'),
+                                      _model.passwordTextController.text,
                                     );
-                                  } else if (valueOrDefault(
-                                          currentUserDocument?.userRole, 0) ==
-                                      2) {
-                                    context.goNamedAuth(
-                                      DashboardWidget.routeName,
-                                      context.mounted,
-                                      queryParameters: {
-                                        'fromlogin': serializeParam(
-                                          true,
-                                          ParamType.bool,
+                                    if (user == null) {
+                                      return;
+                                    }
+
+                                    FFAppState().currentdeviceLocation =
+                                        currentUserLocationValue;
+                                    safeSetState(() {});
+                                    if (valueOrDefault(
+                                            currentUserDocument?.userRole, 0) ==
+                                        1) {
+                                      context.goNamedAuth(
+                                        DashboardWidget.routeName,
+                                        context.mounted,
+                                        queryParameters: {
+                                          'fromlogin': serializeParam(
+                                            true,
+                                            ParamType.bool,
+                                          ),
+                                        }.withoutNulls,
+                                        extra: <String, dynamic>{
+                                          kTransitionInfoKey: TransitionInfo(
+                                            hasTransition: true,
+                                            transitionType:
+                                                PageTransitionType.fade,
+                                          ),
+                                        },
+                                      );
+                                    } else if (valueOrDefault(
+                                            currentUserDocument?.userRole, 0) ==
+                                        2) {
+                                      context.goNamedAuth(
+                                        DashboardWidget.routeName,
+                                        context.mounted,
+                                        queryParameters: {
+                                          'fromlogin': serializeParam(
+                                            true,
+                                            ParamType.bool,
+                                          ),
+                                        }.withoutNulls,
+                                        extra: <String, dynamic>{
+                                          kTransitionInfoKey: TransitionInfo(
+                                            hasTransition: true,
+                                            transitionType:
+                                                PageTransitionType.fade,
+                                          ),
+                                        },
+                                      );
+                                    } else if (valueOrDefault(
+                                            currentUserDocument?.userRole, 0) ==
+                                        3) {
+                                      context.goNamedAuth(
+                                        DashboardWidget.routeName,
+                                        context.mounted,
+                                        queryParameters: {
+                                          'fromlogin': serializeParam(
+                                            true,
+                                            ParamType.bool,
+                                          ),
+                                        }.withoutNulls,
+                                        extra: <String, dynamic>{
+                                          kTransitionInfoKey: TransitionInfo(
+                                            hasTransition: true,
+                                            transitionType:
+                                                PageTransitionType.fade,
+                                          ),
+                                        },
+                                      );
+                                    } else if (valueOrDefault(
+                                            currentUserDocument?.userRole, 0) ==
+                                        4) {
+                                      context.goNamedAuth(
+                                        DashboardWidget.routeName,
+                                        context.mounted,
+                                        queryParameters: {
+                                          'fromlogin': serializeParam(
+                                            true,
+                                            ParamType.bool,
+                                          ),
+                                        }.withoutNulls,
+                                        extra: <String, dynamic>{
+                                          kTransitionInfoKey: TransitionInfo(
+                                            hasTransition: true,
+                                            transitionType:
+                                                PageTransitionType.fade,
+                                          ),
+                                        },
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'You do not have the necessary permissions to access.  If you believe this is an error, or if you need access, please contact your Super Admin for assistance.',
+                                            style: TextStyle(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .secondary,
                                         ),
-                                      }.withoutNulls,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
-                                    );
-                                  } else if (valueOrDefault(
-                                          currentUserDocument?.userRole, 0) ==
-                                      3) {
-                                    context.goNamedAuth(
-                                      DashboardWidget.routeName,
-                                      context.mounted,
-                                      queryParameters: {
-                                        'fromlogin': serializeParam(
-                                          true,
-                                          ParamType.bool,
-                                        ),
-                                      }.withoutNulls,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
-                                    );
-                                  } else if (valueOrDefault(
-                                          currentUserDocument?.userRole, 0) ==
-                                      4) {
-                                    context.goNamedAuth(
-                                      DashboardWidget.routeName,
-                                      context.mounted,
-                                      queryParameters: {
-                                        'fromlogin': serializeParam(
-                                          true,
-                                          ParamType.bool,
-                                        ),
-                                      }.withoutNulls,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
-                                    );
+                                      );
+                                    }
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'You do not have the necessary permissions to access.  If you believe this is an error, or if you need access, please contact your Super Admin for assistance.',
-                                          style: TextStyle(
+                                          '${CheckCrediantialsCall.message(
+                                            (_model.checkUserCredential
+                                                    ?.jsonBody ??
+                                                ''),
+                                          )} ......',
+                                          style: GoogleFonts.nunito(
                                             color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            fontWeight: FontWeight.w500,
+                                                .error,
+                                            fontWeight: FontWeight.w300,
+                                            fontSize: 16.0,
                                           ),
                                         ),
                                         duration: Duration(milliseconds: 4000),
@@ -517,6 +571,8 @@ class _LoginWidgetState extends State<LoginWidget> {
                                       ),
                                     );
                                   }
+
+                                  safeSetState(() {});
                                 },
                           text: 'Log In',
                           options: FFButtonOptions(

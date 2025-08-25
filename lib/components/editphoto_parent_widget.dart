@@ -84,6 +84,7 @@ class _EditphotoParentWidgetState extends State<EditphotoParentWidget> {
                           highlightColor: Colors.transparent,
                           onTap: () async {
                             final selectedMedia = await selectMedia(
+                              imageQuality: 8,
                               multiImage: false,
                             );
                             if (selectedMedia != null &&
@@ -186,6 +187,7 @@ class _EditphotoParentWidgetState extends State<EditphotoParentWidget> {
                           highlightColor: Colors.transparent,
                           onTap: () async {
                             final selectedMedia = await selectMedia(
+                              imageQuality: 8,
                               mediaSource: MediaSource.photoGallery,
                               multiImage: false,
                             );

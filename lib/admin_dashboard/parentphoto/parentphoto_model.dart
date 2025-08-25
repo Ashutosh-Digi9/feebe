@@ -16,10 +16,10 @@ class ParentphotoModel extends FlutterFlowModel<ParentphotoWidget> {
       FFUploadedFile(bytes: Uint8List.fromList([]));
   String uploadedFileUrl_camera123 = '';
 
-  bool isDataUploading_camera1234 = false;
-  FFUploadedFile uploadedLocalFile_camera1234 =
+  bool isDataUploading_gallery1234 = false;
+  FFUploadedFile uploadedLocalFile_gallery1234 =
       FFUploadedFile(bytes: Uint8List.fromList([]));
-  String uploadedFileUrl_camera1234 = '';
+  String uploadedFileUrl_gallery1234 = '';
 
   @override
   void initState(BuildContext context) {}

@@ -50,6 +50,7 @@ class _ParentProfileWidgetState extends State<ParentProfileWidget> {
       _model.updatedlilst = await actions.insertintoindex1(
         widget.parentlist?.toList(),
         currentUserReference,
+        currentPhoneNumber,
       );
       _model.parentslist =
           _model.updatedlilst!.toList().cast<ParentsDetailsStruct>();
@@ -158,15 +159,14 @@ class _ParentProfileWidgetState extends State<ParentProfileWidget> {
                                           studentsref: widget.studentref,
                                           prents: widget.parentlist,
                                           adddress: widget.address,
-                                          gur: widget.parentlist
-                                                      ?.where((e) =>
-                                                          e.parentRelation !=
-                                                              '')
-                                                      .toList()
-                                                      .length ==
-                                                  0
-                                              ? false
-                                              : true,
+                                          gur: widget.parentlist!
+                                                  .where((e) =>
+                                                      e.parentRelation ==
+                                                      'Guardian')
+                                                  .toList()
+                                                  .isNotEmpty
+                                              ? true
+                                              : false,
                                         ),
                                       ),
                                     ),
@@ -371,6 +371,7 @@ class _ParentProfileWidgetState extends State<ParentProfileWidget> {
                                         await actions.insertintoindex1(
                                       widget.parentlist?.toList(),
                                       parentsItem.userRef,
+                                      parentsItem.parentsPhone,
                                     );
                                     _model.parentslist = _model.newUpdatedlist!
                                         .toList()

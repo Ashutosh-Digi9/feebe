@@ -189,7 +189,7 @@ class _IndistudentmainpagesWidgetState
                                   await showAlignedDialog(
                                     context: context,
                                     isGlobal: false,
-                                    avoidOverflow: false,
+                                    avoidOverflow: true,
                                     targetAnchor: AlignmentDirectional(0.0, 0.0)
                                         .resolve(Directionality.of(context)),
                                     followerAnchor: AlignmentDirectional(
@@ -206,14 +206,14 @@ class _IndistudentmainpagesWidgetState
                                                 ?.unfocus();
                                           },
                                           child: Container(
-                                            height: MediaQuery.sizeOf(context)
-                                                    .height *
-                                                0.1,
+                                            height: 150.0,
                                             width: MediaQuery.sizeOf(context)
                                                     .width *
                                                 0.42,
                                             child: EditIndiStudentWidget(
-                                              studentref: widget.studentsref!,
+                                              studentref:
+                                                  indistudentmainpagesStudentsRecord
+                                                      .reference,
                                               schoolref: widget.schoolref!,
                                               stduentdatatype:
                                                   StudentListStruct(
@@ -716,6 +716,7 @@ class _IndistudentmainpagesWidgetState
                                 padding: EdgeInsets.all(5.0),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.max,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Align(
                                       alignment:
@@ -750,81 +751,128 @@ class _IndistudentmainpagesWidgetState
                                         ),
                                       ),
                                     ),
-                                    Builder(
-                                      builder: (context) {
-                                        final parents =
-                                            indistudentmainpagesStudentsRecord
-                                                .parentsDetails
-                                                .toList()
-                                                .take(2)
-                                                .toList();
+                                    Padding(
+                                      padding: EdgeInsets.all(3.0),
+                                      child: Builder(
+                                        builder: (context) {
+                                          final parents =
+                                              indistudentmainpagesStudentsRecord
+                                                  .parentsDetails
+                                                  .toList();
 
-                                        return Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: List.generate(
-                                              parents.length, (parentsIndex) {
-                                            final parentsItem =
-                                                parents[parentsIndex];
-                                            return Padding(
-                                              padding: EdgeInsets.all(10.0),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.max,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceEvenly,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Container(
-                                                    width: MediaQuery.sizeOf(
-                                                                context)
-                                                            .width *
-                                                        0.35,
-                                                    decoration: BoxDecoration(),
-                                                    child: Column(
-                                                      mainAxisSize:
-                                                          MainAxisSize.max,
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .start,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Align(
-                                                          alignment:
-                                                              AlignmentDirectional(
-                                                                  0.0, 0.0),
-                                                          child: Container(
-                                                            width: 60.0,
-                                                            height: 60.0,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                            child: InkWell(
-                                                              splashColor: Colors
-                                                                  .transparent,
-                                                              focusColor: Colors
-                                                                  .transparent,
-                                                              hoverColor: Colors
-                                                                  .transparent,
-                                                              highlightColor:
-                                                                  Colors
+                                          return SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.max,
+                                              children:
+                                                  List.generate(parents.length,
+                                                      (parentsIndex) {
+                                                final parentsItem =
+                                                    parents[parentsIndex];
+                                                return Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.max,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Align(
+                                                      alignment:
+                                                          AlignmentDirectional(
+                                                              0.0, -1.0),
+                                                      child: Container(
+                                                        width: 150.0,
+                                                        decoration:
+                                                            BoxDecoration(),
+                                                        child: Column(
+                                                          mainAxisSize:
+                                                              MainAxisSize.max,
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            Align(
+                                                              alignment:
+                                                                  AlignmentDirectional(
+                                                                      0.0,
+                                                                      -1.0),
+                                                              child: Container(
+                                                                width: 60.0,
+                                                                height: 60.0,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                ),
+                                                                child: InkWell(
+                                                                  splashColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  focusColor: Colors
                                                                       .transparent,
-                                                              onTap: () async {
-                                                                await Navigator
-                                                                    .push(
-                                                                  context,
-                                                                  PageTransition(
-                                                                    type: PageTransitionType
-                                                                        .fade,
+                                                                  hoverColor: Colors
+                                                                      .transparent,
+                                                                  highlightColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  onTap:
+                                                                      () async {
+                                                                    await Navigator
+                                                                        .push(
+                                                                      context,
+                                                                      PageTransition(
+                                                                        type: PageTransitionType
+                                                                            .fade,
+                                                                        child:
+                                                                            FlutterFlowExpandedImageView(
+                                                                          image:
+                                                                              Image.network(
+                                                                            valueOrDefault<String>(
+                                                                              !functions.isBlank(parentsItem.parentImage) ? parentsItem.parentImage : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                                              'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                                            ),
+                                                                            fit:
+                                                                                BoxFit.contain,
+                                                                          ),
+                                                                          allowRotation:
+                                                                              false,
+                                                                          tag: valueOrDefault<
+                                                                              String>(
+                                                                            !functions.isBlank(parentsItem.parentImage)
+                                                                                ? parentsItem.parentImage
+                                                                                : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                                            'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png' +
+                                                                                '$parentsIndex',
+                                                                          ),
+                                                                          useHeroAnimation:
+                                                                              true,
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                  child: Hero(
+                                                                    tag: valueOrDefault<
+                                                                        String>(
+                                                                      !functions.isBlank(parentsItem
+                                                                              .parentImage)
+                                                                          ? parentsItem
+                                                                              .parentImage
+                                                                          : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                                      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png' +
+                                                                          '$parentsIndex',
+                                                                    ),
+                                                                    transitionOnUserGestures:
+                                                                        true,
                                                                     child:
-                                                                        FlutterFlowExpandedImageView(
-                                                                      image: Image
+                                                                        ClipRRect(
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                              60.0),
+                                                                      child: Image
                                                                           .network(
                                                                         valueOrDefault<
                                                                             String>(
@@ -833,370 +881,307 @@ class _IndistudentmainpagesWidgetState
                                                                               : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
                                                                           'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
                                                                         ),
+                                                                        width:
+                                                                            60.0,
                                                                         fit: BoxFit
-                                                                            .contain,
+                                                                            .cover,
                                                                       ),
-                                                                      allowRotation:
-                                                                          false,
-                                                                      tag: valueOrDefault<
-                                                                          String>(
-                                                                        !functions.isBlank(parentsItem.parentImage)
-                                                                            ? parentsItem.parentImage
-                                                                            : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                        'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png' +
-                                                                            '$parentsIndex',
-                                                                      ),
-                                                                      useHeroAnimation:
-                                                                          true,
                                                                     ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                              child: Hero(
-                                                                tag:
-                                                                    valueOrDefault<
-                                                                        String>(
-                                                                  !functions.isBlank(
-                                                                          parentsItem
-                                                                              .parentImage)
-                                                                      ? parentsItem
-                                                                          .parentImage
-                                                                      : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                  'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png' +
-                                                                      '$parentsIndex',
-                                                                ),
-                                                                transitionOnUserGestures:
-                                                                    true,
-                                                                child:
-                                                                    ClipRRect(
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              60.0),
-                                                                  child: Image
-                                                                      .network(
-                                                                    valueOrDefault<
-                                                                        String>(
-                                                                      !functions.isBlank(parentsItem
-                                                                              .parentImage)
-                                                                          ? parentsItem
-                                                                              .parentImage
-                                                                          : 'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                                    ),
-                                                                    width: 60.0,
-                                                                    fit: BoxFit
-                                                                        .cover,
                                                                   ),
                                                                 ),
                                                               ),
                                                             ),
-                                                          ),
-                                                        ),
-                                                        Padding(
-                                                          padding:
-                                                              EdgeInsetsDirectional
-                                                                  .fromSTEB(
-                                                                      0.0,
-                                                                      0.0,
-                                                                      0.0,
-                                                                      5.0),
-                                                          child: Text(
-                                                            valueOrDefault<
-                                                                String>(
-                                                              parentsItem
-                                                                  .parentsName,
-                                                              'name',
-                                                            ),
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .bodyMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .nunito(
-                                                                    fontWeight: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontWeight,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .text1,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontWeight,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
+                                                            Padding(
+                                                              padding:
+                                                                  EdgeInsetsDirectional
+                                                                      .fromSTEB(
+                                                                          0.0,
+                                                                          0.0,
+                                                                          0.0,
+                                                                          5.0),
+                                                              child: Text(
+                                                                valueOrDefault<
+                                                                    String>(
+                                                                  parentsItem
+                                                                      .parentsName,
+                                                                  'name',
                                                                 ),
-                                                          ),
-                                                        ),
-                                                        Padding(
-                                                          padding:
-                                                              EdgeInsetsDirectional
-                                                                  .fromSTEB(
-                                                                      0.0,
-                                                                      0.0,
-                                                                      0.0,
-                                                                      10.0),
-                                                          child: Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .spaceBetween,
-                                                            children: [
-                                                              Align(
-                                                                alignment:
-                                                                    AlignmentDirectional(
-                                                                        0.0,
-                                                                        0.0),
-                                                                child: Text(
-                                                                  valueOrDefault<
-                                                                      String>(
-                                                                    parentsItem
-                                                                        .parentsPhone,
-                                                                    '9999999999',
-                                                                  ),
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .nunito(
-                                                                          fontWeight:
-                                                                              FontWeight.normal,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        color: FlutterFlowTheme.of(context)
-                                                                            .text1,
-                                                                        letterSpacing:
+                                                                style: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .override(
+                                                                      font: GoogleFonts
+                                                                          .nunito(
+                                                                        fontWeight: FlutterFlowTheme.of(context)
+                                                                            .bodyMedium
+                                                                            .fontWeight,
+                                                                        fontStyle: FlutterFlowTheme.of(context)
+                                                                            .bodyMedium
+                                                                            .fontStyle,
+                                                                      ),
+                                                                      color: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .text1,
+                                                                      letterSpacing:
+                                                                          0.0,
+                                                                      fontWeight: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .bodyMedium
+                                                                          .fontWeight,
+                                                                      fontStyle: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .bodyMedium
+                                                                          .fontStyle,
+                                                                    ),
+                                                              ),
+                                                            ),
+                                                            Padding(
+                                                              padding:
+                                                                  EdgeInsetsDirectional
+                                                                      .fromSTEB(
+                                                                          0.0,
+                                                                          0.0,
+                                                                          0.0,
+                                                                          10.0),
+                                                              child: Row(
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .max,
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: [
+                                                                  Align(
+                                                                    alignment:
+                                                                        AlignmentDirectional(
                                                                             0.0,
+                                                                            0.0),
+                                                                    child: Text(
+                                                                      valueOrDefault<
+                                                                          String>(
+                                                                        parentsItem
+                                                                            .parentsPhone,
+                                                                        '9999999999',
+                                                                      ),
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .bodyMedium
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.nunito(
+                                                                              fontWeight: FontWeight.normal,
+                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).text1,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FontWeight.normal,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  ),
+                                                                  InkWell(
+                                                                    splashColor:
+                                                                        Colors
+                                                                            .transparent,
+                                                                    focusColor:
+                                                                        Colors
+                                                                            .transparent,
+                                                                    hoverColor:
+                                                                        Colors
+                                                                            .transparent,
+                                                                    highlightColor:
+                                                                        Colors
+                                                                            .transparent,
+                                                                    onTap:
+                                                                        () async {
+                                                                      await launchUrl(
+                                                                          Uri(
+                                                                        scheme:
+                                                                            'tel',
+                                                                        path: parentsItem
+                                                                            .parentsPhone,
+                                                                      ));
+                                                                    },
+                                                                    child: Icon(
+                                                                      Icons
+                                                                          .call,
+                                                                      color: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .primary,
+                                                                      size:
+                                                                          24.0,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            Padding(
+                                                              padding:
+                                                                  EdgeInsetsDirectional
+                                                                      .fromSTEB(
+                                                                          0.0,
+                                                                          0.0,
+                                                                          0.0,
+                                                                          5.0),
+                                                              child: Text(
+                                                                parentsItem.isemail ==
+                                                                        true
+                                                                    ? valueOrDefault<
+                                                                        String>(
+                                                                        parentsItem
+                                                                            .parentsEmail,
+                                                                        'eer@gmail.com',
+                                                                      )
+                                                                    : functions.getUsernameFromEmail(
+                                                                        valueOrDefault<
+                                                                            String>(
+                                                                        parentsItem
+                                                                            .parentsEmail,
+                                                                        'eer@gmail.com',
+                                                                      )),
+                                                                style: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .override(
+                                                                      font: GoogleFonts
+                                                                          .nunito(
                                                                         fontWeight:
                                                                             FontWeight.normal,
                                                                         fontStyle: FlutterFlowTheme.of(context)
                                                                             .bodyMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                ),
-                                                              ),
-                                                              InkWell(
-                                                                splashColor: Colors
-                                                                    .transparent,
-                                                                focusColor: Colors
-                                                                    .transparent,
-                                                                hoverColor: Colors
-                                                                    .transparent,
-                                                                highlightColor:
-                                                                    Colors
-                                                                        .transparent,
-                                                                onTap:
-                                                                    () async {
-                                                                  await launchUrl(
-                                                                      Uri(
-                                                                    scheme:
-                                                                        'tel',
-                                                                    path: parentsItem
-                                                                        .parentsPhone,
-                                                                  ));
-                                                                },
-                                                                child: Icon(
-                                                                  Icons.call,
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .primary,
-                                                                  size: 24.0,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        Padding(
-                                                          padding:
-                                                              EdgeInsetsDirectional
-                                                                  .fromSTEB(
-                                                                      0.0,
-                                                                      0.0,
-                                                                      0.0,
-                                                                      5.0),
-                                                          child: Text(
-                                                            parentsItem.isemail ==
-                                                                    true
-                                                                ? valueOrDefault<
-                                                                    String>(
-                                                                    parentsItem
-                                                                        .parentsEmail,
-                                                                    'eer@gmail.com',
-                                                                  )
-                                                                : functions.getUsernameFromEmail(
-                                                                    valueOrDefault<
-                                                                        String>(
-                                                                    parentsItem
-                                                                        .parentsEmail,
-                                                                    'eer@gmail.com',
-                                                                  )),
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .bodyMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .nunito(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .normal,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .text1,
-                                                                  fontSize:
-                                                                      12.0,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .normal,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                        if ((parentsItem
-                                                                        .document !=
-                                                                    '') &&
-                                                            functions
-                                                                .containsFirebaseLink(
-                                                                    parentsItem
-                                                                        .document))
-                                                          Padding(
-                                                            padding:
-                                                                EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        10.0,
-                                                                        0.0,
-                                                                        0.0),
-                                                            child:
-                                                                FFButtonWidget(
-                                                              onPressed:
-                                                                  () async {
-                                                                await launchURL(
-                                                                    parentsItem
-                                                                        .document);
-                                                              },
-                                                              text:
-                                                                  'View Document',
-                                                              icon: FaIcon(
-                                                                FontAwesomeIcons
-                                                                    .fileAlt,
-                                                                size: 16.0,
-                                                              ),
-                                                              options:
-                                                                  FFButtonOptions(
-                                                                width: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .width *
-                                                                    0.3,
-                                                                height: MediaQuery.sizeOf(
-                                                                            context)
-                                                                        .height *
-                                                                    0.04,
-                                                                padding:
-                                                                    EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            5.0,
-                                                                            0.0,
-                                                                            16.0,
-                                                                            0.0),
-                                                                iconPadding:
-                                                                    EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0),
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondary,
-                                                                textStyle: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .titleSmall
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .nunito(
-                                                                        fontWeight:
-                                                                            FontWeight.w500,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .titleSmall
-                                                                            .fontStyle,
-                                                                      ),
                                                                       color: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .primaryBackground,
+                                                                          .text1,
                                                                       fontSize:
                                                                           12.0,
                                                                       letterSpacing:
                                                                           0.0,
                                                                       fontWeight:
                                                                           FontWeight
-                                                                              .w500,
+                                                                              .normal,
                                                                       fontStyle: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .titleSmall
+                                                                          .bodyMedium
                                                                           .fontStyle,
                                                                     ),
-                                                                elevation: 0.0,
-                                                                borderSide:
-                                                                    BorderSide(
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .secondary,
-                                                                ),
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            8.0),
                                                               ),
                                                             ),
-                                                          ),
-                                                      ].divide(SizedBox(
-                                                          height: 5.0)),
-                                                    ),
-                                                  ),
-                                                  if (!functions.eventnumber(
-                                                      functions.serialnumber(
-                                                          parentsIndex)))
-                                                    SizedBox(
-                                                      height: 200.0,
-                                                      child: VerticalDivider(
-                                                        thickness: 2.0,
-                                                        color: FlutterFlowTheme
-                                                                .of(context)
-                                                            .primaryBackground,
+                                                            if (parentsItem
+                                                                        .document !=
+                                                                    '')
+                                                              Padding(
+                                                                padding:
+                                                                    EdgeInsetsDirectional
+                                                                        .fromSTEB(
+                                                                            0.0,
+                                                                            10.0,
+                                                                            0.0,
+                                                                            0.0),
+                                                                child:
+                                                                    FFButtonWidget(
+                                                                  onPressed:
+                                                                      () async {
+                                                                    await launchURL(
+                                                                        parentsItem
+                                                                            .document);
+                                                                  },
+                                                                  text:
+                                                                      'View Document',
+                                                                  icon: FaIcon(
+                                                                    FontAwesomeIcons
+                                                                        .fileAlt,
+                                                                    size: 16.0,
+                                                                  ),
+                                                                  options:
+                                                                      FFButtonOptions(
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        0.3,
+                                                                    height: MediaQuery.sizeOf(context)
+                                                                            .height *
+                                                                        0.04,
+                                                                    padding: EdgeInsetsDirectional
+                                                                        .fromSTEB(
+                                                                            5.0,
+                                                                            0.0,
+                                                                            16.0,
+                                                                            0.0),
+                                                                    iconPadding:
+                                                                        EdgeInsetsDirectional.fromSTEB(
+                                                                            0.0,
+                                                                            0.0,
+                                                                            0.0,
+                                                                            0.0),
+                                                                    color: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .secondary,
+                                                                    textStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .override(
+                                                                          font:
+                                                                              GoogleFonts.nunito(
+                                                                            fontWeight:
+                                                                                FontWeight.w500,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                          ),
+                                                                          color:
+                                                                              FlutterFlowTheme.of(context).primaryBackground,
+                                                                          fontSize:
+                                                                              12.0,
+                                                                          letterSpacing:
+                                                                              0.0,
+                                                                          fontWeight:
+                                                                              FontWeight.w500,
+                                                                          fontStyle: FlutterFlowTheme.of(context)
+                                                                              .titleSmall
+                                                                              .fontStyle,
+                                                                        ),
+                                                                    elevation:
+                                                                        0.0,
+                                                                    borderSide:
+                                                                        BorderSide(
+                                                                      color: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .secondary,
+                                                                    ),
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            8.0),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
                                                       ),
                                                     ),
-                                                ].divide(SizedBox(width: 5.0)),
-                                              ),
-                                            );
-                                          }),
-                                        );
-                                      },
+                                                    if (!functions.eventnumber(
+                                                        functions.serialnumber(
+                                                            parentsIndex)))
+                                                      SizedBox(
+                                                        height: 200.0,
+                                                        child: VerticalDivider(
+                                                          thickness: 2.0,
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .primaryBackground,
+                                                        ),
+                                                      ),
+                                                  ].divide(
+                                                      SizedBox(width: 5.0)),
+                                                );
+                                              }),
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1328,6 +1313,10 @@ class _IndistudentmainpagesWidgetState
                                                         .toList()
                                                         .unique(
                                                             (e) => e.activityId)
+                                                        .sortedList(
+                                                            keyOf: (e) =>
+                                                                e.date!,
+                                                            desc: true)
                                                         .toList()
                                                         .take(4)
                                                         .toList();
@@ -1903,7 +1892,7 @@ class _IndistudentmainpagesWidgetState
                                                                               8.0),
                                                                       child: Image
                                                                           .asset(
-                                                                        'assets/images/Saly-42_2.png',
+                                                                        'assets/images/e0d81ba5cdfffb36b1833b8a6828c5ce85910382_(1).png',
                                                                         width: MediaQuery.sizeOf(context).width *
                                                                             0.12,
                                                                         height: MediaQuery.sizeOf(context).height *
@@ -2059,16 +2048,25 @@ class _IndistudentmainpagesWidgetState
                                                                     MainAxisAlignment
                                                                         .spaceEvenly,
                                                                 children: [
-                                                                  Icon(
-                                                                    Icons
-                                                                        .notifications_rounded,
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .warning,
-                                                                    size: 34.0,
+                                                                  ClipRRect(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            8.0),
+                                                                    child: Image
+                                                                        .asset(
+                                                                      'assets/images/468327a4975a393d58c5ac8c6ccadf49_(1).png',
+                                                                      width: MediaQuery.sizeOf(context)
+                                                                              .width *
+                                                                          0.2,
+                                                                      height: MediaQuery.sizeOf(context)
+                                                                              .height *
+                                                                          0.045,
+                                                                      fit: BoxFit
+                                                                          .contain,
+                                                                    ),
                                                                   ),
                                                                   Text(
-                                                                    'Notice',
+                                                                    'Notification',
                                                                     style: FlutterFlowTheme.of(
                                                                             context)
                                                                         .bodyMedium
@@ -2166,7 +2164,7 @@ class _IndistudentmainpagesWidgetState
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             10.0, 0.0, 0.0, 0.0),
                                         child: Text(
-                                          'Pictures ${indistudentmainpagesStudentsRecord.studentName} tagged in',
+                                          'Pictures ${indistudentmainpagesStudentsRecord.studentName} is tagged in',
                                           style: FlutterFlowTheme.of(context)
                                               .bodyMedium
                                               .override(
@@ -2192,7 +2190,6 @@ class _IndistudentmainpagesWidgetState
                                   Container(
                                     width:
                                         MediaQuery.sizeOf(context).width * 1.0,
-                                    height: 100.0,
                                     decoration: BoxDecoration(),
                                     child: Padding(
                                       padding: EdgeInsetsDirectional.fromSTEB(
@@ -2203,9 +2200,12 @@ class _IndistudentmainpagesWidgetState
                                               .startFromGallery(
                                                   indistudentmainpagesStudentsRecord
                                                       .gallery
+                                                      .sortedList(
+                                                          keyOf: (e) => e.date!,
+                                                          desc: true)
                                                       .toList())
                                               .toList()
-                                              .take(6)
+                                              .take(8)
                                               .toList();
                                           if (images.isEmpty) {
                                             return Center(
@@ -2355,14 +2355,21 @@ class _IndistudentmainpagesWidgetState
                                                         ),
                                                       ),
                                                     );
-                                                  } else {
+                                                  } else if (imagesItem.images != '') {
                                                     return Column(
                                                       mainAxisSize:
                                                           MainAxisSize.max,
                                                       children: [
-                                                        if (imagesItem.images !=
-                                                                '')
-                                                          InkWell(
+                                                        Container(
+                                                          width:
+                                                              MediaQuery.sizeOf(
+                                                                          context)
+                                                                      .width *
+                                                                  1.0,
+                                                          height: 55.0,
+                                                          decoration:
+                                                              BoxDecoration(),
+                                                          child: InkWell(
                                                             splashColor: Colors
                                                                 .transparent,
                                                             focusColor: Colors
@@ -2411,92 +2418,90 @@ class _IndistudentmainpagesWidgetState
                                                                 imagesItem
                                                                     .images,
                                                                 width: 65.0,
-                                                                height: 71.0,
                                                                 fit: BoxFit
                                                                     .cover,
                                                               ),
                                                             ),
                                                           ),
-                                                        if (imagesItem.video !=
-                                                                '')
-                                                          Builder(
-                                                            builder:
-                                                                (context) =>
-                                                                    InkWell(
-                                                              splashColor: Colors
-                                                                  .transparent,
-                                                              focusColor: Colors
-                                                                  .transparent,
-                                                              hoverColor: Colors
-                                                                  .transparent,
-                                                              highlightColor:
-                                                                  Colors
-                                                                      .transparent,
-                                                              onTap: () async {
-                                                                await showDialog(
-                                                                  context:
-                                                                      context,
-                                                                  builder:
-                                                                      (dialogContext) {
-                                                                    return Dialog(
-                                                                      elevation:
-                                                                          0,
-                                                                      insetPadding:
-                                                                          EdgeInsets
-                                                                              .zero,
-                                                                      backgroundColor:
-                                                                          Colors
-                                                                              .transparent,
-                                                                      alignment: AlignmentDirectional(
-                                                                              0.0,
-                                                                              0.0)
-                                                                          .resolve(
-                                                                              Directionality.of(context)),
-                                                                      child:
-                                                                          GestureDetector(
-                                                                        onTap:
-                                                                            () {
-                                                                          FocusScope.of(dialogContext)
-                                                                              .unfocus();
-                                                                          FocusManager
-                                                                              .instance
-                                                                              .primaryFocus
-                                                                              ?.unfocus();
-                                                                        },
-                                                                        child:
-                                                                            Container(
-                                                                          height:
-                                                                              MediaQuery.sizeOf(context).height * 0.85,
-                                                                          width:
-                                                                              MediaQuery.sizeOf(context).width * 0.85,
-                                                                          child:
-                                                                              VideoplayerWidget(
-                                                                            studentref:
-                                                                                widget.studentsref!,
-                                                                            gallery:
-                                                                                imagesItem,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                );
-                                                              },
-                                                              child: Container(
-                                                                width: 65.0,
-                                                                height: 71.0,
-                                                                child: custom_widgets
-                                                                    .SquareVideoPlayer(
-                                                                  width: 65.0,
-                                                                  height: 71.0,
-                                                                  videoUrl:
-                                                                      imagesItem
-                                                                          .video,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
+                                                        ),
                                                       ],
+                                                    );
+                                                  } else {
+                                                    return Builder(
+                                                      builder: (context) =>
+                                                          InkWell(
+                                                        splashColor:
+                                                            Colors.transparent,
+                                                        focusColor:
+                                                            Colors.transparent,
+                                                        hoverColor:
+                                                            Colors.transparent,
+                                                        highlightColor:
+                                                            Colors.transparent,
+                                                        onTap: () async {
+                                                          await showDialog(
+                                                            context: context,
+                                                            builder:
+                                                                (dialogContext) {
+                                                              return Dialog(
+                                                                elevation: 0,
+                                                                insetPadding:
+                                                                    EdgeInsets
+                                                                        .zero,
+                                                                backgroundColor:
+                                                                    Colors
+                                                                        .transparent,
+                                                                alignment: AlignmentDirectional(
+                                                                        0.0,
+                                                                        0.0)
+                                                                    .resolve(
+                                                                        Directionality.of(
+                                                                            context)),
+                                                                child:
+                                                                    GestureDetector(
+                                                                  onTap: () {
+                                                                    FocusScope.of(
+                                                                            dialogContext)
+                                                                        .unfocus();
+                                                                    FocusManager
+                                                                        .instance
+                                                                        .primaryFocus
+                                                                        ?.unfocus();
+                                                                  },
+                                                                  child:
+                                                                      Container(
+                                                                    height: MediaQuery.sizeOf(context)
+                                                                            .height *
+                                                                        0.85,
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        0.85,
+                                                                    child:
+                                                                        VideoplayerWidget(
+                                                                      studentref:
+                                                                          widget
+                                                                              .studentsref!,
+                                                                      gallery:
+                                                                          imagesItem,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              );
+                                                            },
+                                                          );
+                                                        },
+                                                        child: Container(
+                                                          width: 65.0,
+                                                          height: 71.0,
+                                                          child: custom_widgets
+                                                              .SquareVideoPlayer(
+                                                            width: 65.0,
+                                                            height: 71.0,
+                                                            videoUrl: imagesItem
+                                                                .video,
+                                                          ),
+                                                        ),
+                                                      ),
                                                     );
                                                   }
                                                 },

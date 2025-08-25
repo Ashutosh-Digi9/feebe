@@ -80,9 +80,6 @@ class _OptionsAddStudentsWidgetState extends State<OptionsAddStudentsWidget> {
                 padding: EdgeInsetsDirectional.fromSTEB(10.0, 0.0, 10.0, 0.0),
                 child: FFButtonWidget(
                   onPressed: () async {
-                    if (Navigator.of(context).canPop()) {
-                      context.pop();
-                    }
                     context.pushNamed(
                       SelectStudentsAdminWidget.routeName,
                       queryParameters: {
@@ -143,9 +140,6 @@ class _OptionsAddStudentsWidgetState extends State<OptionsAddStudentsWidget> {
                   child: AuthUserStreamWidget(
                     builder: (context) => FFButtonWidget(
                       onPressed: () async {
-                        if (Navigator.of(context).canPop()) {
-                          context.pop();
-                        }
                         context.pushNamed(
                           AddStudentManuallyCopy2Widget.routeName,
                           queryParameters: {

@@ -672,11 +672,20 @@ class _AttendenceHistoryTeacherWidgetState
                                                                           5.0,
                                                                           0.0),
                                                               child: Text(
-                                                                attendaceItem
-                                                                            .ispresent ==
-                                                                        true
-                                                                    ? '${dateTimeFormat("jm", attendaceItem.checkInTime)} - ${dateTimeFormat("jm", attendaceItem.checkOutTime)}'
-                                                                    : 'Absent',
+                                                                () {
+                                                                  if (functions
+                                                                      .isSunday(
+                                                                          attendaceItem
+                                                                              .date!)) {
+                                                                    return 'Sunday';
+                                                                  } else if (attendaceItem
+                                                                          .ispresent ==
+                                                                      true) {
+                                                                    return '${dateTimeFormat("jm", attendaceItem.checkInTime)} - ${dateTimeFormat("jm", attendaceItem.checkOutTime)}';
+                                                                  } else {
+                                                                    return 'Absent';
+                                                                  }
+                                                                }(),
                                                                 style: FlutterFlowTheme.of(
                                                                         context)
                                                                     .bodyMedium

@@ -21,6 +21,7 @@ export 'gallery_struct.dart';
 export 'images_struct.dart';
 export 'notification_struct.dart';
 export 'notification_u_seref_struct.dart';
+export 'parent_student_edit_struct.dart';
 export 'parentsadd_struct.dart';
 export 'quick_action_datatype_struct.dart';
 export 'recentsearch_admin_struct.dart';

@@ -48,8 +48,6 @@ class _CalenderWidgetState extends State<CalenderWidget> {
       child: custom_widgets.CalendarWithPen(
         width: MediaQuery.sizeOf(context).width * 1.0,
         height: MediaQuery.sizeOf(context).height * 1.0,
-        allowpastdates: widget.allowpast!,
-        allowfuturedates: widget.allowfuture,
       ),
     );
   }

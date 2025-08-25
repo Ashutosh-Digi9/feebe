@@ -495,10 +495,16 @@ class _NotificationParentWidgetState extends State<NotificationParentWidget> {
                                                                             10.0,
                                                                             0.0),
                                                                 child: Text(
-                                                                  dateTimeFormat(
-                                                                      "dd MMM y",
-                                                                      notificationsItem
-                                                                          .createDate!),
+                                                                  dateTimeFormat("dd MMM y", notificationsItem.datetimeofevent) !=
+                                                                              ''
+                                                                      ? dateTimeFormat(
+                                                                          "dd MMM y",
+                                                                          notificationsItem
+                                                                              .datetimeofevent!)
+                                                                      : dateTimeFormat(
+                                                                          "d MMM y",
+                                                                          notificationsItem
+                                                                              .createDate!),
                                                                   style: FlutterFlowTheme.of(
                                                                           context)
                                                                       .bodyMedium

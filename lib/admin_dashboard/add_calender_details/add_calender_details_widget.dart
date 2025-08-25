@@ -11,6 +11,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/upload_data.dart';
 import '/shimmer_effects/main_dashboard_shimmer/main_dashboard_shimmer_widget.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:badges/badges.dart' as badges;
@@ -1225,6 +1226,36 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                           ),
                                                         ),
                                                       ),
+                                                    if (functions
+                                                            .getFileTypeFromUrl(
+                                                                imagesviewItem) ==
+                                                        6)
+                                                      InkWell(
+                                                        splashColor:
+                                                            Colors.transparent,
+                                                        focusColor:
+                                                            Colors.transparent,
+                                                        hoverColor:
+                                                            Colors.transparent,
+                                                        highlightColor:
+                                                            Colors.transparent,
+                                                        onTap: () async {
+                                                          await launchURL(
+                                                              imagesviewItem);
+                                                        },
+                                                        child: ClipRRect(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                      8.0),
+                                                          child: Image.asset(
+                                                            'assets/images/video.png',
+                                                            width: 46.0,
+                                                            height: 41.0,
+                                                            fit: BoxFit.contain,
+                                                          ),
+                                                        ),
+                                                      ),
                                                   ]
                                                       .divide(
                                                           SizedBox(width: 5.0))
@@ -1382,9 +1413,11 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                           });
 
                                           final selectedMedia =
-                                              await selectMedia(
+                                              await selectMediaWithSourceBottomSheet(
+                                            context: context,
                                             imageQuality: 10,
-                                            multiImage: false,
+                                            allowPhoto: true,
+                                            allowVideo: true,
                                           );
                                           if (selectedMedia != null &&
                                               selectedMedia.every((m) =>
@@ -1459,6 +1492,9 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                       Builder(
                                         builder: (context) => FFButtonWidget(
                                           onPressed: () async {
+                                            await actions.hideKeyboard(
+                                              context,
+                                            );
                                             _model.id =
                                                 functions.generateUniqueId();
                                             safeSetState(() {});
@@ -1591,28 +1627,6 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                   safeSetState(() {});
                                                   _model.students1 =
                                                       await queryStudentsRecordOnce();
-                                                  triggerPushNotification(
-                                                    notificationTitle:
-                                                        _model.eventName,
-                                                    notificationText: _model
-                                                        .eventnameTextController
-                                                        .text,
-                                                    notificationSound:
-                                                        'default',
-                                                    userRefs: functions
-                                                        .extractParentUserRefs(_model
-                                                            .students1!
-                                                            .where((e) =>
-                                                                addCalenderDetailsSchoolClassRecord
-                                                                    .studentsList
-                                                                    .contains(e
-                                                                        .reference))
-                                                            .toList())
-                                                        .toList(),
-                                                    initialPageName:
-                                                        'Dashboard',
-                                                    parameterData: {},
-                                                  );
                                                   _model.school123566 =
                                                       await querySchoolRecordOnce(
                                                     queryBuilder:
@@ -1624,14 +1638,95 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                     ),
                                                     singleRecord: true,
                                                   ).then((s) => s.firstOrNull);
+                                                  triggerPushNotification(
+                                                    notificationTitle:
+                                                        _model.eventName,
+                                                    notificationText: _model
+                                                        .eventnameTextController
+                                                        .text,
+                                                    userRefs: _model
+                                                        .school123566!
+                                                        .listOfAdmin
+                                                        .toList(),
+                                                    initialPageName:
+                                                        'Notification_admin',
+                                                    parameterData: {
+                                                      'schoolref': _model
+                                                          .school123566
+                                                          ?.reference,
+                                                    },
+                                                  );
+
+                                                  await NotificationsRecord
+                                                      .collection
+                                                      .doc()
+                                                      .set({
+                                                    ...createNotificationsRecordData(
+                                                      content: _model
+                                                          .eventnameTextController
+                                                          .text,
+                                                      descri: _model
+                                                          .descriptionNoticeTextController
+                                                          .text,
+                                                      datetimeofevent:
+                                                          widget.selectedDate,
+                                                      notification:
+                                                          updateNotificationStruct(
+                                                        NotificationStruct(
+                                                          notificationTitle: _model
+                                                              .eventnameTextController
+                                                              .text,
+                                                          descriptions: _model
+                                                              .descriptionNoticeTextController
+                                                              .text,
+                                                          timeStamp:
+                                                              getCurrentTimestamp,
+                                                          isRead: false,
+                                                          eventDate: _model
+                                                              .calendarDate,
+                                                          notificationFiles:
+                                                              FFAppState()
+                                                                  .eventfiles,
+                                                          schoolRef: _model
+                                                              .school123566
+                                                              ?.reference,
+                                                        ),
+                                                        clearUnsetFields: false,
+                                                        create: true,
+                                                      ),
+                                                      createDate:
+                                                          getCurrentTimestamp,
+                                                      isread: false,
+                                                      tag: _model.eventName,
+                                                      addedby:
+                                                          currentUserReference,
+                                                      heading:
+                                                          'Posted an event',
+                                                    ),
+                                                    ...mapToFirestore(
+                                                      {
+                                                        'userref': _model
+                                                            .school123566
+                                                            ?.listOfAdmin,
+                                                        'schoolref': [
+                                                          _model.school123566
+                                                              ?.reference
+                                                        ],
+                                                        'towhome': [
+                                                          addCalenderDetailsSchoolClassRecord
+                                                              .className
+                                                        ],
+                                                      },
+                                                    ),
+                                                  });
                                                   if (functions.isWithin30Days(
                                                       getCurrentTimestamp,
                                                       _model.calendarDate!)!) {
-                                                    var notificationsRecordReference2 =
+                                                    var notificationsRecordReference3 =
                                                         NotificationsRecord
                                                             .collection
                                                             .doc();
-                                                    await notificationsRecordReference2
+                                                    await notificationsRecordReference3
                                                         .set({
                                                       ...createNotificationsRecordData(
                                                         content: _model
@@ -1751,7 +1846,29 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                           ],
                                                         },
                                                       ),
-                                                    }, notificationsRecordReference2);
+                                                    }, notificationsRecordReference3);
+                                                    triggerPushNotification(
+                                                      notificationTitle:
+                                                          _model.eventName,
+                                                      notificationText: _model
+                                                          .eventnameTextController
+                                                          .text,
+                                                      notificationSound:
+                                                          'default',
+                                                      userRefs: functions
+                                                          .extractParentUserRefs(_model
+                                                              .students1!
+                                                              .where((e) =>
+                                                                  addCalenderDetailsSchoolClassRecord
+                                                                      .studentsList
+                                                                      .contains(
+                                                                          e.reference))
+                                                              .toList())
+                                                          .toList(),
+                                                      initialPageName:
+                                                          'Dashboard',
+                                                      parameterData: {},
+                                                    );
                                                   }
 
                                                   await addCalenderDetailsSchoolClassRecord
@@ -1942,40 +2059,6 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                         );
                                                       },
                                                     );
-
-                                                    if (Navigator.of(context)
-                                                        .canPop()) {
-                                                      context.pop();
-                                                    }
-                                                    context.pushNamed(
-                                                      CalenderClassWidget
-                                                          .routeName,
-                                                      queryParameters: {
-                                                        'schoolclassref':
-                                                            serializeParam(
-                                                          widget
-                                                              .schoolclassref,
-                                                          ParamType
-                                                              .DocumentReference,
-                                                        ),
-                                                        'mainpage':
-                                                            serializeParam(
-                                                          false,
-                                                          ParamType.bool,
-                                                        ),
-                                                        'studentpage':
-                                                            serializeParam(
-                                                          false,
-                                                          ParamType.bool,
-                                                        ),
-                                                        'schoolref':
-                                                            serializeParam(
-                                                          _model.schoolref,
-                                                          ParamType
-                                                              .DocumentReference,
-                                                        ),
-                                                      }.withoutNulls,
-                                                    );
                                                   }
                                                 } else {
                                                   ScaffoldMessenger.of(context)
@@ -2092,26 +2175,95 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                 safeSetState(() {});
                                                 _model.students =
                                                     await queryStudentsRecordOnce();
+                                                _model.school12356 =
+                                                    await querySchoolRecordOnce(
+                                                  queryBuilder:
+                                                      (schoolRecord) =>
+                                                          schoolRecord.where(
+                                                    'List_of_class',
+                                                    arrayContains:
+                                                        widget.schoolclassref,
+                                                  ),
+                                                  singleRecord: true,
+                                                ).then((s) => s.firstOrNull);
                                                 triggerPushNotification(
                                                   notificationTitle:
                                                       _model.eventName,
                                                   notificationText: _model
                                                       .eventnameTextController
                                                       .text,
-                                                  notificationSound: 'default',
-                                                  userRefs: functions
-                                                      .extractParentUserRefs(_model
-                                                          .students!
-                                                          .where((e) =>
-                                                              addCalenderDetailsSchoolClassRecord
-                                                                  .studentsList
-                                                                  .contains(e
-                                                                      .reference))
-                                                          .toList())
+                                                  userRefs: _model
+                                                      .school12356!.listOfAdmin
                                                       .toList(),
-                                                  initialPageName: 'Dashboard',
-                                                  parameterData: {},
+                                                  initialPageName:
+                                                      'Notification_admin',
+                                                  parameterData: {
+                                                    'schoolref': _model
+                                                        .school12356?.reference,
+                                                  },
                                                 );
+
+                                                await NotificationsRecord
+                                                    .collection
+                                                    .doc()
+                                                    .set({
+                                                  ...createNotificationsRecordData(
+                                                    content: _model
+                                                        .eventnameTextController
+                                                        .text,
+                                                    descri: _model
+                                                        .descriptionNoticeTextController
+                                                        .text,
+                                                    datetimeofevent:
+                                                        widget.selectedDate,
+                                                    notification:
+                                                        updateNotificationStruct(
+                                                      NotificationStruct(
+                                                        notificationTitle: _model
+                                                            .eventnameTextController
+                                                            .text,
+                                                        descriptions: _model
+                                                            .descriptionNoticeTextController
+                                                            .text,
+                                                        timeStamp:
+                                                            getCurrentTimestamp,
+                                                        isRead: false,
+                                                        eventDate:
+                                                            _model.calendarDate,
+                                                        notificationFiles:
+                                                            FFAppState()
+                                                                .eventfiles,
+                                                        schoolRef: _model
+                                                            .school12356
+                                                            ?.reference,
+                                                      ),
+                                                      clearUnsetFields: false,
+                                                      create: true,
+                                                    ),
+                                                    createDate:
+                                                        getCurrentTimestamp,
+                                                    isread: false,
+                                                    tag: _model.eventName,
+                                                    addedby:
+                                                        currentUserReference,
+                                                    heading: 'Posted an event',
+                                                  ),
+                                                  ...mapToFirestore(
+                                                    {
+                                                      'userref': _model
+                                                          .school12356
+                                                          ?.listOfAdmin,
+                                                      'schoolref': [
+                                                        _model.school12356
+                                                            ?.reference
+                                                      ],
+                                                      'towhome': [
+                                                        addCalenderDetailsSchoolClassRecord
+                                                            .className
+                                                      ],
+                                                    },
+                                                  ),
+                                                });
                                                 if (functions.isWithin30Days(
                                                     getCurrentTimestamp,
                                                     _model.calendarDate!)!) {
@@ -2174,18 +2326,29 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                       },
                                                     ),
                                                   });
+                                                  triggerPushNotification(
+                                                    notificationTitle:
+                                                        _model.eventName,
+                                                    notificationText: _model
+                                                        .eventnameTextController
+                                                        .text,
+                                                    notificationSound:
+                                                        'default',
+                                                    userRefs: functions
+                                                        .extractParentUserRefs(_model
+                                                            .students!
+                                                            .where((e) =>
+                                                                addCalenderDetailsSchoolClassRecord
+                                                                    .studentsList
+                                                                    .contains(e
+                                                                        .reference))
+                                                            .toList())
+                                                        .toList(),
+                                                    initialPageName:
+                                                        'Dashboard',
+                                                    parameterData: {},
+                                                  );
                                                 }
-                                                _model.school12356 =
-                                                    await querySchoolRecordOnce(
-                                                  queryBuilder:
-                                                      (schoolRecord) =>
-                                                          schoolRecord.where(
-                                                    'List_of_class',
-                                                    arrayContains:
-                                                        widget.schoolclassref,
-                                                  ),
-                                                  singleRecord: true,
-                                                ).then((s) => s.firstOrNull);
 
                                                 await addCalenderDetailsSchoolClassRecord
                                                     .reference
@@ -2257,6 +2420,60 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                           true,
                                                         )
                                                       ]),
+                                                    },
+                                                  ),
+                                                });
+
+                                                await NotificationsRecord
+                                                    .collection
+                                                    .doc()
+                                                    .set({
+                                                  ...createNotificationsRecordData(
+                                                    content: _model
+                                                        .eventnameTextController
+                                                        .text,
+                                                    descri: _model
+                                                        .descriptionNoticeTextController
+                                                        .text,
+                                                    datetimeofevent:
+                                                        widget.selectedDate,
+                                                    isread: false,
+                                                    notification:
+                                                        updateNotificationStruct(
+                                                      NotificationStruct(
+                                                        notificationTitle: _model
+                                                            .eventnameTextController
+                                                            .text,
+                                                        descriptions: _model
+                                                            .descriptionNoticeTextController
+                                                            .text,
+                                                        timeStamp:
+                                                            getCurrentTimestamp,
+                                                        isRead: false,
+                                                        eventDate:
+                                                            _model.calendarDate,
+                                                        notificationFiles:
+                                                            FFAppState()
+                                                                .eventfiles,
+                                                      ),
+                                                      clearUnsetFields: false,
+                                                      create: true,
+                                                    ),
+                                                    createDate:
+                                                        getCurrentTimestamp,
+                                                    tag: _model.eventName,
+                                                    addedby:
+                                                        currentUserReference,
+                                                    heading: 'Added a event',
+                                                  ),
+                                                  ...mapToFirestore(
+                                                    {
+                                                      'userref': _model
+                                                          .school?.listOfAdmin,
+                                                      'towhome': [
+                                                        addCalenderDetailsSchoolClassRecord
+                                                            .className
+                                                      ],
                                                     },
                                                   ),
                                                 });
@@ -2368,39 +2585,6 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                         ),
                                                       );
                                                     },
-                                                  );
-
-                                                  if (Navigator.of(context)
-                                                      .canPop()) {
-                                                    context.pop();
-                                                  }
-                                                  context.pushNamed(
-                                                    CalenderClassWidget
-                                                        .routeName,
-                                                    queryParameters: {
-                                                      'schoolclassref':
-                                                          serializeParam(
-                                                        widget.schoolclassref,
-                                                        ParamType
-                                                            .DocumentReference,
-                                                      ),
-                                                      'mainpage':
-                                                          serializeParam(
-                                                        false,
-                                                        ParamType.bool,
-                                                      ),
-                                                      'studentpage':
-                                                          serializeParam(
-                                                        false,
-                                                        ParamType.bool,
-                                                      ),
-                                                      'schoolref':
-                                                          serializeParam(
-                                                        _model.schoolref,
-                                                        ParamType
-                                                            .DocumentReference,
-                                                      ),
-                                                    }.withoutNulls,
                                                   );
                                                 }
                                               } else {
@@ -3503,6 +3687,88 @@ class _AddCalenderDetailsWidgetState extends State<AddCalenderDetailsWidget> {
                                                                 .circular(8.0),
                                                         child: Image.asset(
                                                           'assets/images/download-removebg-preview.png',
+                                                          width: 46.0,
+                                                          height: 41.0,
+                                                          fit: BoxFit.contain,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  if (calendarlistItem
+                                                          .eventfiles
+                                                          .where((e) =>
+                                                              functions
+                                                                  .getFileTypeFromUrl(
+                                                                      e) ==
+                                                              6)
+                                                          .toList()
+                                                          .length !=
+                                                      0)
+                                                    badges.Badge(
+                                                      badgeContent: Text(
+                                                        calendarlistItem
+                                                            .eventfiles
+                                                            .where((e) =>
+                                                                functions
+                                                                    .getFileTypeFromUrl(
+                                                                        e) ==
+                                                                6)
+                                                            .toList()
+                                                            .length
+                                                            .toString(),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .titleSmall
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .nunito(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .normal,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .secondary,
+                                                                  fontSize:
+                                                                      12.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .normal,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                      showBadge: true,
+                                                      shape: badges
+                                                          .BadgeShape.circle,
+                                                      badgeColor:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .primary,
+                                                      elevation: 0.0,
+                                                      padding:
+                                                          EdgeInsets.all(5.0),
+                                                      position:
+                                                          badges.BadgePosition
+                                                              .topEnd(),
+                                                      animationType: badges
+                                                          .BadgeAnimationType
+                                                          .scale,
+                                                      toAnimate: true,
+                                                      child: ClipRRect(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(8.0),
+                                                        child: Image.asset(
+                                                          'assets/images/video.png',
                                                           width: 46.0,
                                                           height: 41.0,
                                                           fit: BoxFit.contain,

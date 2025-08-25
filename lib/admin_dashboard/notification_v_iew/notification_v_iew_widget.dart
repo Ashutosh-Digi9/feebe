@@ -1002,19 +1002,6 @@ class _NotificationVIewWidgetState extends State<NotificationVIewWidget> {
                                                                                     position: badges.BadgePosition.topEnd(),
                                                                                     animationType: badges.BadgeAnimationType.scale,
                                                                                     toAnimate: true,
-                                                                                    child: FlutterFlowIconButton(
-                                                                                      borderRadius: 8.0,
-                                                                                      buttonSize: 40.0,
-                                                                                      fillColor: FlutterFlowTheme.of(context).secondary,
-                                                                                      icon: Icon(
-                                                                                        FFIcons.kicon,
-                                                                                        color: FlutterFlowTheme.of(context).primary,
-                                                                                        size: 24.0,
-                                                                                      ),
-                                                                                      onPressed: () {
-                                                                                        print('IconButton pressed ...');
-                                                                                      },
-                                                                                    ),
                                                                                   ),
                                                                                 ),
                                                                               ),
@@ -2234,6 +2221,168 @@ class _NotificationVIewWidgetState extends State<NotificationVIewWidget> {
                                                                   ),
                                                                 ),
                                                               ),
+                                                            if (notificationVIewNotificationsRecord
+                                                                    .notification
+                                                                    .notificationFiles
+                                                                    .where((e) =>
+                                                                        functions
+                                                                            .getFileTypeFromUrl(e) ==
+                                                                        6)
+                                                                    .toList()
+                                                                    .length !=
+                                                                0)
+                                                              Padding(
+                                                                padding:
+                                                                    EdgeInsetsDirectional
+                                                                        .fromSTEB(
+                                                                            0.0,
+                                                                            0.0,
+                                                                            0.0,
+                                                                            12.0),
+                                                                child: InkWell(
+                                                                  splashColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  focusColor: Colors
+                                                                      .transparent,
+                                                                  hoverColor: Colors
+                                                                      .transparent,
+                                                                  highlightColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  onTap:
+                                                                      () async {
+                                                                    if (notificationVIewNotificationsRecord
+                                                                            .notification
+                                                                            .notificationFiles
+                                                                            .where((e) =>
+                                                                                functions.getFileTypeFromUrl(e) ==
+                                                                                5)
+                                                                            .toList()
+                                                                            .length ==
+                                                                        0) {
+                                                                      await launchURL(notificationVIewNotificationsRecord
+                                                                          .notification
+                                                                          .notificationFiles
+                                                                          .where((e) =>
+                                                                              functions.getFileTypeFromUrl(e) ==
+                                                                              6)
+                                                                          .toList()
+                                                                          .firstOrNull!);
+                                                                    } else {
+                                                                      _model.viewppt =
+                                                                          false;
+                                                                      _model.viewpdf =
+                                                                          false;
+                                                                      _model.viewdoc =
+                                                                          false;
+                                                                      _model.viewmp3 =
+                                                                          false;
+                                                                      _model.viewimage =
+                                                                          false;
+                                                                      _model.viewvideo =
+                                                                          true;
+                                                                      safeSetState(
+                                                                          () {});
+                                                                    }
+                                                                  },
+                                                                  child:
+                                                                      Container(
+                                                                    width: MediaQuery.sizeOf(context)
+                                                                            .width *
+                                                                        0.8,
+                                                                    height: MediaQuery.sizeOf(context)
+                                                                            .height *
+                                                                        0.28,
+                                                                    decoration:
+                                                                        BoxDecoration(
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                              6.0),
+                                                                      border:
+                                                                          Border
+                                                                              .all(
+                                                                        color: FlutterFlowTheme.of(context)
+                                                                            .primary,
+                                                                      ),
+                                                                    ),
+                                                                    child:
+                                                                        Padding(
+                                                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                                                          0.0,
+                                                                          0.0,
+                                                                          0.0,
+                                                                          20.0),
+                                                                      child:
+                                                                          Stack(
+                                                                        alignment: AlignmentDirectional(
+                                                                            1.0,
+                                                                            1.0),
+                                                                        children: [
+                                                                          Align(
+                                                                            alignment:
+                                                                                AlignmentDirectional(0.0, 0.0),
+                                                                            child:
+                                                                                ClipRRect(
+                                                                              borderRadius: BorderRadius.circular(8.0),
+                                                                              child: Image.asset(
+                                                                                'assets/images/video.png',
+                                                                                width: 80.0,
+                                                                                height: 100.0,
+                                                                                fit: BoxFit.contain,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          if (notificationVIewNotificationsRecord.notification.notificationFiles.where((e) => functions.getFileTypeFromUrl(e) == 6).toList().length >
+                                                                              0)
+                                                                            Padding(
+                                                                              padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 30.0, 15.0),
+                                                                              child: InkWell(
+                                                                                splashColor: Colors.transparent,
+                                                                                focusColor: Colors.transparent,
+                                                                                hoverColor: Colors.transparent,
+                                                                                highlightColor: Colors.transparent,
+                                                                                onTap: () async {
+                                                                                  _model.viewppt = false;
+                                                                                  _model.viewpdf = false;
+                                                                                  _model.viewdoc = false;
+                                                                                  _model.viewmp3 = false;
+                                                                                  _model.viewimage = false;
+                                                                                  _model.viewvideo = true;
+                                                                                  safeSetState(() {});
+                                                                                },
+                                                                                child: badges.Badge(
+                                                                                  badgeContent: Text(
+                                                                                    notificationVIewNotificationsRecord.notification.notificationFiles.where((e) => functions.getFileTypeFromUrl(e) == 6).toList().length.toString(),
+                                                                                    style: FlutterFlowTheme.of(context).titleSmall.override(
+                                                                                          font: GoogleFonts.nunito(
+                                                                                            fontWeight: FontWeight.normal,
+                                                                                            fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                          ),
+                                                                                          color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                          fontSize: 20.0,
+                                                                                          letterSpacing: 0.0,
+                                                                                          fontWeight: FontWeight.normal,
+                                                                                          fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                        ),
+                                                                                  ),
+                                                                                  showBadge: true,
+                                                                                  shape: badges.BadgeShape.circle,
+                                                                                  badgeColor: FlutterFlowTheme.of(context).primary,
+                                                                                  elevation: 5.0,
+                                                                                  padding: EdgeInsets.all(5.0),
+                                                                                  position: badges.BadgePosition.topEnd(),
+                                                                                  animationType: badges.BadgeAnimationType.scale,
+                                                                                  toAnimate: true,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                        ],
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
                                                             if (_model.viewppt)
                                                               Builder(
                                                                 builder:
@@ -2316,6 +2465,145 @@ class _NotificationVIewWidgetState extends State<NotificationVIewWidget> {
                                                                               borderRadius: BorderRadius.circular(8.0),
                                                                               child: Image.asset(
                                                                                 'assets/images/text_line_ppt.png',
+                                                                                width: 46.0,
+                                                                                height: 41.0,
+                                                                                fit: BoxFit.contain,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          InkWell(
+                                                                            splashColor:
+                                                                                Colors.transparent,
+                                                                            focusColor:
+                                                                                Colors.transparent,
+                                                                            hoverColor:
+                                                                                Colors.transparent,
+                                                                            highlightColor:
+                                                                                Colors.transparent,
+                                                                            onTap:
+                                                                                () async {
+                                                                              await launchURL(imagesviewItem);
+                                                                            },
+                                                                            child:
+                                                                                Row(
+                                                                              mainAxisSize: MainAxisSize.max,
+                                                                              children: [
+                                                                                Padding(
+                                                                                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 5.0, 0.0),
+                                                                                  child: Icon(
+                                                                                    Icons.remove_red_eye,
+                                                                                    color: FlutterFlowTheme.of(context).primary,
+                                                                                    size: 20.0,
+                                                                                  ),
+                                                                                ),
+                                                                                Padding(
+                                                                                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 10.0, 0.0),
+                                                                                  child: Text(
+                                                                                    'View File',
+                                                                                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                          font: GoogleFonts.nunito(
+                                                                                            fontWeight: FontWeight.w500,
+                                                                                            fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                          ),
+                                                                                          color: FlutterFlowTheme.of(context).primaryBackground,
+                                                                                          letterSpacing: 0.0,
+                                                                                          fontWeight: FontWeight.w500,
+                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                        ),
+                                                                                  ),
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      );
+                                                                    },
+                                                                  );
+                                                                },
+                                                              ),
+                                                            if (_model
+                                                                .viewvideo)
+                                                              Builder(
+                                                                builder:
+                                                                    (context) {
+                                                                  final imagesview = notificationVIewNotificationsRecord
+                                                                      .notification
+                                                                      .notificationFiles
+                                                                      .where((e) =>
+                                                                          functions
+                                                                              .getFileTypeFromUrl(e) ==
+                                                                          6)
+                                                                      .toList();
+
+                                                                  return ListView
+                                                                      .separated(
+                                                                    padding: EdgeInsets.symmetric(
+                                                                        vertical:
+                                                                            10.0),
+                                                                    primary:
+                                                                        false,
+                                                                    shrinkWrap:
+                                                                        true,
+                                                                    scrollDirection:
+                                                                        Axis.vertical,
+                                                                    itemCount:
+                                                                        imagesview
+                                                                            .length,
+                                                                    separatorBuilder: (_,
+                                                                            __) =>
+                                                                        SizedBox(
+                                                                            height:
+                                                                                10.0),
+                                                                    itemBuilder:
+                                                                        (context,
+                                                                            imagesviewIndex) {
+                                                                      final imagesviewItem =
+                                                                          imagesview[
+                                                                              imagesviewIndex];
+                                                                      return Row(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.max,
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.spaceBetween,
+                                                                        children: [
+                                                                          badges
+                                                                              .Badge(
+                                                                            badgeContent:
+                                                                                Text(
+                                                                              functions.plusIndex(imagesviewIndex).toString(),
+                                                                              style: FlutterFlowTheme.of(context).titleSmall.override(
+                                                                                    font: GoogleFonts.nunito(
+                                                                                      fontWeight: FontWeight.normal,
+                                                                                      fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                    ),
+                                                                                    color: FlutterFlowTheme.of(context).secondary,
+                                                                                    fontSize: 12.0,
+                                                                                    letterSpacing: 0.0,
+                                                                                    fontWeight: FontWeight.normal,
+                                                                                    fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                                                                                  ),
+                                                                            ),
+                                                                            showBadge:
+                                                                                true,
+                                                                            shape:
+                                                                                badges.BadgeShape.circle,
+                                                                            badgeColor:
+                                                                                FlutterFlowTheme.of(context).primary,
+                                                                            elevation:
+                                                                                0.0,
+                                                                            padding:
+                                                                                EdgeInsets.all(5.0),
+                                                                            position:
+                                                                                badges.BadgePosition.topEnd(),
+                                                                            animationType:
+                                                                                badges.BadgeAnimationType.scale,
+                                                                            toAnimate:
+                                                                                true,
+                                                                            child:
+                                                                                ClipRRect(
+                                                                              borderRadius: BorderRadius.circular(8.0),
+                                                                              child: Image.asset(
+                                                                                'assets/images/video.png',
                                                                                 width: 46.0,
                                                                                 height: 41.0,
                                                                                 fit: BoxFit.contain,

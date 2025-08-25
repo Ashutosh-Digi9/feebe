@@ -911,6 +911,9 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                                   child: Text(
                                                                     studentsItem
                                                                         .studentName,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
                                                                     style: FlutterFlowTheme.of(
                                                                             context)
                                                                         .bodyMedium
@@ -947,6 +950,9 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                                   child: Text(
                                                                     studentsItem
                                                                         .studentName,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
                                                                     style: FlutterFlowTheme.of(
                                                                             context)
                                                                         .bodyMedium
@@ -1499,6 +1505,9 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                                     child: Text(
                                                                       studentsItem
                                                                           .studentName,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .center,
                                                                       style: FlutterFlowTheme.of(
                                                                               context)
                                                                           .bodyMedium
@@ -1532,6 +1541,9 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                                     child: Text(
                                                                       studentsItem
                                                                           .studentName,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .center,
                                                                       style: FlutterFlowTheme.of(
                                                                               context)
                                                                           .bodyMedium
@@ -1716,6 +1728,21 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                               }
                                               FFAppState().loopmin = 0;
                                               safeSetState(() {});
+                                              _model.schoolnotify12 =
+                                                  await SchoolRecord
+                                                      .getDocumentOnce(
+                                                          widget.schoolref!);
+                                              triggerPushNotification(
+                                                notificationTitle:
+                                                    'student checkin',
+                                                notificationText:
+                                                    'Checkin has been been done for students',
+                                                userRefs: _model
+                                                    .schoolnotify12!.listOfAdmin
+                                                    .toList(),
+                                                initialPageName: 'Dashboard',
+                                                parameterData: {},
+                                              );
                                               if (valueOrDefault(
                                                       currentUserDocument
                                                           ?.userRole,
@@ -1891,6 +1918,21 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                 }
                                                 FFAppState().loopmin = 0;
                                                 safeSetState(() {});
+                                                _model.schoolnotify =
+                                                    await SchoolRecord
+                                                        .getDocumentOnce(
+                                                            widget.schoolref!);
+                                                triggerPushNotification(
+                                                  notificationTitle:
+                                                      'student checkin',
+                                                  notificationText:
+                                                      'Checkin has been been done for students',
+                                                  userRefs: _model
+                                                      .schoolnotify!.listOfAdmin
+                                                      .toList(),
+                                                  initialPageName: 'Dashboard',
+                                                  parameterData: {},
+                                                );
                                                 if (valueOrDefault(
                                                         currentUserDocument
                                                             ?.userRole,
@@ -2091,6 +2133,24 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                   }
                                                   FFAppState().loopmin = 0;
                                                   safeSetState(() {});
+                                                  _model.schoolnotify2 =
+                                                      await SchoolRecord
+                                                          .getDocumentOnce(
+                                                              widget
+                                                                  .schoolref!);
+                                                  triggerPushNotification(
+                                                    notificationTitle:
+                                                        'student checkout',
+                                                    notificationText:
+                                                        'A checkout has been done for students',
+                                                    userRefs: _model
+                                                        .schoolnotify2!
+                                                        .listOfAdmin
+                                                        .toList(),
+                                                    initialPageName:
+                                                        'Dashboard',
+                                                    parameterData: {},
+                                                  );
                                                   if (valueOrDefault(
                                                           currentUserDocument
                                                               ?.userRole,
@@ -2270,6 +2330,24 @@ class _MarkAttendenceWidgetState extends State<MarkAttendenceWidget> {
                                                   }
                                                   FFAppState().loopmin = 0;
                                                   safeSetState(() {});
+                                                  _model.schoolnotify3 =
+                                                      await SchoolRecord
+                                                          .getDocumentOnce(
+                                                              widget
+                                                                  .schoolref!);
+                                                  triggerPushNotification(
+                                                    notificationTitle:
+                                                        'student checkout',
+                                                    notificationText:
+                                                        'Checkout has been donefor students',
+                                                    userRefs: _model
+                                                        .schoolnotify3!
+                                                        .listOfAdmin
+                                                        .toList(),
+                                                    initialPageName:
+                                                        'Dashboard',
+                                                    parameterData: {},
+                                                  );
                                                   if (valueOrDefault(
                                                           currentUserDocument
                                                               ?.userRole,

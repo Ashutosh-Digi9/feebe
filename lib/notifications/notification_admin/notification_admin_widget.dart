@@ -305,7 +305,7 @@ class _NotificationAdminWidgetState extends State<NotificationAdminWidget> {
                                           .toList()
                                           .sortedList(
                                               keyOf: (e) => e.createDate!,
-                                              desc: false)
+                                              desc: true)
                                           .toList();
                                   if (notices.isEmpty) {
                                     return Center(

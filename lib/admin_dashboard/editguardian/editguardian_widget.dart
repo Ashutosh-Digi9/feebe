@@ -223,7 +223,6 @@ class _EditguardianWidgetState extends State<EditguardianWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                          keyboardType: TextInputType.name,
                           cursorColor: FlutterFlowTheme.of(context).primaryText,
                           validator: _model.gnameTextControllerValidator
                               .asValidator(context),

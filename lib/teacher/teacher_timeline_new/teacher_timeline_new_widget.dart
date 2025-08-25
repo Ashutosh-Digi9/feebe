@@ -100,7 +100,15 @@ class _TeacherTimelineNewWidgetState extends State<TeacherTimelineNewWidget> {
                         size: 26.0,
                       ),
                       onPressed: () async {
-                        context.pop();
+                        context.pushNamed(
+                          ClassDashboardWidget.routeName,
+                          queryParameters: {
+                            'schoolref': serializeParam(
+                              widget.schoolref,
+                              ParamType.DocumentReference,
+                            ),
+                          }.withoutNulls,
+                        );
                       },
                     ),
                     title: Text(

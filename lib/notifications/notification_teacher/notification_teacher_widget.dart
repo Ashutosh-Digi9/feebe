@@ -324,6 +324,13 @@ class _NotificationTeacherWidgetState extends State<NotificationTeacherWidget> {
                                               e.userref.contains(
                                                   currentUserReference) ==
                                               true)
+                                          .toList()
+                                          .sortedList(
+                                              keyOf: (e) => e.createDate != null
+                                                  ? e.createDate!
+                                                  : functions.prevDate(
+                                                      getCurrentTimestamp)!,
+                                              desc: true)
                                           .toList();
                                   if (notifications.isEmpty) {
                                     return Center(
@@ -535,7 +542,8 @@ class _NotificationTeacherWidgetState extends State<NotificationTeacherWidget> {
                                                                               .createDate!)
                                                                       : dateTimeFormat(
                                                                           "dd MMM y",
-                                                                          getCurrentTimestamp),
+                                                                          functions
+                                                                              .prevDate(getCurrentTimestamp)),
                                                                   style: FlutterFlowTheme.of(
                                                                           context)
                                                                       .bodyMedium

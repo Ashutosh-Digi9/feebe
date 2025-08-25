@@ -13,3 +13,7 @@ export 'hide_keyboard.dart' show hideKeyboard;
 export 'convert_string_to_lat_lng.dart' show convertStringToLatLng;
 export 'return_new_list.dart' show returnNewList;
 export 'insertintoindex1.dart' show insertintoindex1;
+export 'update_particular_teacher.dart' show updateParticularTeacher;
+export 'no_internetnavigation.dart' show noInternetnavigation;
+export 'delete_fcm_token.dart' show deleteFcmToken;
+export 'start_no_internet_guard.dart' show startNoInternetGuard;

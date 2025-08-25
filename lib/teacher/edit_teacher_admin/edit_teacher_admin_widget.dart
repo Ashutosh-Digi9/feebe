@@ -1,11 +1,15 @@
 import '/admin_dashboard/editphoto/editphoto_widget.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications_util.dart';
+import '/confirmationpages/profilephotoupdatedsuccessfully/profilephotoupdatedsuccessfully_widget.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/shimmer_effects/classshimmer/classshimmer_widget.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:collection/collection.dart';
@@ -54,43 +58,8 @@ class _EditTeacherAdminWidgetState extends State<EditTeacherAdminWidget> {
       FFAppState().schoolimagechanged = false;
       safeSetState(() {});
       _model.schol = await SchoolRecord.getDocumentOnce(widget.schoolRef!);
-      _model.teacherdata = TeacherListStruct(
-        teacherName: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.teacherName,
-        phoneNumber: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.phoneNumber,
-        emailId: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.emailId,
-        teacherImage: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.teacherImage,
-        teachersId: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.teachersId,
-        userRef: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.userRef,
-        isemail: _model.schol?.teachersDataList
-            .where((e) => e.teachersId == widget.teacherref)
-            .toList()
-            .firstOrNull
-            ?.isemail,
-      );
+      _model.teacherdata =
+          _model.schol!.teachersDataList.toList().cast<TeacherListStruct>();
       safeSetState(() {});
 
       safeSetState(() {});
@@ -834,251 +803,298 @@ class _EditTeacherAdminWidgetState extends State<EditTeacherAdminWidget> {
                         ),
                         child: Align(
                           alignment: AlignmentDirectional(0.0, 0.0),
-                          child: FFButtonWidget(
-                            onPressed: ((editTeacherAdminTeachersRecord
-                                                .teacherName ==
-                                            '') ||
-                                    (_model.contactPhonenumberTextController
-                                                .text ==
-                                            ''))
-                                ? null
-                                : () async {
-                                    if (_model.formKey.currentState == null ||
-                                        !_model.formKey.currentState!
-                                            .validate()) {
-                                      return;
-                                    }
-                                    await Future.wait([
-                                      Future(() async {
-                                        await widget.teacherref!
-                                            .update(createTeachersRecordData(
-                                          teacherName: _model
-                                              .contactNameTextController.text,
-                                          phoneNumber: _model
-                                              .contactPhonenumberTextController
-                                              .text,
-                                          teacherImage: FFAppState()
-                                                  .profileimagechanged
-                                              ? FFAppState().imageurl
-                                              : editTeacherAdminTeachersRecord
-                                                  .teacherImage,
-                                        ));
+                          child: Builder(
+                            builder: (context) => FFButtonWidget(
+                              onPressed: ((editTeacherAdminTeachersRecord
+                                                  .teacherName ==
+                                              '') ||
+                                      (_model.contactPhonenumberTextController
+                                                  .text ==
+                                              ''))
+                                  ? null
+                                  : () async {
+                                      _model.updtatedlist =
+                                          await actions.updateParticularTeacher(
+                                        _model.teacherdata.toList(),
+                                        widget.teacherref,
+                                        _model.contactNameTextController.text,
+                                        _model.contactPhonenumberTextController
+                                            .text,
+                                        FFAppState().imageurl != ''
+                                            ? FFAppState().imageurl
+                                            : editTeacherAdminTeachersRecord
+                                                .teacherImage,
+                                      );
+                                      if (_model.formKey.currentState == null ||
+                                          !_model.formKey.currentState!
+                                              .validate()) {
+                                        return;
+                                      }
+                                      await Future.wait([
+                                        Future(() async {
+                                          await widget.teacherref!
+                                              .update(createTeachersRecordData(
+                                            teacherName: _model
+                                                .contactNameTextController.text,
+                                            phoneNumber: _model
+                                                .contactPhonenumberTextController
+                                                .text,
+                                            teacherImage: FFAppState()
+                                                    .profileimagechanged
+                                                ? FFAppState().imageurl
+                                                : editTeacherAdminTeachersRecord
+                                                    .teacherImage,
+                                          ));
 
-                                        await editTeacherAdminTeachersRecord
-                                            .useref!
-                                            .update(createUsersRecordData(
-                                          photoUrl: FFAppState()
-                                                  .profileimagechanged
-                                              ? FFAppState().imageurl
-                                              : editTeacherAdminTeachersRecord
-                                                  .teacherImage,
-                                          displayName: _model
-                                              .contactNameTextController.text,
-                                          phoneNumber: _model
-                                              .contactPhonenumberTextController
-                                              .text,
-                                        ));
-
-                                        await widget.schoolRef!.update({
-                                          ...mapToFirestore(
-                                            {
-                                              'teachers_data_list':
-                                                  FieldValue.arrayRemove([
-                                                getTeacherListFirestoreData(
-                                                  updateTeacherListStruct(
-                                                    _model.teacherdata,
-                                                    clearUnsetFields: false,
-                                                  ),
-                                                  true,
-                                                )
-                                              ]),
-                                            },
-                                          ),
-                                        });
-
-                                        await widget.schoolRef!.update({
-                                          ...mapToFirestore(
-                                            {
-                                              'teachers_data_list':
-                                                  FieldValue.arrayUnion([
-                                                getTeacherListFirestoreData(
-                                                  updateTeacherListStruct(
-                                                    TeacherListStruct(
-                                                      teacherName: _model
-                                                          .contactNameTextController
-                                                          .text,
-                                                      phoneNumber: _model
-                                                          .contactPhonenumberTextController
-                                                          .text,
-                                                      emailId: _model
-                                                          .contactemailTextController
-                                                          .text,
-                                                      teacherImage: FFAppState()
-                                                              .profileimagechanged
-                                                          ? FFAppState()
-                                                              .imageurl
-                                                          : editTeacherAdminTeachersRecord
-                                                              .teacherImage,
-                                                      teachersId:
-                                                          widget.teacherref,
-                                                      userRef:
-                                                          editTeacherAdminTeachersRecord
-                                                              .useref,
-                                                      isemail: functions
-                                                              .isValidEmail(_model
-                                                                  .contactemailTextController
-                                                                  .text)
-                                                          ? true
-                                                          : false,
-                                                    ),
-                                                    clearUnsetFields: false,
-                                                  ),
-                                                  true,
-                                                )
-                                              ]),
-                                            },
-                                          ),
-                                        });
-                                        FFAppState().imageurl = '';
-                                        FFAppState().profileimagechanged =
-                                            false;
-                                        FFAppState().schoolimage = '';
-                                        FFAppState().schoolimagechanged = false;
-                                        safeSetState(() {});
-                                      }),
-                                      Future(() async {
-                                        FFAppState().loopmin = 0;
-                                        safeSetState(() {});
-                                        _model.classes =
-                                            await querySchoolClassRecordOnce(
-                                          queryBuilder: (schoolClassRecord) =>
-                                              schoolClassRecord.where(
-                                            'teachers_list',
-                                            arrayContains: widget.teacherref,
-                                          ),
-                                        );
-                                        while (FFAppState().loopmin <
-                                            _model.classes!.length) {
-                                          await _model.classes!
-                                              .elementAtOrNull(
-                                                  FFAppState().loopmin)!
-                                              .reference
-                                              .update({
+                                          await widget.schoolRef!.update({
                                             ...mapToFirestore(
                                               {
-                                                'ListOfteachers':
+                                                'teachers_data_list':
                                                     getTeacherListListFirestoreData(
-                                                  functions
-                                                      .updateTeacherDetails(
-                                                          _model.classes!
-                                                              .elementAtOrNull(
-                                                                  FFAppState()
-                                                                      .loopmin)!
-                                                              .listOfteachers
-                                                              .toList(),
-                                                          editTeacherAdminTeachersRecord
-                                                              .useref!,
-                                                          _model
-                                                              .contactNameTextController
-                                                              .text,
-                                                          _model
-                                                              .contactPhonenumberTextController
-                                                              .text,
-                                                          valueOrDefault<
-                                                              String>(
-                                                            FFAppState().profileimagechanged ==
-                                                                    true
-                                                                ? FFAppState()
-                                                                    .imageurl
-                                                                : editTeacherAdminTeachersRecord
-                                                                    .teacherImage,
-                                                            'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
-                                                          )),
+                                                  _model.updtatedlist,
                                                 ),
                                               },
                                             ),
                                           });
-                                          FFAppState().loopmin =
-                                              FFAppState().loopmin + 1;
-                                          safeSetState(() {});
-                                        }
-                                        FFAppState().loopmin = 0;
-                                        safeSetState(() {});
-                                      }),
-                                    ]);
-                                    if (Navigator.of(context).canPop()) {
-                                      context.pop();
-                                    }
-                                    context.pushNamed(
-                                      TeacherdetailseditedWidget.routeName,
-                                      queryParameters: {
-                                        'schoolref': serializeParam(
-                                          widget.schoolRef,
-                                          ParamType.DocumentReference,
-                                        ),
-                                        'teacheref': serializeParam(
-                                          widget.teacherref,
-                                          ParamType.DocumentReference,
-                                        ),
-                                      }.withoutNulls,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
-                                    );
 
-                                    safeSetState(() {});
-                                  },
-                            text: 'Save',
-                            options: FFButtonOptions(
-                              width: MediaQuery.sizeOf(context).width * 0.8,
-                              height: MediaQuery.sizeOf(context).height * 0.06,
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  16.0, 0.0, 16.0, 0.0),
-                              iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                  0.0, 0.0, 0.0, 0.0),
-                              color: FlutterFlowTheme.of(context).primary,
-                              textStyle: FlutterFlowTheme.of(context)
-                                  .titleSmall
-                                  .override(
-                                font: GoogleFonts.nunito(
+                                          await editTeacherAdminTeachersRecord
+                                              .useref!
+                                              .update(createUsersRecordData(
+                                            photoUrl: FFAppState()
+                                                    .profileimagechanged
+                                                ? FFAppState().imageurl
+                                                : editTeacherAdminTeachersRecord
+                                                    .teacherImage,
+                                            displayName: _model
+                                                .contactNameTextController.text,
+                                            phoneNumber: _model
+                                                .contactPhonenumberTextController
+                                                .text,
+                                          ));
+                                          FFAppState().imageurl = '';
+                                          FFAppState().profileimagechanged =
+                                              false;
+                                          FFAppState().schoolimage = '';
+                                          FFAppState().schoolimagechanged =
+                                              false;
+                                          safeSetState(() {});
+                                        }),
+                                        Future(() async {
+                                          FFAppState().loopmin = 0;
+                                          safeSetState(() {});
+                                          _model.classes =
+                                              await querySchoolClassRecordOnce(
+                                            queryBuilder: (schoolClassRecord) =>
+                                                schoolClassRecord.where(
+                                              'teachers_list',
+                                              arrayContains: widget.teacherref,
+                                            ),
+                                          );
+                                          while (FFAppState().loopmin <
+                                              _model.classes!.length) {
+                                            await _model.classes!
+                                                .elementAtOrNull(
+                                                    FFAppState().loopmin)!
+                                                .reference
+                                                .update({
+                                              ...mapToFirestore(
+                                                {
+                                                  'ListOfteachers':
+                                                      getTeacherListListFirestoreData(
+                                                    functions
+                                                        .updateTeacherDetails(
+                                                            _model.classes!
+                                                                .elementAtOrNull(
+                                                                    FFAppState()
+                                                                        .loopmin)!
+                                                                .listOfteachers
+                                                                .toList(),
+                                                            editTeacherAdminTeachersRecord
+                                                                .useref!,
+                                                            _model
+                                                                .contactNameTextController
+                                                                .text,
+                                                            _model
+                                                                .contactPhonenumberTextController
+                                                                .text,
+                                                            valueOrDefault<
+                                                                String>(
+                                                              FFAppState().profileimagechanged ==
+                                                                      true
+                                                                  ? FFAppState()
+                                                                      .imageurl
+                                                                  : editTeacherAdminTeachersRecord
+                                                                      .teacherImage,
+                                                              'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/fee-be-to8bwt/assets/ro0v8oqh1xhd/Screenshot__317_-removebg-preview.png',
+                                                            )),
+                                                  ),
+                                                },
+                                              ),
+                                            });
+                                            FFAppState().loopmin =
+                                                FFAppState().loopmin + 1;
+                                            safeSetState(() {});
+                                          }
+                                          FFAppState().loopmin = 0;
+                                          safeSetState(() {});
+                                        }),
+                                      ]);
+                                      _model.schoolnotify =
+                                          await SchoolRecord.getDocumentOnce(
+                                              widget.schoolRef!);
+                                      triggerPushNotification(
+                                        notificationTitle: 'Profile Updated',
+                                        notificationText:
+                                            '${editTeacherAdminTeachersRecord.teacherName}\'s profile has been edited',
+                                        userRefs: _model
+                                            .schoolnotify!.listOfAdmin
+                                            .toList(),
+                                        initialPageName: 'Dashboard',
+                                        parameterData: {
+                                          'fromlogin': false,
+                                        },
+                                      );
+
+                                      await NotificationsRecord.collection
+                                          .doc()
+                                          .set({
+                                        ...createNotificationsRecordData(
+                                          content:
+                                              'A Teacher\'s profile has been updated',
+                                          isread: false,
+                                          notification:
+                                              updateNotificationStruct(
+                                            NotificationStruct(
+                                              notificationTitle:
+                                                  'Teacher\'s profile has been edited',
+                                              descriptions:
+                                                  '${editTeacherAdminTeachersRecord.teacherName}\'s  profile has been edited',
+                                              timeStamp: getCurrentTimestamp,
+                                              isRead: true,
+                                            ),
+                                            clearUnsetFields: false,
+                                            create: true,
+                                          ),
+                                          createDate: getCurrentTimestamp,
+                                          descri:
+                                              '${editTeacherAdminTeachersRecord.teacherName}\'s profile  has been Updated',
+                                          addedby: currentUserReference,
+                                          heading: 'Teacher Profile Updated',
+                                        ),
+                                        ...mapToFirestore(
+                                          {
+                                            'userref': _model
+                                                .schoolnotify?.listOfAdmin,
+                                            'schoolref': [widget.schoolRef],
+                                          },
+                                        ),
+                                      });
+                                      context.safePop();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Profile Updated Succesfully',
+                                            style: TextStyle(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                            ),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .secondary,
+                                        ),
+                                      );
+                                      await showDialog(
+                                        context: context,
+                                        builder: (dialogContext) {
+                                          return Dialog(
+                                            elevation: 0,
+                                            insetPadding: EdgeInsets.zero,
+                                            backgroundColor: Colors.transparent,
+                                            alignment: AlignmentDirectional(
+                                                    0.0, -0.8)
+                                                .resolve(
+                                                    Directionality.of(context)),
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                FocusScope.of(dialogContext)
+                                                    .unfocus();
+                                                FocusManager
+                                                    .instance.primaryFocus
+                                                    ?.unfocus();
+                                              },
+                                              child: Container(
+                                                height:
+                                                    MediaQuery.sizeOf(context)
+                                                            .height *
+                                                        0.08,
+                                                width:
+                                                    MediaQuery.sizeOf(context)
+                                                            .width *
+                                                        0.85,
+                                                child:
+                                                    ProfilephotoupdatedsuccessfullyWidget(),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      );
+
+                                      safeSetState(() {});
+                                    },
+                              text: 'Save',
+                              options: FFButtonOptions(
+                                width: MediaQuery.sizeOf(context).width * 0.8,
+                                height:
+                                    MediaQuery.sizeOf(context).height * 0.06,
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    16.0, 0.0, 16.0, 0.0),
+                                iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                color: FlutterFlowTheme.of(context).primary,
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .titleSmall
+                                    .override(
+                                  font: GoogleFonts.nunito(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .titleSmall
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .titleSmall
+                                        .fontStyle,
+                                  ),
+                                  color: Colors.white,
+                                  letterSpacing: 0.0,
                                   fontWeight: FlutterFlowTheme.of(context)
                                       .titleSmall
                                       .fontWeight,
                                   fontStyle: FlutterFlowTheme.of(context)
                                       .titleSmall
                                       .fontStyle,
+                                  shadows: [
+                                    Shadow(
+                                      color: Color(0x7B253EA7),
+                                      offset: Offset(0.0, 1.0),
+                                      blurRadius: 2.0,
+                                    ),
+                                    Shadow(
+                                      color: Color(0xFF375DFB),
+                                      offset: Offset(0.0, 0.0),
+                                      blurRadius: 0.0,
+                                    )
+                                  ],
                                 ),
-                                color: Colors.white,
-                                letterSpacing: 0.0,
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .titleSmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .titleSmall
-                                    .fontStyle,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0x7B253EA7),
-                                    offset: Offset(0.0, 1.0),
-                                    blurRadius: 2.0,
-                                  ),
-                                  Shadow(
-                                    color: Color(0xFF375DFB),
-                                    offset: Offset(0.0, 0.0),
-                                    blurRadius: 0.0,
-                                  )
-                                ],
+                                elevation: 0.0,
+                                borderRadius: BorderRadius.circular(8.0),
+                                disabledColor:
+                                    FlutterFlowTheme.of(context).dIsable,
+                                disabledTextColor:
+                                    FlutterFlowTheme.of(context).disabletext,
                               ),
-                              elevation: 0.0,
-                              borderRadius: BorderRadius.circular(8.0),
-                              disabledColor:
-                                  FlutterFlowTheme.of(context).dIsable,
-                              disabledTextColor:
-                                  FlutterFlowTheme.of(context).disabletext,
                             ),
                           ),
                         ),

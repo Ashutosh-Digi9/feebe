@@ -28,6 +28,8 @@ class NoticeDetailsModel extends FlutterFlowModel<NoticeDetailsWidget> {
 
   bool viewppt = false;
 
+  bool veiwvideo = false;
+
   @override
   void initState(BuildContext context) {}
 

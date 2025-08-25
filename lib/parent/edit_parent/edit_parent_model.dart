@@ -1,5 +1,4 @@
 import '/backend/backend.dart';
-import '/components/guardian_widget.dart';
 import '/components/studentdetails_widget.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
@@ -62,7 +61,8 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
 
   ///  State fields for stateful widgets in this page.
 
-  final formKey = GlobalKey<FormState>();
+  final formKey2 = GlobalKey<FormState>();
+  final formKey1 = GlobalKey<FormState>();
   // State field(s) for PageView widget.
   PageController? pageViewController;
 
@@ -97,9 +97,7 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
     if (val.length > 10) {
       return 'Please enter a valid 10-digit number.';
     }
-    if (!RegExp('^[6-9]\\d{9}\$').hasMatch(val)) {
-      return 'Please enter valid number';
-    }
+
     return null;
   }
 
@@ -109,8 +107,53 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
   String? Function(BuildContext, String?)? emailfatherTextControllerValidator;
   // Models for studentdetails dynamic component.
   late FlutterFlowDynamicModels<StudentdetailsModel> studentdetailsModels;
-  // Models for guardian dynamic component.
-  late FlutterFlowDynamicModels<GuardianModel> guardianModels;
+  // State field(s) for Gname widget.
+  FocusNode? gnameFocusNode;
+  TextEditingController? gnameTextController;
+  String? Function(BuildContext, String?)? gnameTextControllerValidator;
+  String? _gnameTextControllerValidator(BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Please enter the Guardian\'s name';
+    }
+
+    return null;
+  }
+
+  // State field(s) for Gnumber widget.
+  FocusNode? gnumberFocusNode;
+  TextEditingController? gnumberTextController;
+  String? Function(BuildContext, String?)? gnumberTextControllerValidator;
+  String? _gnumberTextControllerValidator(BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Please enter the number';
+    }
+
+    if (val.length > 10) {
+      return 'Please enter the 10 digit valid number';
+    }
+    if (!RegExp('^[6-9]\\d{9}\$').hasMatch(val)) {
+      return 'Please enter the valid number';
+    }
+    return null;
+  }
+
+  // State field(s) for Gemail widget.
+  FocusNode? gemailFocusNode;
+  TextEditingController? gemailTextController;
+  String? Function(BuildContext, String?)? gemailTextControllerValidator;
+  String? _gemailTextControllerValidator(BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Please enter the Username';
+    }
+
+    if (!RegExp(
+            '^(?:[a-zA-Z0-9]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})\$')
+        .hasMatch(val)) {
+      return 'Please enter the valid email';
+    }
+    return null;
+  }
+
   // Stores action output result for [Backend Call - Read Document] action in Next widget.
   StudentsRecord? kid;
   // Stores action output result for [Backend Call - Read Document] action in Next12 widget.
@@ -121,6 +164,8 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
   SchoolRecord? school;
   // Stores action output result for [Backend Call - Read Document] action in Next12 widget.
   SchoolClassRecord? classes;
+  // Stores action output result for [Backend Call - Read Document] action in Next12 widget.
+  SchoolRecord? schoolnotify;
 
   @override
   void initState(BuildContext context) {
@@ -128,7 +173,9 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
     numberfatherTextControllerValidator = _numberfatherTextControllerValidator;
     studentdetailsModels =
         FlutterFlowDynamicModels(() => StudentdetailsModel());
-    guardianModels = FlutterFlowDynamicModels(() => GuardianModel());
+    gnameTextControllerValidator = _gnameTextControllerValidator;
+    gnumberTextControllerValidator = _gnumberTextControllerValidator;
+    gemailTextControllerValidator = _gemailTextControllerValidator;
   }
 
   @override
@@ -143,6 +190,13 @@ class EditParentModel extends FlutterFlowModel<EditParentWidget> {
     emailfatherTextController?.dispose();
 
     studentdetailsModels.dispose();
-    guardianModels.dispose();
+    gnameFocusNode?.dispose();
+    gnameTextController?.dispose();
+
+    gnumberFocusNode?.dispose();
+    gnumberTextController?.dispose();
+
+    gemailFocusNode?.dispose();
+    gemailTextController?.dispose();
   }
 }

@@ -1,8 +1,10 @@
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'launch_model.dart';
 export 'launch_model.dart';
@@ -26,6 +28,14 @@ class _LaunchWidgetState extends State<LaunchWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => LaunchModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.nointernetScreen = await actions.noInternetnavigation();
+      if (!_model.nointernetScreen!) {
+        context.pushNamed(NointernetscreenWidget.routeName);
+      }
+    });
   }
 
   @override

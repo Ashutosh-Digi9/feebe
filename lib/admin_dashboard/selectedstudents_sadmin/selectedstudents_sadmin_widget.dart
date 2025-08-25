@@ -301,6 +301,8 @@ class _SelectedstudentsSadminWidgetState
                                                       child: Text(
                                                         studentsItem
                                                             .studentName,
+                                                        textAlign:
+                                                            TextAlign.center,
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .bodyMedium
